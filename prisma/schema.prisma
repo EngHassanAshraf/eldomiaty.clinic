@@ -17,6 +17,11 @@ enum Role {
   USER
 }
 
+enum Locale {
+  en
+  ar
+}
+
 /// Offline payment channel selected by the user when submitting proof.
 enum PaymentMethod {
   BANK_TRANSFER
@@ -40,13 +45,16 @@ model User {
   id            String   @id @default(cuid())
   name          String   @db.VarChar(150)
   email         String   @unique @db.VarChar(320)
-  phone         String   @db.VarChar(20)
+  phone         String   @unique @db.VarChar(20)
   emailVerified Boolean  @default(false) @map("email_verified")
   phoneVerified Boolean  @default(false) @map("phone_verified")
   passwordHash  String   @map("password_hash")
   role          Role     @default(USER)
   isPaid        Boolean  @default(false) @map("is_paid")
   isActive      Boolean  @default(true) @map("is_active")
+  /// The language notifications are sent in. Defaults to Arabic, the clinic's
+  /// primary patient language. Set at registration from the client's locale.
+  locale        Locale   @default(ar)
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
@@ -55,6 +63,9 @@ model User {
   reviewedPaymentRequests PaymentRequest[] @relation("PaymentRequestReviewer")
   accessLogs              MedicalFileAccessLog[]
   auditLogs               AuditLog[]
+  authTokens              AuthToken[]
+  notifications           NotificationOutbox[]
+  articles                Article[]
 
   @@index([role])
   @@index([isPaid])
@@ -217,4 +228,194 @@ model SystemSetting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("system_settings")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RateLimitBucket — fixed-window rate limit counters
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A fixed-window counter for the rate limiter.
+///
+/// `bucketKey` holds a keyed HMAC (HMAC-SHA256 over a scope and a normalised
+/// identifier) — never a raw email, phone number or IP address. The key is
+/// 64 hex characters, which fits `VarChar(128)` with room for the scope
+/// separator.
+model RateLimitBucket {
+  bucketKey  String   @id @map("bucket_key") @db.VarChar(128)
+  hits       Int      @default(0)
+  windowStart DateTime @default(now()) @map("window_start")
+  expiresAt  DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AuthToken — one-time links (password reset, email verification)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The purpose of a one-time token.
+enum AuthTokenPurpose {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+}
+
+/// A one-time token.
+///
+/// `tokenHash` is the SHA-256 of the raw token and is the lookup key. The raw
+/// token is never stored in plaintext anywhere: it exists in memory in the
+/// request that created it, and encrypted inside the outbox row that delivers
+/// it. The link the patient receives therefore survives an outbox retry.
+model AuthToken {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  tokenHash String           @unique @map("token_hash") @db.VarChar(128)
+  purpose   AuthTokenPurpose
+  expiresAt DateTime         @map("expires_at")
+  usedAt    DateTime?        @map("used_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_tokens")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// NotificationOutbox — transactional email outbox
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The lifecycle of an outbox row.
+///
+/// `SENDING` is what makes the claim exclusive: whoever moves a row out of
+/// `PENDING` owns the send, and the loser of the race gets `null` and does not
+/// send at all.
+enum NotificationStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+/// A queued notification.
+///
+/// The `subject`, `bodyHtml` and `bodyText` hold the **rendered, frozen**
+/// message: it is rendered once, at enqueue time, inside the business
+/// transaction, and the bodies are stored encrypted. Every retry therefore
+/// presents an identical payload to the provider, which is what the provider's
+/// idempotency guarantee requires — a payload that changed under the same key
+/// would be rejected as a conflict.
+///
+/// The outbox stores **no address**: the recipient is a `userId`, and the
+/// address is read from `User` at send time.
+model NotificationOutbox {
+  id              String             @id @default(cuid())
+  eventType       String             @map("event_type") @db.VarChar(64)
+  /// Non-nullable on purpose: a missing key must be a database error rather
+  /// than a silent duplicate delivery.
+  idempotencyKey  String             @unique @map("idempotency_key") @db.VarChar(191)
+  entityId        String?            @map("entity_id") @db.VarChar(64)
+  recipientUserId String             @map("recipient_user_id")
+  locale          String             @default("ar") @db.VarChar(2)
+  status          NotificationStatus @default(PENDING)
+  attempts        Int                @default(0)
+  nextAttemptAt   DateTime           @default(now()) @map("next_attempt_at")
+  lastError       String?            @map("last_error") @db.VarChar(500)
+  sentAt          DateTime?          @map("sent_at")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  /// Frozen at enqueue. Stored in the clear so the admin failure list can
+  /// show what was being sent without decrypting. Must never carry
+  /// patient-identifying data beyond what the template already intends.
+  subject String @db.VarChar(300)
+  /// Encrypted. Nulled out as soon as the row is SENT.
+  bodyHtml String @map("body_html")
+  /// Encrypted. Nulled out as soon as the row is SENT.
+  bodyText String @map("body_text")
+  payloadIv String? @map("payload_iv") @db.VarChar(64)
+  payloadAuthTag String? @map("payload_auth_tag") @db.VarChar(64)
+
+  recipient User @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([status, updatedAt])
+  @@index([sentAt])
+  @@map("notification_outbox")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Article — long-form content
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A long-form article.
+///
+/// The Arabic title and body are **required**; the English ones are
+/// optional, because Arabic is the clinic's primary language. An article
+/// with no English body simply has no English variant — it is not a
+/// half-translated article.
+///
+/// `authorId` is nullable with `onDelete: SetNull`, so deleting an admin
+/// never cascade-deletes published medical content.
+model Article {
+  id            String    @id @default(cuid())
+  /// The public URL key. Unique, so a collision is a database error rather
+  /// than two articles competing for one URL.
+  slug          String    @unique @db.VarChar(200)
+  titleAr       String    @map("title_ar") @db.VarChar(300)
+  titleEn       String?   @map("title_en") @db.VarChar(300)
+  excerptAr     String?   @map("excerpt_ar") @db.VarChar(600)
+  excerptEn     String?   @map("excerpt_en") @db.VarChar(600)
+  bodyAr        String    @map("body_ar")
+  bodyEn        String?   @map("body_en")
+  /// A URL or a root-relative path supplied by the admin. There is **no
+  /// upload pipeline**; the validation layer restricts it to the clinic's
+  /// own host.
+  coverImageUrl String?   @map("cover_image_url") @db.VarChar(1024)
+  isPublished   Boolean   @default(false) @map("is_published")
+  publishedAt   DateTime? @map("published_at")
+  /// A denormalised counter, incremented by a client beacon — never during
+  /// a server render, because a side effect in render double-counts.
+  viewCount     Int       @default(0) @map("view_count")
+  authorId      String?   @map("author_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("articles")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RetentionPolicy — configurable data-retention rules
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The kinds of data a retention policy can govern.
+enum RetentionDataType {
+  MEDICAL_FILE
+  MEDICAL_FILE_ACCESS_LOG
+  AUDIT_LOG
+  NOTIFICATION_OUTBOX
+  RATE_LIMIT_BUCKET
+  AUTH_TOKEN
+}
+
+/// A retention policy for one kind of data.
+///
+/// `retentionDays` is the age at which the data is swept. **NULL means "keep
+/// forever"**, which is the correct default for medical records: the decision
+/// to delete a patient's medical file is a clinical and legal one, never a
+/// silent consequence of a default.
+model RetentionPolicy {
+  id           String            @id @default(cuid())
+  dataType     RetentionDataType @unique @map("data_type")
+  /// NULL = keep forever.
+  retentionDays Int?             @map("retention_days")
+  description  String?           @db.VarChar(300)
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  @@map("retention_policies")
 }
