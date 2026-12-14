@@ -5,11 +5,13 @@ import UsersTab from './components/UsersTab';
 import PaymentsTab from './components/PaymentsTab';
 import PaymentMethodsTab from './components/PaymentMethodsTab';
 import FilesTab from './components/FilesTab';
-import { Users, CreditCard, FileText, Wallet } from 'lucide-react';
+import AccessLogsTab from './components/AccessLogsTab';
+import ArticlesTab from './components/ArticlesTab';
+import { Users, CreditCard, FileText, Wallet, Eye, Newspaper } from 'lucide-react';
 import { useLocale } from '@/lib/LocaleContext';
 import { UI } from "@/lib/i18n";
 
-type Tab = 'users' | 'payments' | 'paymentMethods' | 'files';
+type Tab = 'users' | 'payments' | 'paymentMethods' | 'files' | 'accessLogs' | 'articles';
 
 export default function DashboardPage() {
   const { locale } = useLocale();
@@ -23,6 +25,8 @@ export default function DashboardPage() {
     { id: 'payments' as Tab, label: t.payments, icon: CreditCard },
     { id: 'paymentMethods' as Tab, label: t.paymentMethods, icon: Wallet },
     { id: 'files' as Tab, label: t.files, icon: FileText },
+    { id: 'accessLogs' as Tab, label: t.accessLogs, icon: Eye },
+    { id: 'articles' as Tab, label: t.articlesManagement, icon: Newspaper },
   ];
 
   if (isLoading || !user) {
@@ -44,13 +48,14 @@ export default function DashboardPage() {
           <div className="divider-primary" />
         </div>
 
-        {/* Tab navigation */}
-        <div className="flex gap-2 mb-8 flex-wrap">
+        {/* Tab navigation. The strip scrolls horizontally at narrow widths —
+            there are seven tabs, and they must be usable at 375 px. */}
+        <div className="flex gap-2 mb-8 flex-wrap overflow-x-auto pb-1">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setActiveTab(id)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === id
+              className={`flex shrink-0 items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === id
                   ? 'grad-rose text-white shadow-rose bg-secondary border border-[#fad4db]/60 cursor-pointer'
                   : 'bg-white/80 text-(--secondary) border border-[#fad4db]/60 hover:border-[#e8294a]/40 hover:text-[#e8294a] cursor-pointer'
                 }`}
@@ -67,6 +72,8 @@ export default function DashboardPage() {
           {activeTab === 'payments' && <PaymentsTab />}
           {activeTab === 'paymentMethods' && <PaymentMethodsTab />}
           {activeTab === 'files' && <FilesTab />}
+          {activeTab === 'accessLogs' && <AccessLogsTab />}
+          {activeTab === 'articles' && <ArticlesTab />}
         </div>
       </div>
     </div>
