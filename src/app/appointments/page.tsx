@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { MoreHorizontal, Pencil, LucideCheck, X } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';

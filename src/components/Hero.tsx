@@ -3,9 +3,11 @@ import { MessageCircle, Phone, Shield, Award, Star } from "lucide-react";
 import Image from "next/image";
 import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
+import { useClinic } from "@/lib/ClinicContext";
 import { UI, resources } from "@/lib/i18n";
 
 export default function Hero() {
+  const clinic = useClinic();
   const { locale } = useLocale();
   const t = UI[locale];
   const copy = resources[locale];
@@ -63,7 +65,7 @@ export default function Hero() {
             </div>
 
             <div className="flex flex-wrap gap-1">
-              <a href={CLINIC.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp text-base">
+              <a href={clinic.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp text-base">
                 <MessageCircle size={18} />{t.ctaFull}
               </a>
               <a href={`tel:${CLINIC.phone}`} className="btn-outline text-base">

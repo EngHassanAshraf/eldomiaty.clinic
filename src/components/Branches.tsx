@@ -6,6 +6,7 @@ import Image from "next/image";
 
 import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
+import { useClinic } from "@/lib/ClinicContext";
 import { UI, BRANCHES_I18N } from "@/lib/i18n";
 
 const ACCENTS = [
@@ -23,6 +24,7 @@ const ClinicMap = dynamic(() => import("@/components/ClinicMap"), {
 });
 
 export default function Branches() {
+  const clinic = useClinic();
   const { locale } = useLocale();
   const t = UI[locale];
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -84,7 +86,7 @@ export default function Branches() {
                     <h3 className={`font-bold text${a.text}`}>{b.name}</h3>
                   </div>
                   <p className="mb-2 text-sm text-[#6b7280] leading-relaxed">{b.address}</p>
-                  <a href={CLINIC.whatsappLink} target="_blank" rel="noopener noreferrer"
+                  <a href={clinic.whatsappLink} target="_blank" rel="noopener noreferrer"
                     onClick={(event) => event.stopPropagation()}
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#E91E63] hover:text-[#C2185B] transition-colors">
                     <MapPin size={13} />{t.bookBranch}
@@ -150,7 +152,7 @@ export default function Branches() {
                 </a>
 
                 <a
-                  href={CLINIC.whatsappLink}
+                  href={clinic.whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-whatsapp w-auto items-center justify-center gap-2"

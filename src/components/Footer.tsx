@@ -3,9 +3,11 @@ import Image from "next/image";
 import { Heart } from "lucide-react";
 import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
+import { useClinic } from "@/lib/ClinicContext";
 import { UI, BRANCHES_I18N } from "@/lib/i18n";
 
 export default function Footer() {
+  const clinic = useClinic();
   const { locale } = useLocale();
   const t = UI[locale];
 
@@ -20,7 +22,7 @@ export default function Footer() {
     { href: CLINIC.facebook,     label: t.facebook,   char: "f" },
     { href: CLINIC.youtube,      label: t.youtube,    char: "▶" },
     { href: CLINIC.instagram,    label: t.instagram,  char: "◎" },
-    { href: CLINIC.whatsappLink, label: t.whatsapp,   char: "✉" },
+    { href: clinic.whatsappLink, label: t.whatsapp,   char: "✉" },
   ];
 
   return (
@@ -31,7 +33,7 @@ export default function Footer() {
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
               <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-white p-1">
-                <Image src="/images/new-logo.png" alt={`شعار ${CLINIC.name}`} fill className="object-contain" />
+                <Image src="/images/new-logo.png" alt={`شعار ${clinic.name}`} fill className="object-contain" />
               </div>
               <div>
                 <p className="font-black text-white">{locale === "ar" ? "د. محمد الدمياطي" : "Dr. Mohamed Eldomiaty"}</p>
@@ -78,7 +80,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a6a6a]">
-          <p>© {new Date().getFullYear()} {CLINIC.name}. {t.copyright}</p>
+          <p>© {new Date().getFullYear()} {clinic.name}. {t.copyright}</p>
           <p className="flex items-center gap-1">
             {t.madeWith} <Heart size={12} className="text-[#E91E63] fill-[#E91E63]" /> {t.madeFor}
           </p>

@@ -3,9 +3,11 @@ import { Phone, Mail, MessageCircle, MapPin } from "lucide-react";
 import Image from "next/image";
 import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
+import { useClinic } from "@/lib/ClinicContext";
 import { UI } from "@/lib/i18n";
 
 export default function Contact() {
+  const clinic = useClinic();
   const { locale } = useLocale();
   const t = UI[locale];
 
@@ -13,7 +15,7 @@ export default function Contact() {
     { href: CLINIC.facebook,     label: t.facebook,   bg: "bg-blue-600",   char: "f" },
     { href: CLINIC.youtube,      label: t.youtube,    bg: "bg-red-600",    char: "▶" },
     { href: CLINIC.instagram,    label: t.instagram,  bg: "bg-linear-to-br from-pink-500 to-orange-400", char: "◎" },
-    { href: CLINIC.whatsappLink, label: t.whatsapp,   bg: "bg-emerald-500", char: "✉" },
+    { href: clinic.whatsappLink, label: t.whatsapp,   bg: "bg-emerald-500", char: "✉" },
   ];
 
   return (
@@ -30,13 +32,13 @@ export default function Contact() {
 
         <div className="grid lg:grid-cols-2 gap-10 items-start">
           <div className="space-y-4">
-            <a href={CLINIC.whatsappLink} target="_blank" rel="noopener noreferrer" className="card-base flex items-center gap-4 p-5">
+            <a href={clinic.whatsappLink} target="_blank" rel="noopener noreferrer" className="card-base flex items-center gap-4 p-5">
               <div className="bg-linear-to-br from-emerald-400 to-teal-500 rounded-xl w-12 h-12 flex items-center justify-center text-white shrink-0 shadow-subtle">
                 <MessageCircle size={22} />
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#9ca3af] mb-0.5">{t.whatsappLabel}</p>
-                <p className="text-sm font-bold text-[#2d1a1a]" dir="ltr">{CLINIC.whatsapp}</p>
+                <p className="text-sm font-bold text-[#2d1a1a]" dir="ltr">{clinic.whatsapp}</p>
               </div>
             </a>
 
@@ -111,7 +113,7 @@ export default function Contact() {
               <h3 className="text-xl font-black text-white mb-2">{t.bookNow}</h3>
               <p className="text-white/80 text-sm mb-6 leading-relaxed">{t.bookDesc}</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href={CLINIC.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp gap-2">
+                <a href={clinic.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp gap-2">
                   <MessageCircle size={18} />{t.whatsapp}
                 </a>
                 <a href={`tel:${CLINIC.phone}`}

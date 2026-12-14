@@ -10,7 +10,7 @@ export interface NavbarMenuItem {
     action?: 'logout';
 }
 
-export function getAccountMenuItems(role: User['role'], locale: 'ar' | 'en'): NavbarMenuItem[] {
+export function getAccountMenuItems(role: User['role'], _locale: 'ar' | 'en'): NavbarMenuItem[] {
     if (role === 'ADMIN') {
         return [
             { key: 'profile',   href: '/profile',   label: { ar: 'الملف الشخصي',  en: 'Profile' } },

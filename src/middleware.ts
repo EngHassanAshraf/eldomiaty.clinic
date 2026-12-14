@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
+import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE_SECONDS, parseLocale } from '@/lib/locale';
 
 const secret = () => new TextEncoder().encode(process.env.JWT_SECRET!);
 
@@ -18,6 +19,35 @@ function isStaticAssetPath(pathname: string) {
   );
 }
 
+/**
+ * Applies a `?lang=` parameter to the locale cookie.
+ *
+ * A shared link that carries the language is a real requirement: a patient
+ * forwarding a page to a relative should see it in their own language. The
+ * middleware is the only place that can see the query string before the
+ * layout renders, so this is where the parameter becomes a cookie.
+ *
+ * The **existing cookie wins**: a visitor who has already chosen a language
+ * should not have it overridden by a link they followed. The parameter only
+ * applies when there is no cookie yet.
+ */
+function applyLangParam(req: NextRequest, res: NextResponse): NextResponse {
+  const existing = parseLocale(req.cookies.get(LOCALE_COOKIE_NAME)?.value);
+  if (existing) return res;
+
+  const requested = parseLocale(req.nextUrl.searchParams.get('lang'));
+  if (!requested) return res;
+
+  res.cookies.set(LOCALE_COOKIE_NAME, requested, {
+    maxAge: LOCALE_COOKIE_MAX_AGE_SECONDS,
+    path: '/',
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  });
+
+  return res;
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -33,7 +63,7 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/settings');
 
   if (!isProtectedPage) {
-    return NextResponse.next();
+    return applyLangParam(req, NextResponse.next());
   }
 
   const refreshToken = req.cookies.get('refresh_token')?.value;
@@ -71,5 +101,6 @@ export const config = {
     '/payment/:path*',
     '/profile/:path*',
     '/settings/:path*',
+    '/((?!api/|_next/|.*\\..*).*)',
   ],
 };

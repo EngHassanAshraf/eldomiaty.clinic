@@ -1,8 +1,8 @@
 "use client";
 import { useState, useCallback } from "react";
 import { ChevronRight, ChevronLeft, Quote, MessageCircle } from "lucide-react";
-import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
+import { useClinic } from "@/lib/ClinicContext";
 import { UI, TESTIMONIALS_I18N } from "@/lib/i18n";
 
 const AVATAR_COLORS = [
@@ -12,6 +12,7 @@ const AVATAR_COLORS = [
 ];
 
 export default function Testimonials() {
+  const clinic = useClinic();
   const { locale } = useLocale();
   const t = UI[locale];
   const [idx, setIdx] = useState(0);
@@ -81,7 +82,7 @@ export default function Testimonials() {
         </div>
 
         <div className="text-center">
-          <a href={CLINIC.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp gap-2 px-8 py-4 text-base">
+          <a href={clinic.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-whatsapp gap-2 px-8 py-4 text-base">
             <MessageCircle size={20} />{t.ctaFull}
           </a>
         </div>

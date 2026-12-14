@@ -1,7 +1,5 @@
 "use client";
-import dynamic from "next/dynamic";
-import { GraduationCap, Award, Globe, Heart, MessageCircle } from "lucide-react";
-import { CLINIC } from "@/lib/data";
+import { GraduationCap, Award, Globe, Heart } from "lucide-react";
 import { useLocale } from "@/lib/LocaleContext";
 import { UI, DOCTOR_CREDENTIALS_I18N, resources } from "@/lib/i18n";
 import ImageGallery from '@/components/ImageGallery';
@@ -16,13 +14,6 @@ const SERVICE_STYLES = [
   { emoji: "🏥", bg: "bg-emerald-50", border: "border-emerald-200/60" },
   { emoji: "⚕️", bg: "bg-violet-50", border: "border-violet-200/60" },
 ] as const;
-
-const ClinicMap = dynamic(() => import("@/components/ClinicMap"), {
-  ssr: false,
-  loading: () => (
-    <div className="h-90 w-full animate-pulse bg-[#faf7f5]" aria-label="Loading map" />
-  ),
-});
 
 export default function About() {
   const { locale } = useLocale();

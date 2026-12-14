@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
 import Image from "next/image";
-import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
 import { UI, SERVICES_I18N, resources } from "@/lib/i18n";
 

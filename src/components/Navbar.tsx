@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Menu, X, Globe } from "lucide-react";
 import Image from "next/image";
-import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
+import { useClinic } from "@/lib/ClinicContext";
 import { UI } from "@/lib/i18n";
 import { useAuth } from "@/contexts/auth-context";
 import { getNavbarLinks, getNavbarVariant } from "@/components/navbar-config";
@@ -16,6 +16,7 @@ import Skeleton from "@/components/ui/Skeleton";
 
 export default function Navbar() {
   const { locale, setLocale } = useLocale();
+  const clinic = useClinic();
   const pathname = usePathname();
   const { user, isLoading, isAuthenticated, logout } = useAuth();
   const [scrolled, setScrolled] = useState(false);
@@ -81,9 +82,9 @@ export default function Navbar() {
         <div className="flex items-center justify-between px-4 sm:px-6 py-2.5">
 
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group" aria-label={CLINIC.name}>
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 group" aria-label={clinic.name}>
             <div className="relative w-20 h-20 rounded-full overflow-hidden ring-2 ring-[#E91E63]/20 group-hover:ring-[#E91E63]/50 transition-all duration-200">
-              <Image src="/images/new-logo.png" alt={`شعار ${CLINIC.name}`} fill className="object-contain" priority />
+              <Image src="/images/new-logo.png" alt={`شعار ${clinic.name}`} fill className="object-contain" priority />
             </div>
             <div className="sm:block leading-tight">
               <p className="text-sm font-bold text-gray-800 group-hover:text-[#E91E63] transition-colors duration-200">
@@ -153,7 +154,7 @@ export default function Navbar() {
                 }}
               />
               <a
-                  href={CLINIC.whatsappLink}
+                  href={clinic.whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t.ctaAria}
@@ -297,7 +298,7 @@ export default function Navbar() {
             </button>
             {!isLoading && !isAuthenticated && (
               <a
-                href={CLINIC.whatsappLink}
+                href={clinic.whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={closeMenu}
