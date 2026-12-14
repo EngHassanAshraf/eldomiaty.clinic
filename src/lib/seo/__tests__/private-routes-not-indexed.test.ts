@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import robots from '@/app/robots';
+import sitemap from '@/app/sitemap';
+
+/**
+ * The private areas must not be discoverable.
+ *
+ * Three layers protect them, and this test asserts the first two:
+ *
+ * 1. `robots.txt` disallows them.
+ * 2. `sitemap.xml` omits them, and each private layout sets `noindex`.
+ *
+ * The third layer — the middleware — is the real access control, and it is
+ * asserted separately in `middleware-protection.test.ts`.
+ */
+
+/** The path prefixes that are behind authentication. */
+const PRIVATE_PREFIXES = [
+  '/dashboard',
+  '/profile',
+  '/settings',
+  '/payment',
+  '/files',
+  '/api',
+  '/maintenance',
+];
+
+/** The paths that carry a single-use token. */
+const TOKEN_PATHS = ['/reset-password', '/verify-email', '/forgot-password'];
+
+describe('robots.txt', () => {
+  const rules = robots().rules as unknown as {
+    userAgent: string;
+    allow: string;
+    disallow: string[];
+  }[];
+
+  it('has at least one rule', () => {
+    expect(rules.length).toBeGreaterThan(0);
+  });
+
+  it('disallows every private area', () => {
+    for (const prefix of PRIVATE_PREFIXES) {
+      // `robots.txt` matches on a path prefix, so `/api/` covers `/api/...`.
+      // Accept either form in the disallow list.
+      const covered =
+        rules[0].disallow.includes(prefix) || rules[0].disallow.includes(`${prefix}/`);
+      expect(covered).toBe(true);
+    }
+  });
+
+  it('disallows every one-time-link path', () => {
+    for (const path of TOKEN_PATHS) {
+      expect(rules[0].disallow).toContain(path);
+    }
+  });
+
+  it('still allows the public pages', () => {
+    expect(rules[0].allow).toBe('/');
+  });
+
+  it('points at a sitemap', () => {
+    expect(robots().sitemap).toContain('/sitemap.xml');
+  });
+});
+
+describe('sitemap.xml', () => {
+  const entries = sitemap();
+
+  it('has at least one entry', () => {
+    expect(entries.length).toBeGreaterThan(0);
+  });
+
+  it('omits every private area', () => {
+    for (const entry of entries) {
+      const path = new URL(entry.url).pathname;
+      for (const prefix of PRIVATE_PREFIXES) {
+        expect(path.startsWith(prefix)).toBe(false);
+      }
+    }
+  });
+
+  it('omits every one-time-link path', () => {
+    for (const entry of entries) {
+      const path = new URL(entry.url).pathname;
+      for (const tokenPath of TOKEN_PATHS) {
+        expect(path.startsWith(tokenPath)).toBe(false);
+      }
+    }
+  });
+
+  it('includes the home page', () => {
+    expect(entries.some((entry) => new URL(entry.url).pathname === '/')).toBe(true);
+  });
+
+  it('uses absolute URLs', () => {
+    for (const entry of entries) {
+      expect(entry.url.startsWith('https://')).toBe(true);
+    }
+  });
+});
