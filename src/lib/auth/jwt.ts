@@ -3,11 +3,13 @@ import { SignJWT, jwtVerify } from 'jose';
 
 import { assertStrongJwtSecret } from './secret';
 
-// Reject a missing, short, or placeholder signing secret at import time so a
-// weak secret can never sign a token, even if instrumentation is disabled.
-assertStrongJwtSecret();
-
-const secret = () => new TextEncoder().encode(process.env.JWT_SECRET!);
+// Assert on use, not at import: importing this module during `next build`
+// page-data collection must not fail on a missing/placeholder secret, while
+// every actual sign/verify still rejects a weak one before touching a token.
+const secret = () => {
+  assertStrongJwtSecret();
+  return new TextEncoder().encode(process.env.JWT_SECRET!);
+};
 const EXPIRY = process.env.JWT_EXPIRES_IN ?? '15m';
 
 export type AccessTokenPayload = {

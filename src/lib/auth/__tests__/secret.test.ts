@@ -1,5 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import { Role } from '@prisma/client';
 import { assertStrongJwtSecret } from '../secret';
+import { signAccessToken, verifyAccessToken } from '../jwt';
 
 const originalEnv = process.env.JWT_SECRET;
 
@@ -53,5 +55,20 @@ describe('assertStrongJwtSecret', () => {
   it('does not throw for a valid 48-character secret', () => {
     setSecret('a'.repeat(48));
     expect(() => assertStrongJwtSecret()).not.toThrow();
+  });
+});
+
+// Importing jwt.ts must stay safe at build time, but using it must not.
+describe('token operations with a weak secret', () => {
+  const user = { id: 'u1', name: 'Patient', email: 'p@example.com', role: Role.USER, isPaid: false };
+
+  it('rejects signing when JWT_SECRET is a known placeholder', async () => {
+    setSecret('JWT_SECRET');
+    await expect(signAccessToken(user)).rejects.toThrow(/known placeholder/);
+  });
+
+  it('rejects verifying when JWT_SECRET is a known placeholder', async () => {
+    setSecret('JWT_SECRET');
+    await expect(verifyAccessToken('a.b.c')).rejects.toThrow(/known placeholder/);
   });
 });
