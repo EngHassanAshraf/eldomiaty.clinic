@@ -1,127 +1,214 @@
-'use client';
-
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { MoreHorizontal, Plus, Eye, Pencil, EyeOff, Trash2 } from 'lucide-react';
-import { useAuth } from '@/contexts/auth-context';
-import { useLocale } from '@/lib/LocaleContext';
+import Image from 'next/image';
+import { prisma } from '@/lib/prisma/client';
+import { headers } from 'next/headers';
+import { resolveRequestLocale } from '@/lib/locale-server';
+import { UI } from '@/lib/i18n';
+import ArticleBody from '@/components/ArticleBody';
+import { notFound } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
+import type { Metadata } from 'next';
 
-const articleRows = [
-    { id: 1, title: { ar: 'أحدث علاجات التلقيح الصناعي', en: 'Latest IVF Treatments' }, views: 1240, isHidden: false },
-    { id: 2, title: { ar: 'متى تحتاجين زيارة أخصائي أمراض نساء', en: 'When to See a Gynecologist' }, views: 842, isHidden: true },
-];
+/**
+ * The public article detail page.
+ *
+ * **Why this is a server component:** a crawler must receive the article's
+ * text in the first response. A client-side fetch would serve a shell.
+ *
+ * **Why the redirects are 308 and not 301:** the canonical URL depends on
+ * the database — whether an English body exists is a data question, and a
+ * static `next.config.ts` redirect cannot express it. A 308 is also
+ * *permanent* in the right sense here: the canonical form of a URL does not
+ * change, so it should be cached as such.
+ *
+ * **Why an unpublished article 404s:** a 200 for a draft would publish
+ * unreviewed medical content. A 404 is the correct crawler signal, and it is
+ * the only correct answer for a patient who follows a draft link.
+ */
 
-function ArticleActionsMenu({ article, locale }: { article: (typeof articleRows)[number]; locale: 'ar' | 'en' }) {
-    const [open, setOpen] = useState(false);
+const _PAGE_SIZE = 12;
 
-    return (
-        <div className="relative">
-            <button
-                type="button"
-                onClick={() => setOpen((value) => !value)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition-colors hover:border-[#3A8DDE]/30 hover:text-[#3A8DDE]"
-                aria-label={locale === 'ar' ? 'إجراءات المقالة' : 'Article actions'}
-            >
-                <MoreHorizontal size={16} />
-            </button>
-
-            {open ? (
-                <div className="absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-                    <button type="button" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63]">
-                        <Pencil size={14} />
-                        {locale === 'ar' ? 'تحرير' : 'Edit'}
-                    </button>
-                    <button type="button" className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63]">
-                        {article.isHidden ? <Eye size={14} /> : <EyeOff size={14} />}
-                        {article.isHidden ? (locale === 'ar' ? 'إظهار' : 'Show') : (locale === 'ar' ? 'إخفاء' : 'Hide')}
-                    </button>
-                    <button type="button" className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50">
-                        <Trash2 size={14} />
-                        {locale === 'ar' ? 'حذف' : 'Delete'}
-                    </button>
-                </div>
-            ) : null}
-        </div>
-    );
+interface RouteProps {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ lang?: string }>;
 }
 
-export default function ArticlesPage() {
-    const { user, isAuthenticated } = useAuth();
-    const { locale } = useLocale();
-    const isRTL = locale === 'ar';
-    const isAdmin = isAuthenticated && user?.role === 'ADMIN';
+/**
+ * Resolves the article by slug, falling back to the cuid.
+ */
+async function findArticle(id: string) {
+  return prisma.article.findFirst({
+    where: {
+      isPublished: true,
+      OR: [{ slug: id }, { id }],
+    },
+    select: {
+      id: true,
+      slug: true,
+      titleAr: true,
+      titleEn: true,
+      excerptAr: true,
+      excerptEn: true,
+      bodyAr: true,
+      bodyEn: true,
+      coverImageUrl: true,
+      publishedAt: true,
+      updatedAt: true,
+      viewCount: true,
+    },
+  });
+}
 
-    const pageTitle = locale === 'ar' ? 'المقالات الطبية' : 'Medical Articles';
-    const comingSoonTitle = locale === 'ar' ? 'قريباً' : 'Coming Soon';
-    const comingSoonCopy = locale === 'ar'
-        ? 'ستظهر مقالات طبية مفيدة هنا قريبًا.'
-        : 'Helpful medical articles will be available here soon.';
+export async function generateMetadata({
+  params,
+  searchParams,
+}: RouteProps): Promise<Metadata> {
+  const { id } = await params;
+  const { lang } = await searchParams;
 
-    const rows = useMemo(() => articleRows.map((article) => ({ ...article, label: article.title[locale] })), [locale]);
+  const article = await findArticle(id);
 
-    if (!isAdmin) {
-        return (
-            <main className="min-h-screen bg-[#FFF8FB] px-4 py-35 text-[#2d1a1a] sm:px-6 lg:px-8" dir={isRTL ? 'rtl' : 'ltr'}>
-                <div className="mx-auto flex max-w-4xl flex-col items-center justify-center rounded-[32px] border border-gray-200 bg-white px-8 py-20 text-center shadow-sm">
-                    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#E91E63]/10 text-3xl font-bold text-[#E91E63]">
-                        ✚
-                    </div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#3A8DDE]">{pageTitle}</p>
-                    <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{comingSoonTitle}</h1>
-                    <p className="mt-4 max-w-xl text-lg text-gray-600">{comingSoonCopy}</p>
-                </div>
-            </main>
-        );
-    }
+  // `generateMetadata` must not throw on a missing article — it returns
+  // minimal metadata instead.
+  if (!article) {
+    return { title: 'Article', robots: { index: false, follow: false } };
+  }
 
-    return (
-        <main className="min-h-screen bg-[#FFF8FB] px-4 py-24 text-[#2d1a1a] sm:px-6 lg:px-8" dir={isRTL ? 'rtl' : 'ltr'}>
-            <div className="mx-auto flex max-w-6xl flex-col gap-6">
-                <section className="flex flex-col gap-4 rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#3A8DDE]">{pageTitle}</p>
-                        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{locale === 'ar' ? 'إدارة المقالات' : 'Articles Management'}</h1>
-                    </div>
-                    <button type="button" className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#E91E63] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#d0175b]">
-                        <Plus size={16} />
-                        {locale === 'ar' ? 'مقالة جديدة' : 'New Article'}
-                    </button>
-                </section>
+  const headersList = await headers();
+  const locale = await resolveRequestLocale(
+    new URLSearchParams(lang ? `lang=${lang}` : ''),
+    headersList.get('accept-language')
+  );
 
-                <section className="overflow-hidden rounded-[24px] border border-gray-200 bg-white shadow-sm">
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 text-sm">
-                            <thead className="bg-[#FFF7FA] text-left text-gray-600">
-                                <tr>
-                                    <th className="px-4 py-3 font-semibold">{locale === 'ar' ? 'العنوان' : 'Title'}</th>
-                                    <th className="px-4 py-3 font-semibold">{locale === 'ar' ? 'إجمالي المشاهدات' : 'Total Views'}</th>
-                                    <th className="px-4 py-3 font-semibold">{locale === 'ar' ? 'الإجراءات' : 'Actions'}</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100 bg-white">
-                                {rows.map((article) => (
-                                    <tr key={article.id} className="hover:bg-[#FFF8FB]">
-                                        <td className="px-4 py-4">
-                                            <Link href={`/articles/${article.id}`} className="font-semibold text-[#3A8DDE] transition-colors hover:text-[#2f74b8]">
-                                                {article.label}
-                                            </Link>
-                                        </td>
-                                        <td className="px-4 py-4 text-gray-700">
-                                            <div className="flex items-center gap-2">
-                                                <Eye size={15} className="text-[#3A8DDE]" />
-                                                {article.views.toLocaleString()}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-4">
-                                            <ArticleActionsMenu article={article} locale={locale} />
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>
-        </main>
-    );
+  const hasEnglish = Boolean(article.bodyEn);
+  const title =
+    locale === 'en' && article.titleEn ? article.titleEn : article.titleAr;
+  const description =
+    locale === 'en'
+      ? (article.excerptEn ?? article.excerptAr ?? undefined)
+      : (article.excerptAr ?? article.excerptEn ?? undefined);
+
+  const base = 'https://www.eldomiaty-clinic.com';
+  const cleanUrl = `${base}/articles/${article.slug}`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: cleanUrl,
+      languages: {
+        ar: cleanUrl,
+        // The English variant exists **only** when there is an English body.
+        // Advertising a language variant that 404s is worse than not
+        // advertising it.
+        ...(hasEnglish ? { en: `${cleanUrl}?lang=en` } : {}),
+      },
+    },
+    openGraph: {
+      type: 'article',
+      title,
+      description,
+      url: cleanUrl,
+      publishedTime: article.publishedAt?.toISOString(),
+      modifiedTime: article.updatedAt.toISOString(),
+      locale: locale === 'en' ? 'en_US' : 'ar_EG',
+    },
+  };
+}
+
+export default async function ArticlePage({ params, searchParams }: RouteProps) {
+  const { id } = await params;
+  const { lang } = await searchParams;
+
+  const headersList = await headers();
+  const locale = await resolveRequestLocale(
+    new URLSearchParams(lang ? `lang=${lang}` : ''),
+    headersList.get('accept-language')
+  );
+
+  const article = await findArticle(id);
+
+  if (!article) {
+    notFound();
+  }
+
+  // **The canonical redirects.**
+  //
+  // `?lang=ar` is the default, so it redirects to the clean URL.
+  if (lang === 'ar') {
+    permanentRedirect(`/articles/${article.slug}`);
+  }
+
+  // `?lang=en` without an English body redirects to the clean URL, because
+  // the English variant does not exist.
+  if (lang === 'en' && !article.bodyEn) {
+    permanentRedirect(`/articles/${article.slug}`);
+  }
+
+  const isEnglish = locale === 'en' && Boolean(article.bodyEn);
+  const title = isEnglish && article.titleEn ? article.titleEn : article.titleAr;
+  const excerpt = isEnglish
+    ? (article.excerptEn ?? article.excerptAr)
+    : (article.excerptAr ?? article.excerptEn);
+  const body = isEnglish && article.bodyEn ? article.bodyEn : article.bodyAr;
+
+  const t = UI[locale];
+
+  return (
+    <main className="bg-section-a section-padding">
+      <article className="max-w-3xl mx-auto">
+        <nav aria-label={t.breadcrumb} className="mb-6 text-sm text-[#8a6a6a]">
+          <Link href="/" className="hover:text-[#e8294a]">
+            {t.home}
+          </Link>
+          <span className="mx-2">/</span>
+          <Link href="/articles" className="hover:text-[#e8294a]">
+            {t.articles}
+          </Link>
+          <span className="mx-2">/</span>
+          <span className="text-[#4a3232]">{title}</span>
+        </nav>
+
+        <header className="mb-8">
+          <span className="badge-primary">{t.articles}</span>
+          <h1 className="mt-3 text-3xl sm:text-4xl font-black text-[#2d1a1a] tracking-tight">
+            {title}
+          </h1>
+          {excerpt ? (
+            <p className="mt-3 text-base leading-8 text-[#6b4c4c]">{excerpt}</p>
+          ) : null}
+          {article.publishedAt ? (
+            <p className="mt-2 text-sm text-[#8a6a6a]" dir="ltr">
+              {new Date(article.publishedAt).toLocaleDateString(
+                locale === 'ar' ? 'ar-EG' : 'en-GB'
+              )}
+            </p>
+          ) : null}
+        </header>
+
+        {article.coverImageUrl ? (
+          <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden mb-8">
+            <Image
+              src={article.coverImageUrl}
+              alt={title}
+              fill
+              className="object-cover"
+              priority
+            />
+          </div>
+        ) : null}
+
+        <ArticleBody body={body} />
+
+        <footer className="mt-12 pt-6 border-t border-[#fad4db]/60">
+          <Link
+            href="/articles"
+            className="text-[#e8294a] font-semibold hover:underline"
+          >
+            {t.backToArticles}
+          </Link>
+        </footer>
+      </article>
+    </main>
+  );
 }

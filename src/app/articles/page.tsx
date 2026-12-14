@@ -1,127 +1,174 @@
-'use client';
-
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { MoreHorizontal, Plus, Eye, Pencil, EyeOff, Trash2 } from 'lucide-react';
-import { useAuth } from '@/contexts/auth-context';
-import { useLocale } from '@/lib/LocaleContext';
+import Image from 'next/image';
+import { prisma } from '@/lib/prisma/client';
+import { headers } from 'next/headers';
+import { resolveRequestLocale } from '@/lib/locale-server';
+import { UI } from '@/lib/i18n';
 
-const articleRows = [
-    { id: 1, title: { ar: 'أحدث علاجات التلقيح الصناعي', en: 'Latest IVF Treatments' }, views: 1240, isHidden: false },
-    { id: 2, title: { ar: 'متى تحتاجين زيارة أخصائي أمراض نساء', en: 'When to See a Gynecologist' }, views: 842, isHidden: true },
-];
+/**
+ * The public article list.
+ *
+ * **Why this is an async server component:** a crawler must receive the
+ * article titles and excerpts in the **first** response. The previous
+ * implementation was a `'use client'` component with two hardcoded rows, so
+ * a crawler received an empty shell — the articles workstream's entire point
+ * is content the crawler can read.
+ *
+ * **The role branch is gone.** An anonymous visitor and an admin see the
+ * **same** list. The admin's management view is a dashboard tab (F7), not a
+ * branch on the public page.
+ *
+ * A database error renders an empty state rather than a Next.js error page —
+ * the same fail-open posture the root layout uses for the maintenance check.
+ */
 
-function ArticleActionsMenu({ article, locale }: { article: (typeof articleRows)[number]; locale: 'ar' | 'en' }) {
-    const [open, setOpen] = useState(false);
+const PAGE_SIZE = 12;
 
-    return (
-        <div className="relative">
-            <button
-                type="button"
-                onClick={() => setOpen((value) => !value)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition-colors hover:border-[#3A8DDE]/30 hover:text-[#3A8DDE]"
-                aria-label={locale === 'ar' ? 'إجراءات المقالة' : 'Article actions'}
-            >
-                <MoreHorizontal size={16} />
-            </button>
+export default async function ArticlesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; lang?: string }>;
+}) {
+  const { page: rawPage, lang } = await searchParams;
 
-            {open ? (
-                <div className="absolute right-0 z-20 mt-2 w-44 rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-                    <button type="button" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63]">
-                        <Pencil size={14} />
-                        {locale === 'ar' ? 'تحرير' : 'Edit'}
-                    </button>
-                    <button type="button" className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63]">
-                        {article.isHidden ? <Eye size={14} /> : <EyeOff size={14} />}
-                        {article.isHidden ? (locale === 'ar' ? 'إظهار' : 'Show') : (locale === 'ar' ? 'إخفاء' : 'Hide')}
-                    </button>
-                    <button type="button" className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50">
-                        <Trash2 size={14} />
-                        {locale === 'ar' ? 'حذف' : 'Delete'}
-                    </button>
-                </div>
-            ) : null}
+  const headersList = await headers();
+  const locale = await resolveRequestLocale(
+    new URLSearchParams(lang ? `lang=${lang}` : ''),
+    headersList.get('accept-language')
+  );
+  const t = UI[locale];
+
+  const parsedPage = Number.parseInt(rawPage ?? '1', 10);
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  let articles: {
+    id: string;
+    slug: string;
+    titleAr: string;
+    titleEn: string | null;
+    excerptAr: string | null;
+    excerptEn: string | null;
+    coverImageUrl: string | null;
+    publishedAt: Date | null;
+  }[] = [];
+  let total = 0;
+
+  try {
+    // Only published articles are queried, and the filter is **server-side**.
+    const [rows, count] = await Promise.all([
+      prisma.article.findMany({
+        where: { isPublished: true },
+        orderBy: { publishedAt: 'desc' },
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+        select: {
+          id: true,
+          slug: true,
+          titleAr: true,
+          titleEn: true,
+          excerptAr: true,
+          excerptEn: true,
+          coverImageUrl: true,
+          publishedAt: true,
+        },
+      }),
+      prisma.article.count({ where: { isPublished: true } }),
+    ]);
+    articles = rows;
+    total = count;
+  } catch {
+    // A database error renders the empty state, not a 500.
+    articles = [];
+    total = 0;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const isEnglish = locale === 'en';
+
+  return (
+    <main className="bg-section-a section-padding">
+      <div className="max-w-6xl mx-auto">
+        <div className="section-header">
+          <span className="badge-primary">{t.articles}</span>
+          <h1 className="text-3xl sm:text-4xl font-black text-[#2d1a1a] mt-3 mb-2 tracking-tight">
+            {t.articles}
+          </h1>
+          <div className="divider-primary" />
         </div>
-    );
-}
 
-export default function ArticlesPage() {
-    const { user, isAuthenticated } = useAuth();
-    const { locale } = useLocale();
-    const isRTL = locale === 'ar';
-    const isAdmin = isAuthenticated && user?.role === 'ADMIN';
+        {articles.length === 0 ? (
+          <div className="card-base glass p-10 text-center text-[#8a6a6a]">
+            {t.noArticlesYet}
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {articles.map((article) => {
+              const title =
+                isEnglish && article.titleEn ? article.titleEn : article.titleAr;
+              const excerpt = isEnglish
+                ? (article.excerptEn ?? article.excerptAr)
+                : (article.excerptAr ?? article.excerptEn);
 
-    const pageTitle = locale === 'ar' ? 'المقالات الطبية' : 'Medical Articles';
-    const comingSoonTitle = locale === 'ar' ? 'قريباً' : 'Coming Soon';
-    const comingSoonCopy = locale === 'ar'
-        ? 'ستظهر مقالات طبية مفيدة هنا قريبًا.'
-        : 'Helpful medical articles will be available here soon.';
-
-    const rows = useMemo(() => articleRows.map((article) => ({ ...article, label: article.title[locale] })), [locale]);
-
-    if (!isAdmin) {
-        return (
-            <main className="min-h-screen bg-[#FFF8FB] px-4 py-35 text-[#2d1a1a] sm:px-6 lg:px-8" dir={isRTL ? 'rtl' : 'ltr'}>
-                <div className="mx-auto flex max-w-4xl flex-col items-center justify-center rounded-4xl border border-gray-200 bg-white px-8 py-20 text-center shadow-sm">
-                    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#E91E63]/10 text-3xl font-bold text-[#E91E63]">
-                        ✚
+              return (
+                <article key={article.id} className="card-base glass overflow-hidden flex flex-col">
+                  {article.coverImageUrl ? (
+                    <div className="relative w-full h-44 shrink-0">
+                      <Image
+                        src={article.coverImageUrl}
+                        alt={title}
+                        fill
+                        className="object-cover"
+                      />
                     </div>
-                    <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#3A8DDE]">{pageTitle}</p>
-                    <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{comingSoonTitle}</h1>
-                    <p className="mt-4 max-w-xl text-lg text-gray-600">{comingSoonCopy}</p>
-                </div>
-            </main>
-        );
-    }
+                  ) : null}
 
-    return (
-        <main className="min-h-screen bg-[#FFF8FB] px-4 py-35 text-[#2d1a1a] sm:px-6 lg:px-8" dir={isRTL ? 'rtl' : 'ltr'}>
-            <div className="mx-auto flex max-w-6xl flex-col gap-6">
-                <section className="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
-                    <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#3A8DDE]">{pageTitle}</p>
-                        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{locale === 'ar' ? 'إدارة المقالات' : 'Articles Management'}</h1>
-                    </div>
-                    <button type="button" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E91E63] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#d0175b]">
-                        <Plus size={16} />
-                        {locale === 'ar' ? 'مقالة جديدة' : 'New Article'}
-                    </button>
-                </section>
+                  <div className="p-5 flex flex-col flex-1">
+                    <h2 className="text-lg font-bold text-[#2d1a1a] leading-snug">
+                      <Link href={`/articles/${article.slug}`} className="hover:text-[#e8294a]">
+                        {title}
+                      </Link>
+                    </h2>
 
-                <section className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 text-sm">
-                            <thead className="bg-[#FFF7FA] text-left text-gray-600">
-                                <tr>
-                                    <th className="px-4 py-3 font-semibold">{locale === 'ar' ? 'العنوان' : 'Title'}</th>
-                                    <th className="px-4 py-3 font-semibold">{locale === 'ar' ? 'إجمالي المشاهدات' : 'Total Views'}</th>
-                                    <th className="px-4 py-3 font-semibold">{locale === 'ar' ? 'الإجراءات' : 'Actions'}</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100 bg-white">
-                                {rows.map((article) => (
-                                    <tr key={article.id} className="hover:bg-[#FFF8FB]">
-                                        <td className="px-4 py-4">
-                                            <Link href={`/articles/${article.id}`} className="font-semibold text-[#3A8DDE] transition-colors hover:text-[#2f74b8]">
-                                                {article.label}
-                                            </Link>
-                                        </td>
-                                        <td className="px-4 py-4 text-gray-700">
-                                            <div className="flex items-center gap-2">
-                                                <Eye size={15} className="text-[#3A8DDE]" />
-                                                {article.views.toLocaleString()}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-4">
-                                            <ArticleActionsMenu article={article} locale={locale} />
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>
-        </main>
-    );
+                    {excerpt ? (
+                      <p className="mt-2 text-sm leading-7 text-[#6b4c4c] flex-1">{excerpt}</p>
+                    ) : null}
+
+                    {article.publishedAt ? (
+                      <p className="mt-4 text-xs text-[#8a6a6a]" dir="ltr">
+                        {new Date(article.publishedAt).toLocaleDateString(
+                          isEnglish ? 'en-GB' : 'ar-EG'
+                        )}
+                      </p>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {totalPages > 1 ? (
+          <nav
+            aria-label={t.pagination}
+            className="mt-10 flex items-center justify-center gap-2"
+          >
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
+              <Link
+                key={number}
+                href={`/articles?page=${number}`}
+                aria-current={number === page ? 'page' : undefined}
+                className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold transition-all ${
+                  number === page
+                    ? 'grad-rose text-white shadow-rose'
+                    : 'bg-white/80 text-[#6b4c4c] border border-[#fad4db]/60 hover:border-[#e8294a]/40 hover:text-[#e8294a]'
+                }`}
+              >
+                {number}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+      </div>
+    </main>
+  );
 }
