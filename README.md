@@ -239,6 +239,12 @@ The project is prepared for deployment as a Next.js application, and Vercel conf
 - The app uses server-side cookies for authentication, so deployment must preserve cookie behavior and domain settings correctly.
 - The middleware and route handlers rely on `JWT_SECRET` in runtime environment variables.
 
+### Production environment checklist
+
+- `JWT_SECRET` must be a strong, unique random value of at least 32 characters. The app refuses to start with a missing, short, or placeholder secret — rotating it invalidates every session and logs all users out, so rotate intentionally and coordinate with the clinic.
+- `RATE_LIMIT_SALT` must be long and random. It is used to HMAC rate-limit bucket keys and must never be committed to the repo.
+- `RESEND_API_KEY` and `CRON_SECRET` must be long and random. They are server-only and must never be exposed to the browser or committed to the repo.
+
 ## Authentication and Configuration Notes
 
 ### Authentication model
