@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runRetentionSweep } from '@/lib/retention/retention';
 import { logError } from '@/lib/log';
+import { isAuthorized } from '../auth';
 
 /**
  * The retention sweep's cron endpoint.
@@ -13,23 +14,6 @@ import { logError } from '@/lib/log';
  * The sweep never deletes a medical file. That is a human decision, made
  * through the admin API.
  */
-function isAuthorized(req: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-
-  const header = req.headers.get('authorization');
-  if (!header) return false;
-
-  const provided = header.replace(/^Bearer\s+/i, '');
-  if (provided.length !== secret.length) return false;
-
-  let diff = 0;
-  for (let i = 0; i < secret.length; i += 1) {
-    diff |= secret.charCodeAt(i) ^ provided.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
 export async function POST(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

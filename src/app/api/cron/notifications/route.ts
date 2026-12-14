@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runWorkerPass, DEFAULT_BATCH_SIZE } from '@/lib/notifications/worker';
 import { logError } from '@/lib/log';
+import { isAuthorized } from '../auth';
 
 /**
  * The notification worker's cron endpoint.
@@ -15,24 +16,6 @@ import { logError } from '@/lib/log';
  * The endpoint is deliberately idempotent: running it twice does no harm,
  * because the exclusive claim means a row is only ever sent once.
  */
-
-function isAuthorized(req: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-
-  const header = req.headers.get('authorization');
-  if (!header) return false;
-
-  const provided = header.replace(/^Bearer\s+/i, '');
-  if (provided.length !== secret.length) return false;
-
-  // Constant-time comparison.
-  let diff = 0;
-  for (let i = 0; i < secret.length; i += 1) {
-    diff |= secret.charCodeAt(i) ^ provided.charCodeAt(i);
-  }
-  return diff === 0;
-}
 
 export async function POST(req: NextRequest) {
   if (!isAuthorized(req)) {
