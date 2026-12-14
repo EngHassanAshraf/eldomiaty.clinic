@@ -1,6 +1,7 @@
 import { PaymentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma/client';
 import { enqueueNotification, businessEventKey, type OutboxClient } from '@/lib/notifications/outbox';
+import { deliverEnqueuedBestEffort } from '@/lib/notifications/sender';
 import { paymentApproved, paymentRejected } from '@/lib/notifications/templates';
 import { resolveLocale } from '@/lib/notifications/templates';
 import { logError } from '@/lib/log';
@@ -33,14 +34,14 @@ export async function enqueuePaymentApproved(
   tx: OutboxClient,
   paymentRequestId: string,
   input: PaymentDecisionNotification
-): Promise<void> {
+): Promise<string> {
   const locale = resolveLocale(input.locale);
   const message = paymentApproved({
     locale,
     patientName: input.patientName,
   });
 
-  await enqueueNotification(tx, {
+  const enqueued = await enqueueNotification(tx, {
     eventType: 'PAYMENT_APPROVED',
     entityId: paymentRequestId,
     recipientUserId: input.userId,
@@ -50,6 +51,7 @@ export async function enqueuePaymentApproved(
     html: message.html,
     text: message.text,
   });
+  return enqueued.id;
 }
 
 /**
@@ -63,7 +65,7 @@ export async function enqueuePaymentRejected(
   tx: OutboxClient,
   paymentRequestId: string,
   input: PaymentDecisionNotification
-): Promise<void> {
+): Promise<string> {
   const locale = resolveLocale(input.locale);
   const reason = input.reason?.trim() || '—';
 
@@ -73,7 +75,7 @@ export async function enqueuePaymentRejected(
     reason,
   });
 
-  await enqueueNotification(tx, {
+  const enqueued = await enqueueNotification(tx, {
     eventType: 'PAYMENT_REJECTED',
     entityId: paymentRequestId,
     recipientUserId: input.userId,
@@ -83,6 +85,7 @@ export async function enqueuePaymentRejected(
     html: message.html,
     text: message.text,
   });
+  return enqueued.id;
 }
 
 /**
@@ -102,11 +105,11 @@ export async function enqueuePaymentDecisionBestEffort(
   try {
     const client = prisma as unknown as OutboxClient;
 
-    if (eventType === 'PAYMENT_APPROVED') {
-      await enqueuePaymentApproved(client, paymentRequestId, input);
-    } else {
-      await enqueuePaymentRejected(client, paymentRequestId, input);
-    }
+    const outboxId =
+      eventType === 'PAYMENT_APPROVED'
+        ? await enqueuePaymentApproved(client, paymentRequestId, input)
+        : await enqueuePaymentRejected(client, paymentRequestId, input);
+    await deliverEnqueuedBestEffort(outboxId);
     return true;
   } catch (e) {
     logError({

@@ -8,6 +8,7 @@ import { writeAuditInTransaction } from '@/lib/audit/log';
 import { AUDIT_ACTIONS } from '@/lib/audit/actions';
 import { getClientIp } from '@/lib/auth/request';
 import { enqueuePaymentRejected } from '@/lib/notifications/payment-decision';
+import { deliverEnqueuedBestEffort } from '@/lib/notifications/sender';
 
 export async function POST(
   req: NextRequest,
@@ -31,6 +32,7 @@ export async function POST(
     // **Class A (atomic).** The rejection is a decision on a payment request,
     // so the audit row is written inside the same transaction as the status
     // change. A rejection with no record is a decision nobody can account for.
+    let outboxId: string | null = null;
     const updated = await prisma.$transaction(async (tx) => {
       const row = await tx.paymentRequest.update({
         where: { id },
@@ -59,7 +61,7 @@ export async function POST(
 
       // The notification is enqueued in the **same transaction** as the
       // decision.
-      await enqueuePaymentRejected(tx, id, {
+      outboxId = await enqueuePaymentRejected(tx, id, {
         userId: existing.userId,
         patientName: existing.user.name,
         locale: existing.user.locale,
@@ -68,6 +70,8 @@ export async function POST(
 
       return row;
     });
+
+    await deliverEnqueuedBestEffort(outboxId);
 
     return NextResponse.json(toPaymentRequestRecord(updated));
   } catch (e) {

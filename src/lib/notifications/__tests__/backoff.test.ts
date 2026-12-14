@@ -3,6 +3,7 @@ import {
   BACKOFF_SCHEDULE_MS,
   MAX_ATTEMPTS,
   backoffForAttempt,
+  deliverEnqueuedBestEffort,
   nextAttemptAt,
   totalBackoffMs,
 } from '../sender';
@@ -60,5 +61,13 @@ describe('retry schedule', () => {
     for (let i = 1; i < delays.length; i += 1) {
       expect(delays[i]).toBeGreaterThanOrEqual(delays[i - 1]);
     }
+  });
+});
+
+describe('deliverEnqueuedBestEffort', () => {
+  it('is a no-op without an outbox id', async () => {
+    await expect(deliverEnqueuedBestEffort(null)).resolves.toBeNull();
+    await expect(deliverEnqueuedBestEffort(undefined)).resolves.toBeNull();
+    await expect(deliverEnqueuedBestEffort('')).resolves.toBeNull();
   });
 });

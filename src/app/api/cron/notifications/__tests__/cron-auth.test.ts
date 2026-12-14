@@ -10,7 +10,7 @@ vi.mock('@/lib/notifications/worker', () => ({
   DEFAULT_BATCH_SIZE: 20,
 }));
 
-import { POST } from '@/app/api/cron/notifications/route';
+import { GET, POST } from '@/app/api/cron/notifications/route';
 
 const SECRET = 'cron-secret-value-that-is-long-enough';
 
@@ -84,5 +84,17 @@ describe('POST /api/cron/notifications', () => {
     const res = await POST(cronRequest(`Bearer ${SECRET}`));
 
     expect(res.status).toBe(500);
+  });
+
+  it('also answers GET, which is what Vercel Cron sends', async () => {
+    const req = new NextRequest('http://localhost/api/cron/notifications', {
+      method: 'GET',
+      headers: { authorization: `Bearer ${SECRET}` },
+    });
+
+    const res = await GET(req);
+
+    expect(res.status).toBe(200);
+    expect(mockRunWorkerPass).toHaveBeenCalledTimes(1);
   });
 });

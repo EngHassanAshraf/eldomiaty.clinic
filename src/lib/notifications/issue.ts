@@ -6,6 +6,7 @@ import {
   type AuthTokenClient,
 } from '@/lib/auth/auth-tokens';
 import { enqueueNotification, oneTimeLinkKey, type OutboxClient } from '@/lib/notifications/outbox';
+import { deliverEnqueuedBestEffort } from '@/lib/notifications/sender';
 import { emailVerification, passwordReset } from '@/lib/notifications/templates';
 import { logError } from '@/lib/log';
 import { resolveLocale } from '@/lib/notifications/templates';
@@ -89,6 +90,10 @@ export async function issueVerificationFor(input: IssueLinkInput): Promise<Issue
     text: message.text,
   });
 
+  // No caller transaction: the row is already committed, so send now rather
+  // than leaving a 30-minute link to the daily worker sweep.
+  if (!input.client) await deliverEnqueuedBestEffort(enqueued.id);
+
   return { tokenId: token.id, rawToken: token.rawToken, outboxId: enqueued.id };
 }
 
@@ -127,6 +132,8 @@ export async function issuePasswordResetFor(input: IssueLinkInput): Promise<Issu
     html: message.html,
     text: message.text,
   });
+
+  if (!input.client) await deliverEnqueuedBestEffort(enqueued.id);
 
   return { tokenId: token.id, rawToken: token.rawToken, outboxId: enqueued.id };
 }

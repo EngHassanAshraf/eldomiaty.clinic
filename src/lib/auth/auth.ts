@@ -6,6 +6,7 @@ import { generateRefreshToken, hashRefreshToken, refreshExpiresAt } from './toke
 import { isPasswordStrong } from './validate-password';
 import { HttpError } from '@/lib/api/http-error';
 import { issueVerificationFor } from '@/lib/notifications/issue';
+import { deliverEnqueuedBestEffort } from '@/lib/notifications/sender';
 import { logError } from '@/lib/log';
 
 
@@ -220,6 +221,7 @@ export async function register(
   if (phoneTaken) throw new HttpError(409, 'phone-exists');
   
   const passwordHash = await hashPassword(password);
+  let verificationOutboxId: string | null = null;
   const user = await prisma.$transaction(async (tx) => {
     const created = await tx.user.create({
       data: {
@@ -240,12 +242,13 @@ export async function register(
     // with the account, but a failure is caught and logged rather than
     // aborting the registration.
     try {
-      await issueVerificationFor({
+      const issued = await issueVerificationFor({
         userId: created.id,
         patientName: created.name,
         locale: created.locale,
         client: tx,
       });
+      verificationOutboxId = issued.outboxId;
     } catch (e) {
       logError({
         route: 'auth/register',
@@ -259,6 +262,9 @@ export async function register(
 
     return created;
   });
+
+  // The enqueue committed with the account; send now (best-effort).
+  await deliverEnqueuedBestEffort(verificationOutboxId);
 
   return { created: true, userId: user.id };
 }

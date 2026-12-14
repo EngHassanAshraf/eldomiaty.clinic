@@ -175,3 +175,29 @@ export async function claimAndDeliver(id: string): Promise<DeliveryResult> {
   }
   return deliverNotification(row);
 }
+
+/**
+ * Inline delivery right after enqueue, for callers that have just committed.
+ *
+ * First-attempt latency matters: one-time links live 30 minutes by default,
+ * so they cannot wait for the daily worker sweep. A failure here never fails
+ * the caller — the row stays PENDING (or is released with a backoff) for the
+ * worker to retry.
+ */
+export async function deliverEnqueuedBestEffort(
+  id: string | null | undefined
+): Promise<DeliveryResult | null> {
+  if (!id) return null;
+  try {
+    return await claimAndDeliver(id);
+  } catch (e) {
+    logError({
+      route: 'internal/notifications',
+      method: 'SEND',
+      requestId: id,
+      errorName: 'NotificationInlineDeliveryFailed',
+      stack: e instanceof Error ? e.stack : undefined,
+    });
+    return null;
+  }
+}

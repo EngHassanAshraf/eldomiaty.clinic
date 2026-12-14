@@ -53,3 +53,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Worker failed' }, { status: 500 });
   }
 }
+
+// Vercel Cron invokes GET.
+export const GET = POST;

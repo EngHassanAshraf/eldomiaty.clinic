@@ -8,6 +8,7 @@ import { writeAuditManyInTransaction } from '@/lib/audit/log';
 import { AUDIT_ACTIONS } from '@/lib/audit/actions';
 import { getClientIp } from '@/lib/auth/request';
 import { enqueuePaymentApproved } from '@/lib/notifications/payment-decision';
+import { deliverEnqueuedBestEffort } from '@/lib/notifications/sender';
 
 export async function POST(
   req: NextRequest,
@@ -33,6 +34,7 @@ export async function POST(
     // exists to prevent, so the audit rows are written **inside** the same
     // transaction as the business change. If the audit write fails, the
     // approval is rolled back.
+    let outboxId: string | null = null;
     const updated = await prisma.$transaction(async (tx) => {
       const row = await tx.paymentRequest.update({
         where: { id },
@@ -77,7 +79,7 @@ export async function POST(
       // The notification is enqueued in the **same transaction** as the
       // decision. A patient is never told their payment was approved unless
       // the approval actually committed.
-      await enqueuePaymentApproved(tx, id, {
+      outboxId = await enqueuePaymentApproved(tx, id, {
         userId: existing.userId,
         patientName: existing.user.name,
         locale: existing.user.locale,
@@ -85,6 +87,8 @@ export async function POST(
 
       return row;
     });
+
+    await deliverEnqueuedBestEffort(outboxId);
 
     return NextResponse.json(toPaymentRequestRecord(updated));
   } catch (e) {
