@@ -83,9 +83,9 @@ export default function ProfilePage() {
   const canRequestPayment = !user.isPaid && !hasPending;
 
   return (
-    <main className="min-h-screen bg-[#FFF8FB] px-4 py-40 text-[#2d1a1a] sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
-        <section className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <main className="min-h-screen bg-[#FFF8FB] px-4 py-10 text-[#2d1a1a] sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+        <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E91E63]/15 text-xl font-bold text-[#E91E63]">
@@ -165,7 +165,7 @@ export default function ProfilePage() {
             <h2 className="text-lg font-semibold">{t.myPayments}</h2>
             <div className="flex flex-wrap items-center gap-2">
               {canRequestPayment ? (
-                <Link href="/payment/request" className="btn-rose inline-flex items-center gap-2 px-4 py-2 text-sm">
+                <Link href="/payment/request" className="btn-rose inline-flex items-center text-sm">
                   <CreditCard size={16} />
                   {t.newPayment}
                 </Link>
@@ -187,15 +187,24 @@ export default function ProfilePage() {
                   key={req.id}
                   className="flex flex-col gap-2 rounded-2xl border border-gray-100 bg-[#FFF8FB] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div>
-                    <p className="text-sm font-semibold">{PAYMENT_METHOD_LABELS[req.method]}</p>
-                    <p className="text-xs text-gray-500" dir="ltr">
-                      {new Date(req.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-GB')}
-                    </p>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-semibold">{PAYMENT_METHOD_LABELS[req.method]}</p>
+                      <p className="text-xs text-gray-500" dir="ltr">
+                        {new Date(req.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-GB')}
+                      </p>
+                    </div>
+                    <span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${paymentStatusClass(req.status)}`}>
+                      {PAYMENT_STATUS_LABELS[req.status]}
+                    </span>
                   </div>
-                  <span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${paymentStatusClass(req.status)}`}>
-                    {PAYMENT_STATUS_LABELS[req.status]}
-                  </span>
+                  {req.adminNotes && (
+                    <p className="text-sm text-[#6b4c4c]">
+                      <span className="font-semibold">{t.adminNotesLabel}: </span>
+                      {req.adminNotes}
+                    </p>
+                  )}
+
                 </li>
               ))}
             </ul>

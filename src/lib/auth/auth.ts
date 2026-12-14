@@ -1,8 +1,27 @@
-import { Role } from '@prisma/client';
+import { Role, Locale } from '@prisma/client';
 import { prisma } from '@/lib/prisma/client';
 import { signAccessToken } from './jwt';
-import { hashPassword, verifyPassword } from './password';
+import { hashPassword, verifyPassword, verifyPasswordDummy } from './password';
 import { generateRefreshToken, hashRefreshToken, refreshExpiresAt } from './tokens';
+import { isPasswordStrong } from './validate-password';
+import { HttpError } from '@/lib/api/http-error';
+import { issueVerificationFor } from '@/lib/notifications/issue';
+import { logError } from '@/lib/log';
+
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** يوحّد الأرقام المصرية: +2010... و 2010... و 0010... → 010... */
+export function normalizePhone(phone: string): string {
+  let p = phone.trim().replace(/[\s\-()]/g, '');
+  if (p.startsWith('+')) p = p.slice(1);
+  if (p.startsWith('00')) p = p.slice(2);
+  if (p.startsWith('20') && p.length === 12) p = '0' + p.slice(2);
+  return p;
+}
+
 
 export type AuthTokens = { accessToken: string; refreshToken: string };
 
@@ -14,6 +33,7 @@ export type AuthUser = {
   emailVerified: boolean;
   phoneVerified: boolean;
   role: Role;
+  locale:Locale;
   isPaid: boolean;
   isActive: boolean;
 };
@@ -36,6 +56,7 @@ function toAuthUser(user: {
   emailVerified: boolean;
   phoneVerified: boolean;
   role: Role;
+  locale: Locale
   isPaid: boolean;
   isActive: boolean;
 }): AuthUser {
@@ -47,6 +68,7 @@ function toAuthUser(user: {
     emailVerified: user.emailVerified,
     phoneVerified: user.phoneVerified,
     role: user.role,
+    locale: user.locale,
     isPaid: user.isPaid,
     isActive: user.isActive,
   };
@@ -87,12 +109,12 @@ async function rotateSession(refreshToken: string, meta?: SessionMeta): Promise<
 
   if (!session || session.expiresAt < new Date()) {
     if (session) await prisma.userSession.delete({ where: { id: session.id } });
-    throw new Error('Invalid refresh token');
+    throw new HttpError(401, 'Invalid refresh token');
   }
 
   const { user } = session;
   if (!user.isActive) {
-    throw new Error('account-disabled');
+    throw new HttpError(403, 'account-disabled');
   }
   await prisma.userSession.delete({ where: { id: session.id } });
 
@@ -120,36 +142,125 @@ async function rotateSession(refreshToken: string, meta?: SessionMeta): Promise<
 // Public API
 // ---------------------------------------------------------------------------
 
+export type RegisterResult = {
+  /** True when a new account was created; false for a repeat registration. */
+  created: boolean;
+  userId: string;
+};
+
+/**
+ * Registers an account, or re-issues a verification link for one that already
+ * exists.
+ *
+ * **The response must not reveal whether the address is registered.** Both
+ * branches succeed; the difference is *only* in what happens behind the
+ * scenes:
+ *
+ * - A **new** address creates the account (`emailVerified: false`) and issues
+ *   a verification link.
+ * - An **existing** address issues a **fresh** verification link to the
+ *   account's registered address, invalidating the previous one. It changes
+ *   **nothing** about the account — not the password, not `isActive`, not
+ *   `isPaid`, not `emailVerified`.
+ *
+ * The `exist` error code no longer exists on this path.
+ *
+ * Neither branch authenticates the caller. A registration response never
+ * sets auth cookies: doing so would hand an unauthenticated caller who knows
+ * a registered email a valid session for that account.
+ *
+ * The input validation below is **shape-only** (password match, phone
+ * length, password strength). It does not depend on whether the account
+ * exists, so a 400 carries no existence information — a malformed request was
+ * never going to create an account either way.
+ */
 export async function register(
   name: string,
   email: string,
   phone: string,
   password: string,
   confirmPassword: string,
-  meta?: SessionMeta
-): Promise<IssueResult> {
-  const existing = await prisma.user.findUnique({ where: { email } });
-  const passwordMissmatch= password === confirmPassword;
-  const normalizedPhone = phone.trim();
+  locale?: string,
+  /**
+   * The session metadata.
+   *
+   * Unused on this path: a registration no longer issues a session (see
+   * A7 — a registration response must never set auth cookies), so there is
+   * no session to attach the metadata to. The parameter is kept so a future
+   * caller does not have to change the signature.
+   */
+  _meta?: SessionMeta
+): Promise<RegisterResult> {
+  const passwordMissmatch = password === confirmPassword;
+  const normalizedPhone = normalizePhone(phone);
+  const normalizedEmail = normalizeEmail(email);
 
-  if (existing) throw new Error("exist");
-  if (!passwordMissmatch) throw new Error('miss-match');
+  // Shape-only validation. Identical for a new and an existing address.
+  if (!passwordMissmatch) throw new HttpError(400, 'miss-match');
   if (!normalizedPhone || normalizedPhone.length < 8 || normalizedPhone.length > 20) {
-    throw new Error('invalid-phone');
+    throw new HttpError(400, 'invalid-phone');
+  }
+  if (!isPasswordStrong(password)) {
+    throw new HttpError(400, 'weak-password');
   }
 
-  const user = await prisma.user.create({
-    data: {
-      name,
-      email,
-      phone: normalizedPhone,
-      emailVerified: false,
-      phoneVerified: false,
-      passwordHash: await hashPassword(password),
-      role: Role.USER,
-    },
+  const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+  if (existing) {
+    // Re-issue a verification link for the existing account. Nothing about
+    // the account itself is modified.
+    await issueVerificationFor({
+      userId: existing.id,
+      patientName: existing.name,
+      locale: existing.locale ?? locale,
+    });
+    return { created: false, userId: existing.id };
+  }
+  
+  const phoneTaken = await prisma.user.findUnique({ where: { phone: normalizedPhone } });
+  if (phoneTaken) throw new HttpError(409, 'phone-exists');
+  
+  const passwordHash = await hashPassword(password);
+  const user = await prisma.$transaction(async (tx) => {
+    const created = await tx.user.create({
+      data: {
+        name,
+        email: normalizedEmail,
+        phone: normalizedPhone,
+        emailVerified: false,
+        phoneVerified: false,
+        passwordHash,
+        role: Role.USER,
+        locale: locale === 'en' ? 'en' : 'ar',
+      },
+    });
+
+    // The verification issuance is **best-effort**: a patient who has just
+    // registered must not be locked out because the mail could not be queued.
+    // It is inside the transaction so that a *successful* issuance commits
+    // with the account, but a failure is caught and logged rather than
+    // aborting the registration.
+    try {
+      await issueVerificationFor({
+        userId: created.id,
+        patientName: created.name,
+        locale: created.locale,
+        client: tx,
+      });
+    } catch (e) {
+      logError({
+        route: 'auth/register',
+        method: 'POST',
+        requestId: 'register-verification',
+        errorName: 'VerificationIssueFailed',
+        code: 'EMAIL_VERIFICATION',
+        stack: e instanceof Error ? e.stack : undefined,
+      });
+    }
+
+    return created;
   });
-  return issueTokens(toAuthUser(user), meta);
+
+  return { created: true, userId: user.id };
 }
 
 export async function login(
@@ -157,12 +268,25 @@ export async function login(
   password: string,
   meta?: SessionMeta
 ): Promise<IssueResult> {
-  const user = await prisma.user.findUnique({ where: { email } });
-  if (!user || !(await verifyPassword(password, user.passwordHash))) {
-    throw new Error('Invalid credentials');
+
+  const user = await prisma.user.findUnique({ where: { email: normalizeEmail(email) } });
+
+  if (!user) {
+    // The account does not exist. Perform the same bcrypt work as the
+    // wrong-password path so the response time does not reveal whether the
+    // address is registered. Without this, the missing-user path short-
+    // circuits and answers measurably faster — an account-existence oracle.
+    await verifyPasswordDummy(password);
+    throw new HttpError(401, 'Invalid credentials');
   }
-  if (!user.isActive) {
-    throw new Error('account-disabled');
+
+  const passwordMatches = await verifyPassword(password, user.passwordHash);
+
+  if (!passwordMatches || !user.isActive) {
+    // A wrong password and a disabled account are **byte-identical** to the
+    // caller. The true reason still reaches staff — through the audit log
+    // (B7), not through the response.
+    throw new HttpError(401, 'Invalid credentials');
   }
 
   return issueTokens(toAuthUser(user), meta);

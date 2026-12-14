@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma/client';
 import { requireAuth } from '@/lib/auth/request';
 import { handleRouteError } from '@/lib/api/handle-route-error';
+import { writeAudit } from '@/lib/audit/log';
+import { AUDIT_ACTIONS } from '@/lib/audit/actions';
+import { getClientIp } from '@/lib/auth/request';
 
 const userSelect = {
   id: true,
@@ -78,6 +81,24 @@ export async function PATCH(req: NextRequest) {
       },
       select: userSelect,
     });
+
+    // A changed email **revokes** the verification flag. That revocation is
+    // worth recording: without it, there is no trace of an account having
+    // lost its verified status.
+    if (email !== existing.email) {
+      await writeAudit(
+        {
+          userId: existing.id,
+          action: AUDIT_ACTIONS.USER_EMAIL_VERIFIED_SET,
+          entityType: 'User',
+          entityId: existing.id,
+          // Key names and booleans only — never the address itself.
+          metadata: { emailChanged: true, emailVerified: false },
+          ipAddress: getClientIp(req),
+        },
+        { requestId: 'auth-me-patch' }
+      );
+    }
 
     return NextResponse.json(updated);
   } catch (e) {

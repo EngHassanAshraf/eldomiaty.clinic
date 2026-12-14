@@ -1,12 +1,18 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
-import { User } from '@/lib/api/types';
-import { authApi, AuthUserResponse } from '@/lib/api/auth';
-import { setClientToken, setClientClearAuth } from '@/lib/api/client';
-import { useRouter } from 'next/navigation';
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  useEffect,
+  useCallback,
+} from "react";
+import { User } from "@/lib/api/types";
+import { authApi, AuthUserResponse } from "@/lib/api/auth";
+import { setClientToken, setClientClearAuth } from "@/lib/api/client";
+import { useRouter } from "next/navigation";
 
-const COOKIE_SESSION = 'cookie';
+const COOKIE_SESSION = "cookie";
 
 interface AuthState {
   user: User | null;
@@ -16,20 +22,25 @@ interface AuthState {
 }
 
 type AuthAction =
-  | { type: 'SET_AUTH'; payload: { user: User; accessToken: string } }
-  | { type: 'CLEAR_AUTH' };
+  | { type: "SET_AUTH"; payload: { user: User; accessToken: string } }
+  | { type: "CLEAR_AUTH" };
 
 function authReducer(state: AuthState, action: AuthAction): AuthState {
   switch (action.type) {
-    case 'SET_AUTH':
+    case "SET_AUTH":
       return {
         user: action.payload.user,
         accessToken: action.payload.accessToken,
         isLoading: false,
         isAuthenticated: true,
       };
-    case 'CLEAR_AUTH':
-      return { user: null, accessToken: null, isLoading: false, isAuthenticated: false };
+    case "CLEAR_AUTH":
+      return {
+        user: null,
+        accessToken: null,
+        isLoading: false,
+        isAuthenticated: false,
+      };
     default:
       return state;
   }
@@ -42,7 +53,8 @@ interface AuthContextValue extends AuthState {
     email: string,
     phone: string,
     password: string,
-    confirmPassword: string
+    confirmPassword: string,
+    locale: string,
   ) => Promise<void>;
   logout: () => Promise<void>;
   refreshAuth: () => Promise<User | null>;
@@ -64,8 +76,6 @@ function toUser(data: AuthUserResponse, email: string): User {
   };
 }
 
-
-
 export function AuthProvider({
   children,
   initialUser = null,
@@ -84,12 +94,15 @@ export function AuthProvider({
   });
 
   const applySession = useCallback((user: User) => {
-    dispatch({ type: 'SET_AUTH', payload: { user, accessToken: COOKIE_SESSION } });
+    dispatch({
+      type: "SET_AUTH",
+      payload: { user, accessToken: COOKIE_SESSION },
+    });
     setClientToken(COOKIE_SESSION);
   }, []);
 
   const clearAuth = useCallback(() => {
-    dispatch({ type: 'CLEAR_AUTH' });
+    dispatch({ type: "CLEAR_AUTH" });
     setClientToken(null);
   }, []);
 
@@ -108,45 +121,62 @@ export function AuthProvider({
     // Fast path for unauthenticated visitors: check the cookie state synchronously so
     // we can dispatch CLEAR_AUTH in the same microtask — no network call needed.
     if (!initialHasRefreshCookie) {
-      dispatch({ type: 'CLEAR_AUTH' });
+      dispatch({ type: "CLEAR_AUTH" });
       return;
     }
     // Authenticated path: call the combined session endpoint (1 RTT).
     void (async () => {
       try {
-        const res = await fetch('/api/auth/session', { credentials: 'include' });
+        const res = await fetch("/api/auth/session", {
+          credentials: "include",
+        });
         if (!res.ok) {
-          dispatch({ type: 'CLEAR_AUTH' });
+          dispatch({ type: "CLEAR_AUTH" });
           return;
         }
-        const user = await res.json() as User;
+        const user = (await res.json()) as User;
         applySession(user);
       } catch {
-        dispatch({ type: 'CLEAR_AUTH' });
+        dispatch({ type: "CLEAR_AUTH" });
       }
     })();
   }, [initialUser, applySession, initialHasRefreshCookie]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    // authApi.login() already returns { userId, role, isPaid }.
-    // The email is our parameter — toUser() assembles the full User with no
-    // extra round-trip needed.
-    const data = await authApi.login(email, password);
-    applySession(toUser(data, email));
-  }, [applySession]);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      // authApi.login() already returns { userId, role, isPaid }.
+      // The email is our parameter — toUser() assembles the full User with no
+      // extra round-trip needed.
+      const data = await authApi.login(email, password);
+      applySession(toUser(data, email));
+    },
+    [applySession],
+  );
 
-  const register = useCallback(async (
-    name: string,
-    email: string,
-    phone: string,
-    password: string,
-    confirmPassword: string
-  ) => {
-    // Same reasoning as login(): authApi.register() returns AuthUserResponse
-    // and email is already in scope — no need to call me() again.
-    const data = await authApi.register(name, email, phone, password, confirmPassword);
-    applySession(toUser(data, email));
-  }, [applySession]);
+  const register = useCallback(
+    async (
+      name: string,
+      email: string,
+      phone: string,
+      password: string,
+      confirmPassword: string,
+      locale: string,
+    ) => {
+      // The registration endpoint answers 202 with **no auth cookies** — for
+      // both a new and an already-registered address, so the response reveals
+      // nothing about whether the account exists. There is therefore no session
+      // to apply here; the caller must send the user to the login page.
+      await authApi.register(
+        name,
+        email,
+        phone,
+        password,
+        confirmPassword,
+        locale,
+      );
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     clearAuth();
@@ -155,14 +185,14 @@ export function AuthProvider({
     } catch {
       // ignore
     }
-    router.push('/');
+    router.push("/");
   }, [clearAuth, router]);
 
   const refreshAuth = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/session', { credentials: 'include' });
+      const res = await fetch("/api/auth/session", { credentials: "include" });
       if (!res.ok) return null;
-      const user = await res.json() as User;
+      const user = (await res.json()) as User;
       applySession(user);
       return user;
     } catch {
@@ -173,10 +203,10 @@ export function AuthProvider({
   useEffect(() => {
     const handleAuthExpired = () => {
       clearAuth();
-      router.push('/login');
+      router.push("/login");
     };
-    window.addEventListener('auth:expired', handleAuthExpired);
-    return () => window.removeEventListener('auth:expired', handleAuthExpired);
+    window.addEventListener("auth:expired", handleAuthExpired);
+    return () => window.removeEventListener("auth:expired", handleAuthExpired);
   }, [clearAuth, router]);
 
   // Opt: Memoize the context value to prevent unnecessary re-renders of all
@@ -184,18 +214,16 @@ export function AuthProvider({
   // This provides measurable value by cutting off global render cascades.
   const contextValue = React.useMemo(
     () => ({ ...state, login, register, logout, refreshAuth }),
-    [state, login, register, logout, refreshAuth]
+    [state, login, register, logout, refreshAuth],
   );
 
   return (
-    <AuthContext.Provider value={contextValue}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   );
 }
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
   return ctx;
 }

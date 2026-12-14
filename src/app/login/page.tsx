@@ -28,10 +28,15 @@ function LoginForm() {
       const redirect = searchParams.get('redirect') || '/';
       router.push(redirect);
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : t.genericError;
-      if (msg === 'account-disabled') {
-        toast.error(t.accountDisabled);
+      // A wrong password, an unknown address and a disabled account all
+      // produce the identical 401 "Invalid credentials". The client must not
+      // try to distinguish them.
+      if (err instanceof ApiError && err.statusCode === 429) {
+        toast.error(t.tooManyAttempts);
+      } else if (err instanceof ApiError && err.statusCode === 401) {
+        toast.error(t.invalidCredentials);
       } else {
+        const msg = err instanceof ApiError ? err.message : t.genericError;
         toast.error(msg);
       }
     } finally {
@@ -92,7 +97,13 @@ function LoginForm() {
           </form>
 
           <p className="text-center text-sm text-[#8a6a6a]">
-              {t.dontHaveAcc}{'  '}
+            <Link href="/forgot-password" className="text-[#e8294a] font-semibold hover:underline">
+              {t.forgotPasswordLink}
+            </Link>
+          </p>
+
+          <p className="text-center text-sm text-[#8a6a6a]">
+            {t.dontHaveAcc}{'  '}
             <Link href="/register" className="text-[#e8294a] font-semibold hover:underline">
               {t.registerButton}
             </Link>

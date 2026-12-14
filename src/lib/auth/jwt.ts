@@ -1,6 +1,12 @@
 import { Role } from '@prisma/client';
 import { SignJWT, jwtVerify } from 'jose';
 
+import { assertStrongJwtSecret } from './secret';
+
+// Reject a missing, short, or placeholder signing secret at import time so a
+// weak secret can never sign a token, even if instrumentation is disabled.
+assertStrongJwtSecret();
+
 const secret = () => new TextEncoder().encode(process.env.JWT_SECRET!);
 const EXPIRY = process.env.JWT_EXPIRES_IN ?? '15m';
 

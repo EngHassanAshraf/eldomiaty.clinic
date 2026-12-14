@@ -9,7 +9,6 @@ import { useLocale } from '@/lib/LocaleContext';
 import { UI } from '@/lib/i18n';
 import {
   getPasswordRequirements,
-  validatePassword,
   validatePasswordMatch,
 } from '@/lib/auth/validate-password';
 
@@ -75,17 +74,19 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await register(name, email, phone, password, confirmPassword);
+      await register(name, email, phone, password, confirmPassword, locale);
+      // The response is identical for a new and an already-registered
+      // address, so the message must be identical too.
       toast.success(t.accountCreatedSuccess);
-      router.push('/');
+      router.push('/login');
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : '';
-      if (msg === 'exist') {
-        toast.error(t.emailExists);
-      } else if (msg === 'miss-match') {
+      if (msg === 'miss-match') {
         setConfirmError(t.passwordMismatch);
       } else if (msg === 'invalid-phone') {
         toast.error(t.phoneInvalid);
+      } else if (err instanceof ApiError && err.statusCode === 429) {
+        toast.error(t.tooManyAttempts);
       } else {
         toast.error(
           msg ||
@@ -198,7 +199,7 @@ export default function RegisterPage() {
                     >
                       {/* Icon */}
                       <span
-                        className={`flex-shrink-0 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-bold ${
+                        className={`shrink-0 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-bold ${
                           req.met
                             ? 'bg-emerald-100 text-emerald-600'
                             : 'bg-gray-100 text-gray-400'

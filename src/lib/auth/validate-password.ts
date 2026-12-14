@@ -3,6 +3,14 @@ import { UI } from '@/lib/i18n';
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&_]).{8,}$/;
 
+/**
+ * Locale-independent server-side password strength check.
+ * Delegates to PASSWORD_REGEX so client and server can never drift.
+ */
+export function isPasswordStrong(password: string): boolean {
+  return PASSWORD_REGEX.test(password);
+}
+
 // ── Per-rule requirement shape ───────────────────────────────────────────
 
 export interface PasswordRequirement {

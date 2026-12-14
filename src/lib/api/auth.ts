@@ -13,6 +13,7 @@ export type AuthUserResponse = {
 };
 
 export const authApi = {
+
   login: (email: string, password: string) =>
     apiFetch<AuthUserResponse>('/auth/login', {
       method: 'POST',
@@ -20,16 +21,24 @@ export const authApi = {
       skipAuth: true,
     }),
 
+  /**
+   * Registers an account.
+   *
+   * The endpoint answers `202 { status: 'accepted' }` — **with no auth
+   * cookies** — for both a new and an already-registered address, so the
+   * response carries no information about whether the address exists.
+   */
   register: (
     name: string,
     email: string,
     phone: string,
     password: string,
-    confirmPassword: string
+    confirmPassword: string,
+    locale?: string
   ) =>
-    apiFetch<AuthUserResponse>('/auth/register', {
+    apiFetch<{ status: 'accepted' }>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, phone, password, confirmPassword }),
+      body: JSON.stringify({ name, email, phone, password, confirmPassword, locale }),
       skipAuth: true,
     }),
 
@@ -37,7 +46,7 @@ export const authApi = {
     apiFetch<{ ok: true }>('/auth/refresh', { method: 'POST', skipAuth: true }),
 
   logout: () =>
-    apiFetch<{ ok: true }>('/auth/logout', { method: 'POST', skipAuth: true }),
+    apiFetch<{ ok: true }>('/auth/logout', { method: 'POST' }),
 
   updateMe: (data: { name: string; email: string; phone: string }) =>
     apiFetch<User>('/auth/me', {
