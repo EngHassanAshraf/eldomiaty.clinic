@@ -6,10 +6,14 @@ import { LocaleProvider } from "@/lib/LocaleContext";
 import LocaleWrapper from "@/components/LocaleWrapper";
 import { AuthProvider } from "@/contexts/auth-context";
 import { getServerUser } from "@/lib/auth/server-session";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
-import { getSystemSetting, parseMaintenanceMode } from '@/lib/settings/system-settings';
+import VerificationBanner from "@/components/VerificationBanner";
+import { resolveRequestLocale } from '@/lib/locale-server';
+import { ClinicProvider } from '@/lib/ClinicContext';
+import { getSystemSettingCached, parseMaintenanceMode } from '@/lib/settings/system-settings';
+import { resolveMaintenance } from '@/lib/settings/maintenance';
 import MaintenancePage from '@/app/maintenance/page';
 
 const tajawal = Tajawal({
@@ -43,18 +47,58 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const cookieStore = await cookies();
   const initialHasRefreshCookie = cookieStore.has("refresh_token");
 
+  // The locale is resolved on the server: cookie → `?lang=` → the browser's
+  // `Accept-Language` → Arabic. The `<html lang>` and `dir` attributes are
+  // server-rendered, so a client-only locale would ship the wrong language
+  // and then flip it.
+  const headersList = await headers();
+  const locale = await resolveRequestLocale(
+    null,
+    headersList.get('accept-language')
+  );
+  const isRTL = locale === 'ar';
+
   // Maintenance mode check on the server.
-  // Fail open: if the DB is unreachable, do not lock everyone out.
-  let isMaintenance = false;
-  try {
-    const maintenance = parseMaintenanceMode(await getSystemSetting('maintenance_mode'));
-    isMaintenance = maintenance.enabled && user?.role !== 'ADMIN';
-  } catch {
-    // DB unavailable — treat as not in maintenance so the site remains accessible.
-  }
+  //
+  // The decision is three-state, not two (see src/lib/settings/maintenance.ts):
+  // a failed read with a *cached* enabled flag serves the maintenance page,
+  // while a failed read with no known flag serves the site. An admin always
+  // sees the real site.
+  const maintenanceRead = await getSystemSettingCached('maintenance_mode');
+  const maintenance = parseMaintenanceMode(maintenanceRead.value);
+  const lastKnownEnabled = maintenanceRead.readOk
+    ? undefined
+    : maintenanceRead.stale
+      ? maintenance.enabled
+      : undefined;
+
+  const isMaintenance = resolveMaintenance({
+    readOk: maintenanceRead.readOk,
+    enabled: maintenance.enabled,
+    lastKnownEnabled,
+    role: user?.role,
+  }).serveMaintenance;
+
+  // The clinic's display name and WhatsApp number are administrable. They
+  // are read here, on the server, and passed down through the clinic
+  // context. The `CLINIC` constant remains the fallback for a missing row
+  // or a failed read.
+  const [clinicNameRead, whatsappRead] = await Promise.all([
+    getSystemSettingCached('clinic_name'),
+    getSystemSettingCached('whatsapp_number'),
+  ]);
+
+  const clinicName =
+    typeof clinicNameRead.value === 'string' && clinicNameRead.value.trim()
+      ? clinicNameRead.value.trim()
+      : undefined;
+  const whatsappNumber =
+    typeof whatsappRead.value === 'string' && whatsappRead.value.trim()
+      ? whatsappRead.value.trim()
+      : undefined;
 
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
       <head>
         <link rel="icon" href="/favicon/favicon-transparence-bg.jpg" type="image/jpg" />
         <SchemaOrg />
@@ -73,17 +117,22 @@ fbq('init','502846864259282');fbq('track','PageView');`,
       <body className={tajawal.variable}>
         <AuthProvider initialUser={user} initialHasRefreshCookie={initialHasRefreshCookie}>
           <Toaster position="top-center" />
-          <LocaleProvider>
-            <LocaleWrapper>
-              {isMaintenance ? (
-                <MaintenancePage />
-              ) : (
-                <>
-                  <Navbar />
-                  {children}
-                </>
-              )}
-            </LocaleWrapper>
+          <LocaleProvider initialLocale={locale}>
+            <ClinicProvider name={clinicName} whatsapp={whatsappNumber}>
+              <LocaleWrapper>
+                {isMaintenance ? (
+                  <MaintenancePage />
+                ) : (
+                  <>
+                    <Navbar />
+                    <main className="px-4 pt-4">
+                      <VerificationBanner />
+                    </main>
+                    {children}
+                  </>
+                )}
+              </LocaleWrapper>
+            </ClinicProvider>
           </LocaleProvider>
         </AuthProvider>
       </body>
