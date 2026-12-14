@@ -4,6 +4,10 @@ import { prisma } from '@/lib/prisma/client';
 import { requireAdmin } from '@/lib/auth/request';
 import { PAYMENT_REQUEST_SELECT, toPaymentRequestRecord } from '../../util';
 import { handleRouteError } from '@/lib/api/handle-route-error';
+import { writeAuditInTransaction } from '@/lib/audit/log';
+import { AUDIT_ACTIONS } from '@/lib/audit/actions';
+import { getClientIp } from '@/lib/auth/request';
+import { enqueuePaymentRejected } from '@/lib/notifications/payment-decision';
 
 export async function POST(
   req: NextRequest,
@@ -15,34 +19,54 @@ export async function POST(
     const body = await req.json().catch(() => ({}));
     const adminNotes = typeof body.adminNotes === 'string' ? body.adminNotes : undefined;
 
-    const existing = await prisma.paymentRequest.findUnique({ where: { id } });
+    const existing = await prisma.paymentRequest.findUnique({
+      where: { id },
+      include: { user: { select: { id: true, name: true, locale: true } } },
+    });
     if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     if (existing.status !== PaymentStatus.PENDING) {
       return NextResponse.json({ error: 'Request is not pending' }, { status: 400 });
     }
 
-    const updated = await prisma.paymentRequest.update({
-      where: { id },
-      data: {
-        status: PaymentStatus.REJECTED,
-        reviewedAt: new Date(),
-        reviewedByAdminId: admin.userId,
-        adminNotes: adminNotes ?? null,
-      },
-      select: {
-        ...PAYMENT_REQUEST_SELECT,
-        user: { select: { email: true } },
-      },
-    });
+    // **Class A (atomic).** The rejection is a decision on a payment request,
+    // so the audit row is written inside the same transaction as the status
+    // change. A rejection with no record is a decision nobody can account for.
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.paymentRequest.update({
+        where: { id },
+        data: {
+          status: PaymentStatus.REJECTED,
+          reviewedAt: new Date(),
+          reviewedByAdminId: admin.userId,
+          adminNotes: adminNotes ?? null,
+        },
+        select: {
+          ...PAYMENT_REQUEST_SELECT,
+          user: { select: { email: true } },
+        },
+      });
 
-    await prisma.auditLog.create({
-      data: {
+      await writeAuditInTransaction(tx, {
         userId: admin.userId,
-        action: 'PAYMENT_REJECTED',
+        action: AUDIT_ACTIONS.PAYMENT_REJECTED,
         entityType: 'PaymentRequest',
         entityId: id,
-        metadata: { requestId: id, userId: existing.userId },
-      },
+        // The status transition only — never the amount, the notes or the
+        // patient's address.
+        metadata: { previousStatus: existing.status, newStatus: PaymentStatus.REJECTED },
+        ipAddress: getClientIp(req),
+      });
+
+      // The notification is enqueued in the **same transaction** as the
+      // decision.
+      await enqueuePaymentRejected(tx, id, {
+        userId: existing.userId,
+        patientName: existing.user.name,
+        locale: existing.user.locale,
+        reason: adminNotes ?? existing.adminNotes ?? undefined,
+      });
+
+      return row;
     });
 
     return NextResponse.json(toPaymentRequestRecord(updated));

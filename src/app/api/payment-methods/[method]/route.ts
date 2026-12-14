@@ -7,13 +7,16 @@ import {
   toPaymentMethodSettingRecord,
 } from '../util';
 import { handleRouteError } from '@/lib/api/handle-route-error';
+import { writeAudit } from '@/lib/audit/log';
+import { AUDIT_ACTIONS } from '@/lib/audit/actions';
+import { getClientIp } from '@/lib/auth/request';
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ method: string }> }
 ) {
   try {
-    await requireAdmin(req);
+    const admin = await requireAdmin(req);
     const { method: methodParam } = await params;
     const method = parsePaymentMethodParam(methodParam);
     if (!method) {
@@ -74,6 +77,20 @@ export async function PATCH(
       data,
       select: PAYMENT_METHOD_SELECT,
     });
+
+    await writeAudit(
+      {
+        userId: admin.userId,
+        action: AUDIT_ACTIONS.PAYMENT_METHOD_UPDATED,
+        entityType: 'PaymentMethodSetting',
+        entityId: method,
+        // The changed field *names* only — the account number is financial
+        // data and must never land in the audit metadata.
+        metadata: { fields: Object.keys(data) },
+        ipAddress: getClientIp(req),
+      },
+      { requestId: 'payment-methods-patch' }
+    );
 
     return NextResponse.json(toPaymentMethodSettingRecord(updated));
   } catch (e) {

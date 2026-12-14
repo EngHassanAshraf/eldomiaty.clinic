@@ -75,11 +75,11 @@ export default function MyPaymentRequestsPage() {
     <div className="min-h-screen bg-section-b section-padding">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
         <Link
-          href="/files"
+          href="/profile"
           className="inline-flex items-center gap-2 text-sm text-[#8a6a6a] hover:text-[#e8294a] transition-colors mb-6"
         >
           <ArrowRight size={16} />
-          {t.backToFiles}
+          {t.backToProfile}
         </Link>
 
         <div className="section-header mb-8">
@@ -126,6 +126,7 @@ export default function MyPaymentRequestsPage() {
                         day: 'numeric',
                       })}
                     </p>
+                    
                     {req.adminNotes && (
                       <div className="text-sm text-[#6b4c4c] p-3 rounded-xl bg-[#fff8f9] border border-[#fad4db]/40">
                         <span className="font-semibold text-[#2d1a1a]">{t.adminNotesLabel}: </span>

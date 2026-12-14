@@ -1,4 +1,5 @@
 import { getStorageClient } from './client';
+import { clampSignedUrlTtl, SIGNED_URL_TTL_DEFAULT_SECONDS } from './signed-url-ttl';
 
 const BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'clinic-files';
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -47,10 +48,20 @@ export async function deletePdf(storagePath: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-export async function createSignedUrl(storagePath: string, expiresIn = 60): Promise<string> {
+/**
+ * Creates a signed URL for a stored object.
+ *
+ * The TTL is clamped to the maximum permitted value, so no caller — and no
+ * future caller who forgets to pass one — can create a long-lived bearer
+ * credential for a medical file.
+ */
+export async function createSignedUrl(
+  storagePath: string,
+  expiresIn: number = SIGNED_URL_TTL_DEFAULT_SECONDS
+): Promise<string> {
   const { data, error } = await getStorageClient()
     .storage.from(BUCKET)
-    .createSignedUrl(storagePath, expiresIn);
+    .createSignedUrl(storagePath, clampSignedUrlTtl(expiresIn));
   if (error || !data?.signedUrl) {
     throw new Error(error?.message || 'Failed to create signed URL');
   }

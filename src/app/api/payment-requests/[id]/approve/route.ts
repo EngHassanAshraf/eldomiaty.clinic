@@ -4,6 +4,10 @@ import { prisma } from '@/lib/prisma/client';
 import { requireAdmin } from '@/lib/auth/request';
 import { PAYMENT_REQUEST_SELECT, toPaymentRequestRecord } from '../../util';
 import { handleRouteError } from '@/lib/api/handle-route-error';
+import { writeAuditManyInTransaction } from '@/lib/audit/log';
+import { AUDIT_ACTIONS } from '@/lib/audit/actions';
+import { getClientIp } from '@/lib/auth/request';
+import { enqueuePaymentApproved } from '@/lib/notifications/payment-decision';
 
 export async function POST(
   req: NextRequest,
@@ -15,14 +19,22 @@ export async function POST(
     const body = await req.json().catch(() => ({}));
     const adminNotes = typeof body.adminNotes === 'string' ? body.adminNotes : undefined;
 
-    const existing = await prisma.paymentRequest.findUnique({ where: { id } });
+    const existing = await prisma.paymentRequest.findUnique({
+      where: { id },
+      include: { user: { select: { id: true, name: true, locale: true } } },
+    });
     if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     if (existing.status !== PaymentStatus.PENDING) {
       return NextResponse.json({ error: 'Request is not pending' }, { status: 400 });
     }
 
-    const [updated] = await prisma.$transaction([
-      prisma.paymentRequest.update({
+    // **Class A (atomic).** An approval grants access to paid medical files.
+    // An approval with no audit record is exactly the failure this class
+    // exists to prevent, so the audit rows are written **inside** the same
+    // transaction as the business change. If the audit write fails, the
+    // approval is rolled back.
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.paymentRequest.update({
         where: { id },
         data: {
           status: PaymentStatus.APPROVED,
@@ -34,30 +46,44 @@ export async function POST(
           ...PAYMENT_REQUEST_SELECT,
           user: { select: { email: true } },
         },
-      }),
-      prisma.user.update({
+      });
+
+      await tx.user.update({
         where: { id: existing.userId },
         data: { isPaid: true },
-      }),
-    ]);
+      });
 
-    await prisma.auditLog.createMany({
-      data: [
+      await writeAuditManyInTransaction(tx, [
         {
           userId: admin.userId,
-          action: 'PAYMENT_APPROVED',
+          action: AUDIT_ACTIONS.PAYMENT_APPROVED,
           entityType: 'PaymentRequest',
           entityId: id,
-          metadata: { requestId: id, userId: existing.userId },
+          // The status transition only — never the amount, the notes or the
+          // patient's address.
+          metadata: { previousStatus: existing.status, newStatus: PaymentStatus.APPROVED },
+          ipAddress: getClientIp(req),
         },
         {
-          userId: existing.userId,
-          action: 'USER_IS_PAID_UPDATED',
+          userId: admin.userId,
+          action: AUDIT_ACTIONS.USER_IS_PAID_SET,
           entityType: 'User',
           entityId: existing.userId,
-          metadata: { source: 'payment_request', requestId: id },
+          metadata: { isPaid: true, source: 'payment_request' },
+          ipAddress: getClientIp(req),
         },
-      ],
+      ]);
+
+      // The notification is enqueued in the **same transaction** as the
+      // decision. A patient is never told their payment was approved unless
+      // the approval actually committed.
+      await enqueuePaymentApproved(tx, id, {
+        userId: existing.userId,
+        patientName: existing.user.name,
+        locale: existing.user.locale,
+      });
+
+      return row;
     });
 
     return NextResponse.json(toPaymentRequestRecord(updated));

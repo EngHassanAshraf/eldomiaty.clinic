@@ -86,7 +86,7 @@ export default function PdfViewer({ fileId, isPaidContent, userIsPaid }: PdfView
         src={signedUrl}
         className="w-full h-[600px] rounded-2xl border border-[#fad4db]/50 shadow-rose"
         title={t.viewFile}
-        sandbox="allow-scripts allow-same-origin"
+        // sandbox="allow-scripts allow-same-origin"
       />
 
       {needsPaywall && (

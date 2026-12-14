@@ -21,11 +21,20 @@ function withAuth(headers: Record<string, string>, token: string | null) {
   return headers;
 }
 
-export async function apiFetch<T>(
-  path: string,
-  options: RequestInit & { token?: string | null; skipAuth?: boolean } = {}
-): Promise<T> {
-  const baseUrl = typeof window !== 'undefined' ? '/api' : process.env.NEXT_PUBLIC_APP_URL ?? '';
+export async function apiFetch<T>(path: string, options: RequestInit & { token?: string | null; skipAuth?: boolean } = {}): Promise<T> {
+  let baseUrl: string;
+  if (typeof window !== 'undefined') {
+    baseUrl = '/api';
+  } else {
+    const serverUrl = process.env.NEXT_PUBLIC_APP_URL;
+    if (!serverUrl) {
+      throw new Error(
+        'apiFetch was called on the server, but NEXT_PUBLIC_APP_URL is not set. ' +
+          'Add NEXT_PUBLIC_APP_URL to your environment (see .env.example) before making server-side API calls.'
+      );
+    }
+    baseUrl = serverUrl;
+  }
 
   const token = options.token !== undefined ? options.token : _accessToken;
   const { token: _t, skipAuth, ...fetchOptions } = options;

@@ -1,4 +1,5 @@
 import { getStorageClient } from './client';
+import { clampSignedUrlTtl, SIGNED_URL_TTL_DEFAULT_SECONDS } from './signed-url-ttl';
 
 const BUCKET =
   process.env.SUPABASE_PAYMENT_BUCKET ||
@@ -54,13 +55,19 @@ export async function deletePaymentScreenshot(storagePath: string): Promise<void
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Creates a signed URL for a payment proof screenshot.
+ *
+ * The TTL is clamped to the maximum permitted value, for the same reason as
+ * the medical files: a signed URL is a bearer credential.
+ */
 export async function createPaymentProofSignedUrl(
   storagePath: string,
-  expiresIn = 300
+  expiresIn: number = SIGNED_URL_TTL_DEFAULT_SECONDS
 ): Promise<string> {
   const { data, error } = await getStorageClient()
     .storage.from(BUCKET)
-    .createSignedUrl(storagePath, expiresIn);
+    .createSignedUrl(storagePath, clampSignedUrlTtl(expiresIn));
   if (error || !data?.signedUrl) {
     throw new Error(error?.message || 'Failed to create signed URL');
   }

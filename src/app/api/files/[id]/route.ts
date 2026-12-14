@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma/client';
 import { requireAdmin, requireAuth } from '@/lib/auth/request';
-import { deletePdf } from '@/lib/storage/files';
 import { FILE_SELECT, toFileRecord } from '../util';
 import { handleRouteError } from '@/lib/api/handle-route-error';
+import { writeAudit } from '@/lib/audit/log';
+import { AUDIT_ACTIONS } from '@/lib/audit/actions';
+import { getClientIp } from '@/lib/auth/request';
+import { deleteMedicalFile } from '@/lib/retention/retention';
 
 export async function GET(
   req: NextRequest,
@@ -28,7 +31,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAdmin(req);
+    const admin = await requireAdmin(req);
     const { id } = await params;
     const body = await req.json();
 
@@ -52,6 +55,21 @@ export async function PATCH(
       data,
       select: FILE_SELECT,
     });
+
+    await writeAudit(
+      {
+        userId: admin.userId,
+        action: AUDIT_ACTIONS.FILE_UPDATED,
+        entityType: 'File',
+        entityId: id,
+        // The changed field *names* only — never the values, which may be
+        // clinical content.
+        metadata: { fields: Object.keys(data) },
+        ipAddress: getClientIp(req),
+      },
+      { requestId: 'files-patch' }
+    );
+
     return NextResponse.json(toFileRecord(updated));
   } catch (e) {
     return handleRouteError(e, 'Update failed', 400);
@@ -62,16 +80,54 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const requestId = crypto.randomUUID();
   try {
-    await requireAdmin(req);
+    const admin = await requireAdmin(req);
     const { id } = await params;
-    const file = await prisma.file.findUnique({ where: { id } });
-    if (!file) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    const paths = [file.storagePath];
-    if (file.previewStoragePath) paths.push(file.previewStoragePath);
-    await Promise.all(paths.map((path) => deletePdf(path)));
-    await prisma.file.delete({ where: { id } });
+    // The shared deletion rule lives in `src/lib/retention/retention.ts`:
+    // the storage object is deleted first, and the row is deleted only if
+    // the object deletion succeeded.
+    //
+    // - Object deleted, row alive → a **recoverable** state. The row still
+    //   exists and still points at a path that is now empty, so a staff
+    //   member can see the file, re-upload it, or fix the metadata.
+    // - Row deleted, object alive → an **invisible orphan**. Nothing points
+    //   at the object, so nothing ever cleans it up, and the file is still
+    //   reachable by URL for as long as the bucket policy allows.
+    //
+    // A surviving row is recoverable; a deleted row with a live object is an
+    // invisible orphan. So the object goes first.
+    const result = await deleteMedicalFile(id);
+
+    if (result.status === 'not-found') {
+      return NextResponse.json({ error: 'Not found', requestId }, { status: 404 });
+    }
+
+    if (result.status === 'storage-failed') {
+      // The row was kept. The file is still listed, so the operator can
+      // retry once storage is healthy.
+      return NextResponse.json({ error: 'Storage deletion failed', requestId }, { status: 502 });
+    }
+
+    if (result.status === 'incomplete') {
+      // The object is gone but the row survived — a visible, recoverable
+      // state. It is reported as a conflict, not a success.
+      return NextResponse.json({ error: 'Deletion incomplete', requestId }, { status: 409 });
+    }
+
+    await writeAudit(
+      {
+        userId: admin.userId,
+        action: AUDIT_ACTIONS.FILE_DELETED,
+        entityType: 'File',
+        entityId: id,
+        metadata: { objectCount: 1 },
+        ipAddress: getClientIp(req),
+      },
+      { requestId }
+    );
+
     return new NextResponse(null, { status: 204 });
   } catch (e) {
     return handleRouteError(e, 'Not found', 404);

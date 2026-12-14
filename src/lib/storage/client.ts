@@ -9,7 +9,7 @@ let _client: SupabaseClient | null = null;
 export function getStorageClient(): SupabaseClient {
   if (!_client) {
     const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const key = process.env.SUPABASE_SECRET_KEY;
     if (!url || !key) throw new Error('Supabase storage is not configured');
     _client = createClient(url, key, { auth: { persistSession: false } });
   }

@@ -112,7 +112,6 @@ export async function POST(req: NextRequest) {
       await deletePaymentScreenshot(screenshotPath).catch(() => {});
     }
 
-    const msg = e instanceof Error ? e.message : 'Submit failed';
-    return handleRouteError(e, msg, 400);
+    return handleRouteError(e, 'Submit failed', 400);
   }
 }

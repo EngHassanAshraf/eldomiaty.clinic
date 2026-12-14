@@ -5,6 +5,9 @@ import { requireAdmin, requireAuth } from '@/lib/auth/request';
 import { deletePdf, uploadPdf, uploadPreviewPdf } from '@/lib/storage/files';
 import { FILE_SELECT, toFileRecord } from './util';
 import { handleRouteError } from '@/lib/api/handle-route-error';
+import { writeAudit } from '@/lib/audit/log';
+import { AUDIT_ACTIONS } from '@/lib/audit/actions';
+import { getClientIp } from '@/lib/auth/request';
 
 export async function GET(req: NextRequest) {
   try {
@@ -25,7 +28,7 @@ export async function POST(req: NextRequest) {
   let previewStoragePath: string | null = null;
 
   try {
-    await requireAdmin(req);
+    const admin = await requireAdmin(req);
     const formData = await req.formData();
     const file = formData.get('file');
     const previewFile = formData.get('previewFile');
@@ -63,13 +66,27 @@ export async function POST(req: NextRequest) {
       data: { storagePath, previewStoragePath },
       select: FILE_SELECT,
     });
+
+    await writeAudit(
+      {
+        userId: admin.userId,
+        action: AUDIT_ACTIONS.FILE_UPLOADED,
+        entityType: 'File',
+        entityId: record.id,
+        // The changed field *names* and flags only — never the title,
+        // the description or the file name, which may be clinical content.
+        metadata: { isPaidContent },
+        ipAddress: getClientIp(req),
+      },
+      { requestId: 'files-upload' }
+    );
+
     return NextResponse.json(toFileRecord(updated), { status: 201 });
   } catch (e) {
     if (storagePath) await deletePdf(storagePath).catch(() => {});
     if (previewStoragePath) await deletePdf(previewStoragePath).catch(() => {});
     if (recordId) await prisma.file.delete({ where: { id: recordId } }).catch(() => {});
 
-    const msg = e instanceof Error ? e.message : 'Upload failed';
-    return handleRouteError(e, msg, 400);
+    return handleRouteError(e, 'Upload failed', 400);
   }
 }

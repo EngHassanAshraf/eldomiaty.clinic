@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/auth-context';
 import { paymentRequestsApi } from '@/lib/api/payment-requests';
-import { PaymentRequestRecord, PaymentStatus, ApiError } from '@/lib/api/types';
+import { PaymentRequestRecord, ApiError } from '@/lib/api/types';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS, paymentStatusClass } from '@/lib/payment/labels';
 import SkeletonList from '@/components/ui/SkeletonList';
 import toast from 'react-hot-toast';
