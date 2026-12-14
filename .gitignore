@@ -29,3 +29,6 @@ tsconfig.tsbuildinfo
 # Agents Files
 .kilo
 .claude
+
+# Graphify knowledge graph (generated locally)
+graphify-out/
