@@ -22,7 +22,7 @@ import type { MetadataRoute } from "next";
  * what make the private areas private.
  */
 
-const BASE_URL = "https://www.eldomiaty-clinic.com";
+const BASE_URL = "https://eldomiaty.clinic";
 
 /**
  * The public pages, with their relative freshness hints.

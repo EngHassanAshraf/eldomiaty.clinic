@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "www.eldomiaty-clinic.com" },
+      { protocol: "https", hostname: "eldomiaty.clinic" },
+      { protocol: "https", hostname: "www.eldomiaty.clinic" },
     ],
   },
   allowedDevOrigins: ["127.0.0.1", "localhost"],

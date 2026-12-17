@@ -4,9 +4,9 @@ export default function SchemaOrg() {
     "@graph": [
       {
         "@type": "MedicalClinic",
-        "@id": "https://www.eldomiaty-clinic.com/#clinic",
+        "@id": "https://eldomiaty.clinic/#clinic",
         name: "عيادة دكتور محمد الدمياطي للنساء والتوليد",
-        url: "https://www.eldomiaty-clinic.com",
+        url: "https://eldomiaty.clinic",
         telephone: "+201066746007",
         email: "m.a.eldomiaty@gmail.com",
         description:
@@ -62,9 +62,9 @@ export default function SchemaOrg() {
       },
       {
         "@type": "Physician",
-        "@id": "https://www.eldomiaty-clinic.com/#doctor",
+        "@id": "https://eldomiaty.clinic/#doctor",
         name: "د. محمد الدمياطي",
-        url: "https://www.eldomiaty-clinic.com",
+        url: "https://eldomiaty.clinic",
         telephone: "+201066746007",
         medicalSpecialty: "Obstetrics and Gynecology",
         alumniOf: {
@@ -81,7 +81,7 @@ export default function SchemaOrg() {
             name: "American Society for Reproductive Medicine",
           },
         ],
-        worksFor: { "@id": "https://www.eldomiaty-clinic.com/#clinic" },
+        worksFor: { "@id": "https://eldomiaty.clinic/#clinic" },
       },
     ],
   };

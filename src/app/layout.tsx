@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     description: "استشارى أمراض النساء والتوليد والحقن المجهرى",
     locale: "ar_EG",
     type: "website",
-    url: "https://www.eldomiaty-clinic.com",
+    url: "https://eldomiaty.clinic",
   },
   other: {
     "facebook-domain-verification": "xa02iv91mjo5zf10kvd45x3vqis2vf",

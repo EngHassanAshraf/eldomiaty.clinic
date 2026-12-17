@@ -88,7 +88,7 @@ export async function generateMetadata({
       ? (article.excerptEn ?? article.excerptAr ?? undefined)
       : (article.excerptAr ?? article.excerptEn ?? undefined);
 
-  const base = 'https://www.eldomiaty-clinic.com';
+  const base = 'https://eldomiaty.clinic';
   const cleanUrl = `${base}/articles/${article.slug}`;
 
   return {

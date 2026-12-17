@@ -33,7 +33,7 @@ import type { MetadataRoute } from "next";
  * from an index requires a manual request to the search engine.
  */
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://www.eldomiaty-clinic.com";
+  const baseUrl = "https://eldomiaty.clinic";
 
   return {
     rules: [
