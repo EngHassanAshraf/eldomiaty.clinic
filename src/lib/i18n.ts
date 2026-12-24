@@ -388,6 +388,18 @@ export const UI = {
 
     // Auth pages
     genericError: "حدث خطأ، حاول مرة أخرى",
+    notFoundBadge: "الصفحة غير موجودة",
+    notFoundTitle: "عذرًا، تعذّر العثور على هذه الصفحة",
+    notFoundMessage:
+      "قد يكون الرابط الذي تبحث عنه قد تغيّر أو أُزيل. يمكنك العودة إلى الصفحة الرئيسية أو تصفّح المقالات الطبية للبحث عمّا تريد.",
+    notFoundHomeCta: "العودة إلى الصفحة الرئيسية",
+    notFoundArticlesCta: "تصفّح المقالات الطبية",
+    notFoundArticlesTitle: "المقالات الطبية",
+    notFoundArticlesDesc: "مقالات موثوقة في النساء والتوليد والحقن المجهري",
+    notFoundBranchesTitle: "فروع العيادة",
+    notFoundBranchesDesc: "عناوين وأرقام التواصل لأربعة فروع بالقاهرة",
+    notFoundWhatsAppTitle: "احجز عبر واتساب",
+    notFoundWhatsAppDesc: "راسلنا لحجز موعد أو للاستفسار عن أي خدمة",
     invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
     emailExists: "البريد الإلكتروني مستخدم بالفعل",
     emailPlaceholder: "example@email.com",
@@ -781,6 +793,18 @@ export const UI = {
 
     // Auth pages
     genericError: "An error occurred. Please try again.",
+    notFoundBadge: "Page not found",
+    notFoundTitle: "Sorry, we couldn't find this page",
+    notFoundMessage:
+      "The link you're looking for may have changed or been removed. Head back to the homepage or browse our medical articles to find what you need.",
+    notFoundHomeCta: "Back to homepage",
+    notFoundArticlesCta: "Browse medical articles",
+    notFoundArticlesTitle: "Medical articles",
+    notFoundArticlesDesc: "Trusted articles on obstetrics, gynecology and IVF",
+    notFoundBranchesTitle: "Clinic branches",
+    notFoundBranchesDesc: "Addresses and contact details for our four Cairo branches",
+    notFoundWhatsAppTitle: "Book via WhatsApp",
+    notFoundWhatsAppDesc: "Message us to book an appointment or ask about any service",
     invalidCredentials: "Incorrect email or password",
     emailExists: "Email already exists",
     emailPlaceholder: "example@email.com",
