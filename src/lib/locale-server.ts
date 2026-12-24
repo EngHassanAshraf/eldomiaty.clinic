@@ -11,26 +11,31 @@ import { LOCALE_COOKIE_NAME, parseAcceptLanguage, parseLocale } from './locale';
  *
  * The resolution order, first match wins:
  *
- * 1. The `locale` cookie — an explicit choice the visitor made.
- * 2. The `?lang=` query parameter — a shared link that carries the language.
+ * 1. The `?lang=` query parameter — an explicit choice (a shared link that
+ *    carries the language, or the address-bar value the client switcher
+ *    maintains). It wins over a stale cookie so the page the visitor
+ *    actually opened renders in the language they asked for.
+ * 2. The `locale` cookie — the visitor's persisted choice. The middleware
+ *    (`src/middleware.ts`) rewrites it to match an explicit `?lang=`, so
+ *    the two never disagree for longer than this one request.
  * 3. The `Accept-Language` header — the browser's preference.
  * 4. Arabic — the clinic's primary language.
  *
  * The cookie is the only one of the four that **persists**. The query
- * parameter applies to the current request only, and the header applies to
- * the session only.
+ * parameter applies to the current request (and is persisted to the
+ * cookie by the middleware), and the header applies to the session only.
  */
 
 export async function resolveRequestLocale(
   searchParams?: URLSearchParams | null,
   acceptLanguage?: string | null
 ): Promise<Locale> {
+  const fromQuery = parseLocale(searchParams?.get('lang'));
+  if (fromQuery) return fromQuery;
+
   const cookieStore = await cookies();
   const fromCookie = parseLocale(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
   if (fromCookie) return fromCookie;
-
-  const fromQuery = parseLocale(searchParams?.get('lang'));
-  if (fromQuery) return fromQuery;
 
   const fromHeader = parseAcceptLanguage(acceptLanguage);
   if (fromHeader) return fromHeader;

@@ -27,16 +27,18 @@ function isStaticAssetPath(pathname: string) {
  * middleware is the only place that can see the query string before the
  * layout renders, so this is where the parameter becomes a cookie.
  *
- * The **existing cookie wins**: a visitor who has already chosen a language
- * should not have it overridden by a link they followed. The parameter only
- * applies when there is no cookie yet.
+ * An **explicit `?lang=` always wins** over any existing cookie: the link
+ * the visitor actually opened is the clearest statement of the language
+ * they want to read this page in, and the cookie is updated to match so
+ * the choice persists after navigation (owner decision, 2026-12-24).
+ * This mirrors the resolution order in `src/lib/locale-server.ts`.
  */
 function applyLangParam(req: NextRequest, res: NextResponse): NextResponse {
-  const existing = parseLocale(req.cookies.get(LOCALE_COOKIE_NAME)?.value);
-  if (existing) return res;
-
   const requested = parseLocale(req.nextUrl.searchParams.get('lang'));
   if (!requested) return res;
+
+  const existing = parseLocale(req.cookies.get(LOCALE_COOKIE_NAME)?.value);
+  if (existing === requested) return res;
 
   res.cookies.set(LOCALE_COOKIE_NAME, requested, {
     maxAge: LOCALE_COOKIE_MAX_AGE_SECONDS,
