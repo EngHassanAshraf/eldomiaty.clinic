@@ -2,7 +2,8 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Menu, X, Globe } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import LanguageToggle from "@/components/LanguageToggle";
 import Image from "next/image";
 import { useLocale } from "@/lib/LocaleContext";
 import { useClinic } from "@/lib/ClinicContext";
@@ -15,7 +16,7 @@ import { AccountDropdown } from "@/components/ui/AccountDropdown";
 import Skeleton from "@/components/ui/Skeleton";
 
 export default function Navbar() {
-  const { locale, setLocale } = useLocale();
+  const { locale } = useLocale();
   const clinic = useClinic();
   const pathname = usePathname();
   const { user, isLoading, isAuthenticated, logout } = useAuth();
@@ -30,7 +31,6 @@ export default function Navbar() {
   const displayName = getProfileDisplayName(user ?? { email: "" });
   const accountItems = user ? getAccountMenuItems(user.role, locale) : [];
 
-  const toggleLocale = () => setLocale(locale === "ar" ? "en" : "ar");
   const closeMenu    = () => setOpen(false);
   
   
@@ -166,14 +166,7 @@ export default function Navbar() {
                 </>
             )}
 
-            <button
-              onClick={toggleLocale}
-              aria-label={t.langSwitch}
-              className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border px-2 py-2 text-sm font-semibold transition-all duration-200 cursor-pointer hover:border-[#3A8DDE] hover:text-[#3A8DDE] hover:bg-[#FDE8EF]"
-              style={{ borderColor: "rgba(58,141,222,0.35)", color: "#3A8DDE" }}
-            >
-              {locale === "ar" ? <> <Globe size={13} />EN</>  : <><Globe size={13} /> ع ر</>}
-            </button>
+            <LanguageToggle variant="desktop" />
           </div>
 
           {/* Mobile hamburger */}
@@ -287,15 +280,7 @@ export default function Navbar() {
                 </Link>
               </>
             )}
-            <button
-              onClick={() => { toggleLocale(); closeMenu(); }}
-              aria-label={t.langSwitch}
-              className="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-200"
-              style={{ borderColor: "rgba(58,141,222,0.35)", color: "#3A8DDE" }}
-            >
-              <Globe size={13} />
-              {locale === "ar" ? "EN" : "AR"}
-            </button>
+            <LanguageToggle variant="mobile" onToggle={closeMenu} />
             {!isLoading && !isAuthenticated && (
               <a
                 href={clinic.whatsappLink}
