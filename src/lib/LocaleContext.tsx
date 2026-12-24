@@ -58,6 +58,14 @@ export function LocaleProvider({
     const url = new URL(window.location.href);
     url.searchParams.set('lang', next);
     window.history.replaceState({}, '', url);
+
+    // Keep the document element in step with the content. The server
+    // renders `<html lang dir>` once per request; without this the
+    // attribute keeps the previous language (and reading direction for
+    // assistive tech) until the next navigation, even though every
+    // client component already re-rendered in the new language.
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
   }, []);
 
   return (
