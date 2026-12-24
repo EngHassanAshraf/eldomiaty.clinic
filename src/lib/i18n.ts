@@ -500,6 +500,7 @@ export const UI = {
     forgotPasswordSent:
       "إذا كان البريد مسجلًا لدينا، فقد أرسلنا إليه رابطًا لإعادة تعيين كلمة المرور. الرابط صالح لمدة 30 دقيقة.",
     backToLogin: "العودة لتسجيل الدخول",
+    // Site metadata (localized <head> in root layout + articles index)
     siteTitle: "د. محمد الدمياطي | نساء وتوليد وحقن مجهري بالقاهرة",
     siteDescription:
       "عيادة د. محمد الدمياطي لطب النساء والتوليد والحقن المجهري والمناظير بالقصر العيني. احجز موعدك في التجمع الخامس أو المهندسين أو مدينة نصر أو مدينتي.",
@@ -959,6 +960,7 @@ export const UI = {
     forgotPasswordSent:
       "If the address is registered, we have sent it a password reset link. The link is valid for 30 minutes.",
     backToLogin: "Back to login",
+    // Site metadata (localized <head> in root layout + articles index)
     siteTitle: "Dr. Mohamed Eldomiaty | OB/GYN & IVF in Cairo",
     siteDescription:
       "Dr. Mohamed Eldomiaty's clinic for obstetrics, gynecology, IVF and endoscopy in Cairo. Book in New Cairo, Mohandessin, Nasr City or Madinaty.",

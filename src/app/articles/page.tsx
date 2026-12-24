@@ -1,8 +1,10 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { prisma } from '@/lib/prisma/client';
 import { headers } from 'next/headers';
-import { resolveRequestLocale } from '@/lib/locale-server';
+import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
+import { parseLocale } from '@/lib/locale';
 import { UI } from '@/lib/i18n';
 
 /**
@@ -23,6 +25,57 @@ import { UI } from '@/lib/i18n';
  */
 
 const PAGE_SIZE = 12;
+
+const SITE_BASE = 'https://eldomiaty.clinic';
+
+/**
+ * Index metadata for the article list. Previously this page inherited the
+ * homepage title/description on every paginated view (duplicate-title
+ * cannibalization). Now each page gets a unique title, a self-referencing
+ * canonical (`/articles` for page 1, `/articles?page=N` after that — the
+ * same URL shape the pagination links below already emit), and the
+ * locale-resolved OG/Twitter block shared with the root layout.
+ */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; lang?: string }>;
+}): Promise<Metadata> {
+  const { page: rawPage, lang } = await searchParams;
+  const headersList = await headers();
+  const locale =
+    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
+    (await resolveRequestLocale(
+      new URLSearchParams(lang ? `lang=${lang}` : ''),
+      headersList.get('accept-language'),
+    ));
+  const t = UI[locale];
+
+  const parsed = Number.parseInt(rawPage ?? '1', 10);
+  const page = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+
+  const canonical = page > 1 ? `${SITE_BASE}/articles?page=${page}` : `${SITE_BASE}/articles`;
+  const title =
+    page > 1 ? t.articlesPageTitle.replace('{page}', String(page)) : t.articlesTitle;
+
+  return {
+    title,
+    description: t.articlesDescription,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description: t.articlesDescription,
+      locale: locale === 'en' ? 'en_US' : 'ar_EG',
+      type: 'website',
+      url: canonical,
+    },
+    twitter: {
+      card: 'summary',
+      title,
+      description: t.articlesDescription,
+    },
+  };
+}
 
 export default async function ArticlesPage({
   searchParams,

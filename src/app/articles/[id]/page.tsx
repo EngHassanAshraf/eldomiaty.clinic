@@ -2,7 +2,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { prisma } from '@/lib/prisma/client';
 import { headers } from 'next/headers';
-import { resolveRequestLocale } from '@/lib/locale-server';
+import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
+import { parseLocale } from '@/lib/locale';
 import { UI } from '@/lib/i18n';
 import ArticleBody from '@/components/ArticleBody';
 import { notFound } from 'next/navigation';
@@ -75,10 +76,12 @@ export async function generateMetadata({
   }
 
   const headersList = await headers();
-  const locale = await resolveRequestLocale(
-    new URLSearchParams(lang ? `lang=${lang}` : ''),
-    headersList.get('accept-language')
-  );
+  const locale =
+    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
+    (await resolveRequestLocale(
+      new URLSearchParams(lang ? `lang=${lang}` : ''),
+      headersList.get('accept-language')
+    ));
 
   const hasEnglish = Boolean(article.bodyEn);
   const title =
@@ -112,6 +115,13 @@ export async function generateMetadata({
       publishedTime: article.publishedAt?.toISOString(),
       modifiedTime: article.updatedAt.toISOString(),
       locale: locale === 'en' ? 'en_US' : 'ar_EG',
+      ...(article.coverImageUrl ? { images: [{ url: article.coverImageUrl, alt: title }] } : {}),
+    },
+    twitter: {
+      card: article.coverImageUrl ? 'summary_large_image' : 'summary',
+      title,
+      description,
+      ...(article.coverImageUrl ? { images: [article.coverImageUrl] } : {}),
     },
   };
 }
