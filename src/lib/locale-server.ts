@@ -1,6 +1,15 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { Locale } from './i18n';
 import { LOCALE_COOKIE_NAME, parseAcceptLanguage, parseLocale } from './locale';
+
+/**
+ * Request header the middleware stamps with the once-resolved locale
+ * (`src/middleware.ts`). Server consumers read it first so the root
+ * layout (`<html lang dir>`, `initialLocale`), page metadata and article
+ * pages all agree on one value per request. Kept here (not in the
+ * client-safe `locale.ts`) because only server code reads it.
+ */
+export const LOCALE_REQUEST_HEADER = 'x-el-domiaty-locale';
 
 /**
  * The server-side locale resolution.
@@ -11,6 +20,11 @@ import { LOCALE_COOKIE_NAME, parseAcceptLanguage, parseLocale } from './locale';
  *
  * The resolution order, first match wins:
  *
+ * 0. The `x-el-domiaty-locale` request header stamped by the middleware
+ *    (`src/middleware.ts`) — the once-resolved value for this request, so
+ *    every server consumer in the same request agrees. Present on normal
+ *    page requests; absent in tests/environments without middleware, where
+ *    the chain below takes over.
  * 1. The `?lang=` query parameter — an explicit choice (a shared link that
  *    carries the language, or the address-bar value the client switcher
  *    maintains). It wins over a stale cookie so the page the visitor
@@ -30,6 +44,9 @@ export async function resolveRequestLocale(
   searchParams?: URLSearchParams | null,
   acceptLanguage?: string | null
 ): Promise<Locale> {
+  const fromStampedHeader = parseLocale((await headers()).get(LOCALE_REQUEST_HEADER));
+  if (fromStampedHeader) return fromStampedHeader;
+
   const fromQuery = parseLocale(searchParams?.get('lang'));
   if (fromQuery) return fromQuery;
 

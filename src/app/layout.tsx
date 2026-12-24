@@ -10,7 +10,8 @@ import { cookies, headers } from "next/headers";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import VerificationBanner from "@/components/VerificationBanner";
-import { resolveRequestLocale } from '@/lib/locale-server';
+import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
+import { parseLocale } from '@/lib/locale';
 import { ClinicProvider } from '@/lib/ClinicContext';
 import { getSystemSettingCached, parseMaintenanceMode } from '@/lib/settings/system-settings';
 import { resolveMaintenance } from '@/lib/settings/maintenance';
@@ -47,15 +48,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const cookieStore = await cookies();
   const initialHasRefreshCookie = cookieStore.has("refresh_token");
 
-  // The locale is resolved on the server: cookie → `?lang=` → the browser's
-  // `Accept-Language` → Arabic. The `<html lang>` and `dir` attributes are
-  // server-rendered, so a client-only locale would ship the wrong language
-  // and then flip it.
+  // The locale is resolved once per request by the middleware and stamped
+  // on `x-el-domiaty-locale`; read it here so `<html lang dir>`,
+  // `initialLocale` and every other server consumer agree. The resolver
+  // call below is the fallback for environments without middleware. The
+  // `<html lang>` and `dir` attributes are server-rendered, so a
+  // client-only locale would ship the wrong language and then flip it.
   const headersList = await headers();
-  const locale = await resolveRequestLocale(
-    null,
-    headersList.get('accept-language')
-  );
+  const locale =
+    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
+    (await resolveRequestLocale(null, headersList.get('accept-language')));
   const isRTL = locale === 'ar';
 
   // Maintenance mode check on the server.

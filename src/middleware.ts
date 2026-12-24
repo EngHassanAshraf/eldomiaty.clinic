@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
-import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE_SECONDS, parseLocale } from '@/lib/locale';
+import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE_SECONDS, parseAcceptLanguage, parseLocale } from '@/lib/locale';
 
 const secret = () => new TextEncoder().encode(process.env.JWT_SECRET!);
 
@@ -50,6 +50,30 @@ function applyLangParam(req: NextRequest, res: NextResponse): NextResponse {
   return res;
 }
 
+/**
+ * Resolves the locale once for this request and stamps it on a request
+ * header, so every server consumer (root layout `<html lang dir>`,
+ * `initialLocale`, page metadata, article pages) reads the **same**
+ * resolved value instead of re-deriving it from cookie/query/header
+ * independently and drifting apart.
+ *
+ * Order mirrors `src/lib/locale-server.ts`: explicit `?lang=` ← cookie ←
+ * `Accept-Language` ← Arabic default. Returns a `NextResponse.next()`
+ * carrying the stamped header; the caller then applies `applyLangParam`
+ * for the cookie rewrite.
+ */
+export const LOCALE_REQUEST_HEADER = 'x-el-domiaty-locale';
+
+function resolveLocaleForRequest(req: NextRequest) {
+  const fromQuery = parseLocale(req.nextUrl.searchParams.get('lang'));
+  const fromCookie = parseLocale(req.cookies.get(LOCALE_COOKIE_NAME)?.value);
+  const locale = fromQuery ?? fromCookie ?? parseAcceptLanguage(req.headers.get('accept-language')) ?? 'ar';
+
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set(LOCALE_REQUEST_HEADER, locale);
+  return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -65,7 +89,7 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/settings');
 
   if (!isProtectedPage) {
-    return applyLangParam(req, NextResponse.next());
+    return applyLangParam(req, resolveLocaleForRequest(req));
   }
 
   const refreshToken = req.cookies.get('refresh_token')?.value;
