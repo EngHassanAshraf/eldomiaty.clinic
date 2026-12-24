@@ -46,7 +46,7 @@ const MAX_SLUG_LENGTH = 200;
 const MAX_COVER_URL_LENGTH = 1024;
 
 /** The clinic's own host. A cover image from anywhere else is rejected. */
-export const ALLOWED_COVER_HOST = 'eldomiaty.clinic';
+export const ALLOWED_COVER_HOST = "eldomiaty.clinic";
 
 const SLUG_PATTERN = /^[a-z0-9-]{3,200}$/;
 
@@ -61,10 +61,10 @@ const SLUG_PATTERN = /^[a-z0-9-]{3,200}$/;
 export function isAllowedCoverUrl(value: string): boolean {
   const trimmed = value.trim();
 
-  if (trimmed.startsWith('/')) {
+  if (trimmed.startsWith("/")) {
     // A root-relative path. It must not be a protocol-relative URL
     // (`//evil.com`), which is absolute in disguise.
-    return !trimmed.startsWith('//');
+    return !trimmed.startsWith("//");
   }
 
   let url: URL;
@@ -74,7 +74,7 @@ export function isAllowedCoverUrl(value: string): boolean {
     return false;
   }
 
-  if (url.protocol !== 'https:') return false;
+  if (url.protocol !== "https:") return false;
   if (url.hostname !== ALLOWED_COVER_HOST) return false;
 
   return true;
@@ -92,16 +92,16 @@ export function isAllowedCoverUrl(value: string): boolean {
  */
 export function slugify(source: string): string {
   const normalized = source
-    .normalize('NFKD')
+    .normalize("NFKD")
     // Strip the combining marks that `NFKD` split off.
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
     .slice(0, MAX_SLUG_LENGTH)
-    .replace(/-+$/g, '');
+    .replace(/-+$/g, "");
 
-  if (normalized) return normalized;
+  if (normalized.length >= 3 && /[a-z]/.test(normalized)) return normalized;
 
   // The source was entirely non-Latin (Arabic, for instance). Fall back to a
   // short random token so the slug is still unique and still URL-safe.
@@ -118,7 +118,7 @@ export function slugify(source: string): string {
 export async function uniqueSlug(
   base: string,
   slugExists: (candidate: string) => Promise<boolean>,
-  maxAttempts = 20
+  maxAttempts = 20,
 ): Promise<string> {
   // The root is truncated so that **every** candidate fits the column: the
   // longest suffix is `-999999` (7 characters), and the random fallback is
@@ -138,10 +138,10 @@ export async function uniqueSlug(
     if (!(await slugExists(candidate))) return candidate;
   }
 
-  throw new Error('Could not find a free slug');
+  throw new Error("Could not find a free slug");
 }
 function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0;
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 /**
@@ -152,12 +152,15 @@ function isNonEmptyString(value: unknown): value is string {
  */
 export function parseArticleInput(
   body: unknown,
-  options: { partial?: boolean } = {}
+  options: { partial?: boolean } = {},
 ): ParseArticleResult {
   const errors: ArticleFieldErrors = {};
 
-  if (typeof body !== 'object' || body === null) {
-    return { ok: false, errors: { titleAr: 'Invalid payload', bodyAr: 'Invalid payload' } };
+  if (typeof body !== "object" || body === null) {
+    return {
+      ok: false,
+      errors: { titleAr: "Invalid payload", bodyAr: "Invalid payload" },
+    };
   }
 
   const input = body as Record<string, unknown>;
@@ -166,27 +169,27 @@ export function parseArticleInput(
   const has = (key: string) => Object.prototype.hasOwnProperty.call(input, key);
 
   // titleAr
-  if (!partial || has('titleAr')) {
+  if (!partial || has("titleAr")) {
     if (!isNonEmptyString(input.titleAr)) {
-      errors.titleAr = 'titleAr is required';
+      errors.titleAr = "titleAr is required";
     } else if (input.titleAr.trim().length > MAX_TITLE_LENGTH) {
       errors.titleAr = `titleAr must be at most ${MAX_TITLE_LENGTH} characters`;
     }
   }
 
   // titleEn
-  if (has('titleEn') && input.titleEn !== null && input.titleEn !== undefined) {
-    if (typeof input.titleEn !== 'string') {
-      errors.titleEn = 'titleEn must be a string';
+  if (has("titleEn") && input.titleEn !== null && input.titleEn !== undefined) {
+    if (typeof input.titleEn !== "string") {
+      errors.titleEn = "titleEn must be a string";
     } else if (input.titleEn.length > MAX_TITLE_LENGTH) {
       errors.titleEn = `titleEn must be at most ${MAX_TITLE_LENGTH} characters`;
     }
   }
 
   // excerptAr / excerptEn
-  for (const key of ['excerptAr', 'excerptEn'] as const) {
+  for (const key of ["excerptAr", "excerptEn"] as const) {
     if (has(key) && input[key] !== null && input[key] !== undefined) {
-      if (typeof input[key] !== 'string') {
+      if (typeof input[key] !== "string") {
         errors[key] = `${key} must be a string`;
       } else if (input[key].length > MAX_EXCERPT_LENGTH) {
         errors[key] = `${key} must be at most ${MAX_EXCERPT_LENGTH} characters`;
@@ -195,43 +198,50 @@ export function parseArticleInput(
   }
 
   // bodyAr
-  if (!partial || has('bodyAr')) {
+  if (!partial || has("bodyAr")) {
     if (!isNonEmptyString(input.bodyAr)) {
-      errors.bodyAr = 'bodyAr is required';
+      errors.bodyAr = "bodyAr is required";
     }
   }
 
   // bodyEn
-  if (has('bodyEn') && input.bodyEn !== null && input.bodyEn !== undefined) {
-    if (typeof input.bodyEn !== 'string') {
-      errors.bodyEn = 'bodyEn must be a string';
+  if (has("bodyEn") && input.bodyEn !== null && input.bodyEn !== undefined) {
+    if (typeof input.bodyEn !== "string") {
+      errors.bodyEn = "bodyEn must be a string";
     }
   }
 
   // slug
-  if (has('slug') && input.slug !== null && input.slug !== undefined) {
-    if (typeof input.slug !== 'string') {
-      errors.slug = 'slug must be a string';
+  if (has("slug") && input.slug !== null && input.slug !== undefined) {
+    if (typeof input.slug !== "string") {
+      errors.slug = "slug must be a string";
     } else if (!SLUG_PATTERN.test(input.slug)) {
       errors.slug =
-        'slug must be 3-200 characters of lowercase letters, digits and hyphens';
+        "slug must be 3-200 characters of lowercase letters, digits and hyphens";
     }
   }
 
   // coverImageUrl
-  if (has('coverImageUrl') && input.coverImageUrl !== null && input.coverImageUrl !== undefined) {
-    if (typeof input.coverImageUrl !== 'string') {
-      errors.coverImageUrl = 'coverImageUrl must be a string';
+  if (
+    has("coverImageUrl") &&
+    input.coverImageUrl !== null &&
+    input.coverImageUrl !== undefined
+  ) {
+    if (typeof input.coverImageUrl !== "string") {
+      errors.coverImageUrl = "coverImageUrl must be a string";
     } else if (input.coverImageUrl.trim().length > MAX_COVER_URL_LENGTH) {
       errors.coverImageUrl = `coverImageUrl must be at most ${MAX_COVER_URL_LENGTH} characters`;
-    } else if (input.coverImageUrl.trim() && !isAllowedCoverUrl(input.coverImageUrl)) {
+    } else if (
+      input.coverImageUrl.trim() &&
+      !isAllowedCoverUrl(input.coverImageUrl)
+    ) {
       errors.coverImageUrl = `coverImageUrl must be an https URL on ${ALLOWED_COVER_HOST} or a root-relative path`;
     }
   }
 
   // isPublished
-  if (has('isPublished') && typeof input.isPublished !== 'boolean') {
-    errors.isPublished = 'isPublished must be a boolean';
+  if (has("isPublished") && typeof input.isPublished !== "boolean") {
+    errors.isPublished = "isPublished must be a boolean";
   }
 
   if (Object.keys(errors).length > 0) {
@@ -255,7 +265,7 @@ export function parseArticleInput(
 
 function optionalString(value: unknown): string | null {
   if (value === null || value === undefined) return null;
-  if (typeof value !== 'string') return null;
+  if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
 }

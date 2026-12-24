@@ -5,7 +5,7 @@ export interface User {
   phone: string;
   emailVerified: boolean;
   phoneVerified: boolean;
-  role: 'ADMIN' | 'USER';
+  role: "ADMIN" | "USER";
   isPaid: boolean;
   isActive: boolean;
 }
@@ -23,13 +23,13 @@ export interface SignedUrlResponse {
 }
 
 export type PaymentMethod =
-  | 'BANK_TRANSFER'
-  | 'INSTAPAY'
-  | 'VODAFONE_CASH'
-  | 'ORANGE_CASH'
-  | 'ETISALAT_CASH';
+  | "BANK_TRANSFER"
+  | "INSTAPAY"
+  | "VODAFONE_CASH"
+  | "ORANGE_CASH"
+  | "ETISALAT_CASH";
 
-export type PaymentStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type PaymentStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export interface PaymentMethodSettingRecord {
   method: PaymentMethod;
@@ -77,9 +77,10 @@ export interface PaginatedUsers {
 export class ApiError extends Error {
   constructor(
     public message: string,
-    public statusCode: number
+    public statusCode: number,
+    public fields?: Record<string, string>,
   ) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
   }
 }

@@ -1,11 +1,18 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { articlesApi, type ArticleInput, type ArticleSummary } from '@/lib/api/articles';
-import { useLocale } from '@/lib/LocaleContext';
-import { UI } from '@/lib/i18n';
+import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  articlesApi,
+  type ArticleInput,
+  type ArticleSummary,
+} from "@/lib/api/articles";
+import { useLocale } from "@/lib/LocaleContext";
+import { UI } from "@/lib/i18n";
+import { createPortal } from "react-dom";
+import { ApiError } from "@/lib/api/types";
+import { describeApiError } from "@/lib/api/error-messages";
 
 /**
  * The admin articles tab.
@@ -23,7 +30,7 @@ import { UI } from '@/lib/i18n';
  */
 
 interface EditorState {
-  mode: 'create' | 'edit';
+  mode: "create" | "edit";
   id?: string;
   titleAr: string;
   titleEn: string;
@@ -37,17 +44,19 @@ interface EditorState {
 }
 
 const EMPTY_EDITOR: EditorState = {
-  mode: 'create',
-  titleAr: '',
-  titleEn: '',
-  excerptAr: '',
-  excerptEn: '',
-  bodyAr: '',
-  bodyEn: '',
-  slug: '',
-  coverImageUrl: '',
+  mode: "create",
+  titleAr: "",
+  titleEn: "",
+  excerptAr: "",
+  excerptEn: "",
+  bodyAr: "",
+  bodyEn: "",
+  slug: "",
+  coverImageUrl: "",
   isPublished: false,
 };
+
+const SLUG_PATTERN = /^[a-z0-9-]{3,200}$/;
 
 export default function ArticlesTab() {
   const { locale } = useLocale();
@@ -55,9 +64,11 @@ export default function ArticlesTab() {
 
   const [articles, setArticles] = useState<ArticleSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [bodyLoading, setBodyLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editor, setEditor] = useState<EditorState | null>(null);
-  const [confirmingDelete, setConfirmingDelete] = useState<ArticleSummary | null>(null);
+  const [confirmingDelete, setConfirmingDelete] =
+    useState<ArticleSummary | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
@@ -80,33 +91,78 @@ export default function ArticlesTab() {
     setEditor({ ...EMPTY_EDITOR });
   };
 
-  const openEdit = (article: ArticleSummary) => {
+  const openEdit = async (article: ArticleSummary) => {
     setFieldErrors({});
     setEditor({
-      mode: 'edit',
+      mode: "edit",
       id: article.id,
       titleAr: article.titleAr,
-      titleEn: article.titleEn ?? '',
-      excerptAr: article.excerptAr ?? '',
-      excerptEn: article.excerptEn ?? '',
-      // The body is not in the list payload. It is fetched when the editor
-      // opens, and the field starts empty until then.
-      bodyAr: '',
-      bodyEn: '',
+      titleEn: article.titleEn ?? "",
+      excerptAr: article.excerptAr ?? "",
+      excerptEn: article.excerptEn ?? "",
+      bodyAr: "",
+      bodyEn: "",
       slug: article.slug,
-      coverImageUrl: article.coverImageUrl ?? '',
+      coverImageUrl: article.coverImageUrl ?? "",
       isPublished: article.isPublished,
     });
+    setBodyLoading(true);
+    try {
+      const detail = await articlesApi.get(article.id);
+      setEditor((prev) =>
+        prev && prev.id === article.id
+          ? { ...prev, bodyAr: detail.bodyAr, bodyEn: detail.bodyEn ?? "" }
+          : prev,
+      );
+    } catch {
+      toast.error(t.genericError);
+      setEditor(null);
+    } finally {
+      setBodyLoading(false);
+    }
+  };
+
+  const fieldMessages = (err: unknown): Record<string, string> => {
+    if (!(err instanceof ApiError) || !err.fields) return {};
+    const map: Record<string, string> = {
+      titleAr: t.errArticleTitleAr,
+      titleEn: t.errArticleTitleEn,
+      excerptAr: t.errArticleExcerpt,
+      excerptEn: t.errArticleExcerpt,
+      bodyAr: t.errArticleBodyAr,
+      slug:
+        err.statusCode === 409
+          ? t.errArticleSlugTaken
+          : t.errArticleSlugInvalid,
+      coverImageUrl: t.errArticleCoverInvalid,
+    };
+    const out: Record<string, string> = {};
+    for (const key of Object.keys(err.fields))
+      out[key] = map[key] ?? t.errArticleFixFields;
+    return out;
   };
 
   const save = async () => {
     if (!editor) return;
 
-    if (!editor.titleAr.trim() || !editor.bodyAr.trim()) {
-      setFieldErrors({
-        titleAr: editor.titleAr.trim() ? '' : t.fieldRequired,
-        bodyAr: editor.bodyAr.trim() ? '' : t.fieldRequired,
-      });
+    const slug = editor.slug.trim();
+    const originalSlug =
+      editor.mode === "edit"
+        ? (articles.find((a) => a.id === editor.id)?.slug ?? "")
+        : "";
+    const slugChanged = slug !== originalSlug;
+
+    const errors: Record<string, string> = {};
+    if (!editor.titleAr.trim() || editor.titleAr.trim().length > 300) {
+      errors.titleAr = t.errArticleTitleAr;
+    }
+    if (!editor.bodyAr.trim()) errors.bodyAr = t.errArticleBodyAr;
+    if (slugChanged && slug && !SLUG_PATTERN.test(slug))
+      errors.slug = t.errArticleSlugInvalid;
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      toast.error(t.errArticleFixFields);
       return;
     }
 
@@ -117,7 +173,7 @@ export default function ArticlesTab() {
       excerptEn: editor.excerptEn.trim() || null,
       bodyAr: editor.bodyAr.trim(),
       bodyEn: editor.bodyEn.trim() || null,
-      slug: editor.slug.trim() || null,
+      slug: slugChanged ? slug || null : undefined,
       coverImageUrl: editor.coverImageUrl.trim() || null,
       isPublished: editor.isPublished,
     };
@@ -126,7 +182,7 @@ export default function ArticlesTab() {
     setFieldErrors({});
 
     try {
-      if (editor.mode === 'create') {
+      if (editor.mode === "create") {
         await articlesApi.create(payload);
         toast.success(t.articleCreated);
       } else if (editor.id) {
@@ -136,7 +192,13 @@ export default function ArticlesTab() {
       setEditor(null);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t.genericError);
+      const fields = fieldMessages(err);
+      if (Object.keys(fields).length > 0) {
+        setFieldErrors(fields);
+        toast.error(t.errArticleFixFields);
+      } else {
+        toast.error(describeApiError(err, t));
+      }
     } finally {
       setSaving(false);
     }
@@ -144,10 +206,12 @@ export default function ArticlesTab() {
 
   const togglePublish = async (article: ArticleSummary) => {
     try {
-      await articlesApi.update(article.id, { isPublished: !article.isPublished });
+      await articlesApi.update(article.id, {
+        isPublished: !article.isPublished,
+      });
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t.genericError);
+      toast.error(describeApiError(err, t));
     }
   };
 
@@ -158,7 +222,7 @@ export default function ArticlesTab() {
       setConfirmingDelete(null);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t.genericError);
+      toast.error(describeApiError(err, t));
     }
   };
 
@@ -174,7 +238,9 @@ export default function ArticlesTab() {
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
-        <h2 className="text-lg font-bold text-[#2d1a1a]">{t.articlesManagement}</h2>
+        <h2 className="text-lg font-bold text-[#2d1a1a]">
+          {t.articlesManagement}
+        </h2>
         <button
           type="button"
           onClick={openCreate}
@@ -219,8 +285,8 @@ export default function ArticlesTab() {
                     <span
                       className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                         article.isPublished
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-gray-100 text-gray-600'
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-gray-100 text-gray-600"
                       }`}
                     >
                       {article.isPublished ? t.published : t.draft}
@@ -229,7 +295,7 @@ export default function ArticlesTab() {
                   <td className="py-3 px-3">{article.viewCount}</td>
                   <td className="py-3 px-3 whitespace-nowrap" dir="ltr">
                     {new Date(article.updatedAt).toLocaleDateString(
-                      locale === 'ar' ? 'ar-EG' : 'en-GB'
+                      locale === "ar" ? "ar-EG" : "en-GB",
                     )}
                   </td>
                   <td className="py-3 px-3">
@@ -245,10 +311,18 @@ export default function ArticlesTab() {
                       <button
                         type="button"
                         onClick={() => togglePublish(article)}
-                        aria-label={article.isPublished ? t.unpublishArticle : t.publishArticle}
+                        aria-label={
+                          article.isPublished
+                            ? t.unpublishArticle
+                            : t.publishArticle
+                        }
                         className="rounded-lg p-1.5 text-[#6b4c4c] hover:bg-[#FDE8EF] hover:text-[#E91E63]"
                       >
-                        {article.isPublished ? <EyeOff size={15} /> : <Eye size={15} />}
+                        {article.isPublished ? (
+                          <EyeOff size={15} />
+                        ) : (
+                          <Eye size={15} />
+                        )}
                       </button>
                       <button
                         type="button"
@@ -267,171 +341,201 @@ export default function ArticlesTab() {
         </div>
       )}
 
-      {editor ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.articleEditor}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-16"
-        >
-          <div className="card-base w-full max-w-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[#2d1a1a]">
-                {editor.mode === 'create' ? t.newArticle : t.editArticle}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditor(null)}
-                aria-label={t.close}
-                className="rounded-lg p-1.5 hover:bg-[#f5f0ee]"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      {editor && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t.articleEditor}
+              className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-16"
+            >
+              <div className="card-base w-full max-w-2xl p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold text-[#2d1a1a]">
+                    {editor.mode === "create" ? t.newArticle : t.editArticle}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setEditor(null)}
+                    aria-label={t.close}
+                    className="rounded-lg p-1.5 hover:bg-[#f5f0ee]"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.titleAr} error={fieldErrors.titleAr}>
-                <input
-                  type="text"
-                  value={editor.titleAr}
-                  onChange={(e) => setEditor({ ...editor, titleAr: e.target.value })}
-                  className="editor-input"
-                />
-              </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t.titleAr} error={fieldErrors.titleAr}>
+                    <input
+                      type="text"
+                      value={editor.titleAr}
+                      onChange={(e) =>
+                        setEditor({ ...editor, titleAr: e.target.value })
+                      }
+                      className="editor-input"
+                    />
+                  </Field>
 
-              <Field label={t.titleEn}>
-                <input
-                  type="text"
-                  value={editor.titleEn}
-                  onChange={(e) => setEditor({ ...editor, titleEn: e.target.value })}
-                  className="editor-input"
-                  dir="ltr"
-                />
-              </Field>
+                  <Field label={t.titleEn} error={fieldErrors.titleEn}>
+                    <input
+                      type="text"
+                      value={editor.titleEn}
+                      onChange={(e) =>
+                        setEditor({ ...editor, titleEn: e.target.value })
+                      }
+                      className="editor-input"
+                      dir="ltr"
+                    />
+                  </Field>
 
-              <Field label={t.excerptAr}>
-                <textarea
-                  value={editor.excerptAr}
-                  onChange={(e) => setEditor({ ...editor, excerptAr: e.target.value })}
-                  rows={2}
-                  className="editor-input"
-                />
-              </Field>
+                  <Field label={t.excerptAr} error={fieldErrors.excerptAr}>
+                    <textarea
+                      value={editor.excerptAr}
+                      onChange={(e) =>
+                        setEditor({ ...editor, excerptAr: e.target.value })
+                      }
+                      rows={2}
+                      className="editor-input"
+                    />
+                  </Field>
 
-              <Field label={t.excerptEn}>
-                <textarea
-                  value={editor.excerptEn}
-                  onChange={(e) => setEditor({ ...editor, excerptEn: e.target.value })}
-                  rows={2}
-                  className="editor-input"
-                  dir="ltr"
-                />
-              </Field>
-            </div>
+                  <Field label={t.excerptEn} error={fieldErrors.excerptEn}>
+                    <textarea
+                      value={editor.excerptEn}
+                      onChange={(e) =>
+                        setEditor({ ...editor, excerptEn: e.target.value })
+                      }
+                      rows={2}
+                      className="editor-input"
+                      dir="ltr"
+                    />
+                  </Field>
+                </div>
 
-            <Field label={t.bodyAr} error={fieldErrors.bodyAr}>
-              <textarea
-                value={editor.bodyAr}
-                onChange={(e) => setEditor({ ...editor, bodyAr: e.target.value })}
-                rows={8}
-                className="editor-input font-mono text-xs"
-                dir="ltr"
-              />
-            </Field>
+                <Field label={t.bodyAr} error={fieldErrors.bodyAr}>
+                  <textarea
+                    value={editor.bodyAr}
+                    onChange={(e) =>
+                      setEditor({ ...editor, bodyAr: e.target.value })
+                    }
+                    rows={8}
+                    className="editor-input font-mono text-xs"
+                    dir="ltr"
+                  />
+                </Field>
 
-            <Field label={t.bodyEn}>
-              <textarea
-                value={editor.bodyEn}
-                onChange={(e) => setEditor({ ...editor, bodyEn: e.target.value })}
-                rows={6}
-                className="editor-input font-mono text-xs"
-                dir="ltr"
-              />
-            </Field>
+                <Field label={t.bodyEn} error={fieldErrors.bodyEn}>
+                  <textarea
+                    value={editor.bodyEn}
+                    onChange={(e) =>
+                      setEditor({ ...editor, bodyEn: e.target.value })
+                    }
+                    rows={6}
+                    className="editor-input font-mono text-xs"
+                    dir="ltr"
+                  />
+                </Field>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.slug}>
-                <input
-                  type="text"
-                  value={editor.slug}
-                  onChange={(e) => setEditor({ ...editor, slug: e.target.value })}
-                  className="editor-input"
-                  dir="ltr"
-                />
-              </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t.slug} error={fieldErrors.slug}>
+                    <input
+                      type="text"
+                      value={editor.slug}
+                      onChange={(e) =>
+                        setEditor({ ...editor, slug: e.target.value })
+                      }
+                      className="editor-input"
+                      dir="ltr"
+                    />
+                    <p className="mt-1 text-xs text-[#8a6a6a]">
+                      {t.articleSlugHint}
+                    </p>
+                  </Field>
 
-              <Field label={t.coverImageUrl}>
-                <input
-                  type="text"
-                  value={editor.coverImageUrl}
-                  onChange={(e) => setEditor({ ...editor, coverImageUrl: e.target.value })}
-                  className="editor-input"
-                  dir="ltr"
-                />
-              </Field>
-            </div>
+                  <Field
+                    label={t.coverImageUrl}
+                    error={fieldErrors.coverImageUrl}
+                  >
+                    <input
+                      type="text"
+                      value={editor.coverImageUrl}
+                      onChange={(e) =>
+                        setEditor({ ...editor, coverImageUrl: e.target.value })
+                      }
+                      className="editor-input"
+                      dir="ltr"
+                    />
+                  </Field>
+                </div>
 
-            <label className="flex items-center gap-2 text-sm font-medium text-[#4a3232]">
-              <input
-                type="checkbox"
-                checked={editor.isPublished}
-                onChange={(e) => setEditor({ ...editor, isPublished: e.target.checked })}
-                className="h-4 w-4"
-              />
-              {t.publishArticle}
-            </label>
+                <label className="flex items-center gap-2 text-sm font-medium text-[#4a3232]">
+                  <input
+                    type="checkbox"
+                    checked={editor.isPublished}
+                    onChange={(e) =>
+                      setEditor({ ...editor, isPublished: e.target.checked })
+                    }
+                    className="h-4 w-4"
+                  />
+                  {t.publishArticle}
+                </label>
 
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditor(null)}
-                className="rounded-xl border border-[#fad4db]/60 px-4 py-2 text-sm font-semibold text-[#6b4c4c]"
-              >
-                {t.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={save}
-                disabled={saving}
-                className="grad-rose rounded-xl px-5 py-2 text-sm font-semibold text-white shadow-rose disabled:opacity-60"
-              >
-                {saving ? t.saving : t.save}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditor(null)}
+                    className="rounded-xl border border-[#fad4db]/60 px-4 py-2 text-sm font-semibold text-[#6b4c4c]"
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={save}
+                    disabled={saving || bodyLoading}
+                    className="grad-rose rounded-xl px-5 py-2 text-sm font-semibold text-white shadow-rose disabled:opacity-60"
+                  >
+                    {saving ? t.saving : t.save}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
 
-      {confirmingDelete ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.confirmDeleteArticle}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-        >
-          <div className="card-base w-full max-w-sm p-6 space-y-4 text-center">
-            <p className="text-sm text-[#4a3232]">
-              {t.confirmDeleteArticleMessage}
-            </p>
-            <div className="flex justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(null)}
-                className="rounded-xl border border-[#fad4db]/60 px-4 py-2 text-sm font-semibold text-[#6b4c4c]"
-              >
-                {t.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={() => remove(confirmingDelete)}
-                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
-              >
-                {t.delete}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {confirmingDelete && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t.confirmDeleteArticle}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+            >
+              <div className="card-base w-full max-w-sm p-6 space-y-4 text-center">
+                <p className="text-sm text-[#4a3232]">
+                  {t.confirmDeleteArticleMessage}
+                </p>
+                <div className="flex justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingDelete(null)}
+                    className="rounded-xl border border-[#fad4db]/60 px-4 py-2 text-sm font-semibold text-[#6b4c4c]"
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(confirmingDelete)}
+                    className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                  >
+                    {t.delete}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
 
       <style jsx>{`
         .editor-input {
@@ -464,7 +568,9 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-sm font-semibold text-[#6b4c4c] mb-1.5">{label}</span>
+      <span className="block text-sm font-semibold text-[#6b4c4c] mb-1.5">
+        {label}
+      </span>
       {children}
       {error ? (
         <span className="mt-1 block text-xs text-red-500" role="alert">

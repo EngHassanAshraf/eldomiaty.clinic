@@ -10,68 +10,393 @@ export const STATS_I18N = [
 ];
 
 export const BRANCHES_I18N = [
-  { id: 1, icon: "🏥", ar: { name: "التجمع الخامس", address: "كايرو ميديكال سنتر خلف المستشفى الجوى - شارع التسعين الشمالى" }, en: { name: "New Cairo (Fifth Settlement)", address: "Cairo Medical Center, behind Air Force Hospital, North 90th St." } },
-  { id: 2, icon: "🏥", ar: { name: "المهندسين", address: "53 ش عبدالمُنعم رياض، Notion Medical Tower، الدور السادس، عيادة 606" }, en: { name: "Mohandessin", address: "Clinic 606, 6th Floor, Notion Medical Tower, 53 Abdel Moneim Riad Street" } },
-  { id: 3, icon: "🏥", ar: { name: "مدينة نصر", address: "40 شارع عباس العقاد أمام كوستا كافية" }, en: { name: "Nasr City", address: "40 Abbas El-Akkad St., opposite Costa Café" } },
-  { id: 4, icon: "🏥", ar: { name: "مدينتى", address: "ميديكال سنتر 1 مدينتى" }, en: { name: "Madinaty", address: "Medical Center 1, Madinaty" } },
+  {
+    id: 1,
+    icon: "🏥",
+    ar: {
+      name: "التجمع الخامس",
+      address: "كايرو ميديكال سنتر خلف المستشفى الجوى - شارع التسعين الشمالى",
+    },
+    en: {
+      name: "New Cairo (Fifth Settlement)",
+      address:
+        "Cairo Medical Center, behind Air Force Hospital, North 90th St.",
+    },
+  },
+  {
+    id: 2,
+    icon: "🏥",
+    ar: {
+      name: "المهندسين",
+      address:
+        "53 ش عبدالمُنعم رياض، Notion Medical Tower، الدور السادس، عيادة 606",
+    },
+    en: {
+      name: "Mohandessin",
+      address:
+        "Clinic 606, 6th Floor, Notion Medical Tower, 53 Abdel Moneim Riad Street",
+    },
+  },
+  {
+    id: 3,
+    icon: "🏥",
+    ar: { name: "مدينة نصر", address: "40 شارع عباس العقاد أمام كوستا كافية" },
+    en: {
+      name: "Nasr City",
+      address: "40 Abbas El-Akkad St., opposite Costa Café",
+    },
+  },
+  {
+    id: 4,
+    icon: "🏥",
+    ar: { name: "مدينتى", address: "ميديكال سنتر 1 مدينتى" },
+    en: { name: "Madinaty", address: "Medical Center 1, Madinaty" },
+  },
 ];
 
 export const SERVICES_I18N = [
-  { id: 1, icon: "🔬", ar: { title: "الحقن المجهري", category: "خصوبة" }, en: { title: "IVF / ICSI", category: "Fertility" } },
-  { id: 2, icon: "💊", ar: { title: "ولادة بدون ألم", category: "ولادة" }, en: { title: "Painless Delivery", category: "Delivery" } },
-  { id: 3, icon: "🤰", ar: { title: "متابعة الحمل", category: "حمل" }, en: { title: "Pregnancy Follow-up", category: "Pregnancy" } },
-  { id: 4, icon: "⚕️", ar: { title: "جراحات نسائية", category: "جراحة" }, en: { title: "Gynecological Surgery", category: "Surgery" } },
-  { id: 5, icon: "🩺", ar: { title: "علاج بطانة الرحم المهاجرة", category: "علاج" }, en: { title: "Endometriosis Treatment", category: "Treatment" } },
-  { id: 6, icon: "🩻", ar: { title: "الأورام الليفية بالرحم", category: "علاج" }, en: { title: "Uterine Fibroids", category: "Treatment" } },
-  { id: 7, icon: "🔬", ar: { title: "علاج التكييس المبيضي", category: "علاج" }, en: { title: "PCOS Treatment", category: "Treatment" } },
-  { id: 8, icon: "📅", ar: { title: "اضطرابات الدورة الشهرية", category: "علاج" }, en: { title: "Menstrual Disorders", category: "Treatment" } },
-  { id: 9, icon: "💉", ar: { title: "انقطاع سن الطمث", category: "علاج" }, en: { title: "Menopause Management", category: "Treatment" } },
-  { id: 10, icon: "⚗️", ar: { title: "الهرمونات التعويضية", category: "علاج" }, en: { title: "Hormone Replacement Therapy", category: "Treatment" } },
-  { id: 11, icon: "🎗️", ar: { title: "الكشف المبكر عن أورام الثدي", category: "وقاية" }, en: { title: "Breast Cancer Screening", category: "Prevention" } },
-  { id: 12, icon: "🔍", ar: { title: "الكشف المبكر عن الأورام النسائية", category: "وقاية" }, en: { title: "Gynecological Cancer Screening", category: "Prevention" } },
-  { id: 13, icon: "💊", ar: { title: "وسائل منع الحمل", category: "وقاية" }, en: { title: "Contraception", category: "Prevention" } },
-  { id: 14, icon: "👶", ar: { title: "فحص تشوهات الجنين", category: "حمل" }, en: { title: "Fetal Anomaly Scan", category: "Pregnancy" } },
-  { id: 15, icon: "🩺", ar: { title: "علاج عدوى الجهاز التناسلى", category: "علاج" }, en: { title: "Reproductive Tract Infections", category: "Treatment" } },
-  { id: 16, icon: "💊", ar: { title: "علاج آلام الحوض المزمنة", category: "علاج" }, en: { title: "Chronic Pelvic Pain", category: "Treatment" } },
-  { id: 17, icon: "📡", ar: { title: "سونار دقيق", category: "تشخيص" }, en: { title: "Detailed Ultrasound", category: "Diagnosis" } },
-  { id: 18, icon: "⚠️", ar: { title: "متابعة الحمل الخطر", category: "حمل" }, en: { title: "High-Risk Pregnancy Care", category: "Pregnancy" } },
-  { id: 19, icon: "🔬", ar: { title: "أطفال الأنابيب", category: "خصوبة" }, en: { title: "IVF", category: "Fertility" } },
-  { id: 20, icon: "🧬", ar: { title: "تلقيح صناعى", category: "خصوبة" }, en: { title: "IUI (Artificial Insemination)", category: "Fertility" } },
-  { id: 21, icon: "🔍", ar: { title: "تأخر الحمل - تشخيص وعلاج", category: "خصوبة" }, en: { title: "Infertility Diagnosis & Treatment", category: "Fertility" } },
-  { id: 22, icon: "🔭", ar: { title: "منظار البطن التشخيصى والعلاجى", category: "جراحة" }, en: { title: "Diagnostic & Therapeutic Laparoscopy", category: "Surgery" } },
-  { id: 23, icon: "🔭", ar: { title: "منظار الرحم التشخيصى والعلاجى", category: "جراحة" }, en: { title: "Diagnostic & Therapeutic Hysteroscopy", category: "Surgery" } },
-  { id: 24, icon: "💍", ar: { title: "فحوصات ما قبل الزواج", category: "وقاية" }, en: { title: "Pre-Marital Tests", category: "Prevention" } },
-  { id: 25, icon: "👶", ar: { title: "ولادة طبيعية وقيصرية", category: "ولادة" }, en: { title: "Normal & C-Section Delivery", category: "Delivery" } },
-  { id: 26, icon: "📡", ar: { title: "سونار مهبلى", category: "تشخيص" }, en: { title: "Transvaginal Ultrasound", category: "Diagnosis" } },
-  { id: 27, icon: "📡", ar: { title: "سونار رباعى الأبعاد", category: "تشخيص" }, en: { title: "4D Ultrasound", category: "Diagnosis" } },
-  { id: 28, icon: "💉", ar: { title: "الإبيدورال للولادة الطبيعية", category: "ولادة" }, en: { title: "Epidural for Normal Delivery", category: "Delivery" } },
-  { id: 29, icon: "💊", ar: { title: "تركيب اللولب الهرمونى", category: "وقاية" }, en: { title: "Hormonal IUD Insertion", category: "Prevention" } },
-  { id: 30, icon: "⚕️", ar: { title: "استئصال الرحم والمبيض بالمنظار", category: "جراحة" }, en: { title: "Laparoscopic Hysterectomy", category: "Surgery" } },
-  { id: 31, icon: "✨", ar: { title: "عمليات تجميل المهبل", category: "تجميل" }, en: { title: "Vaginal Rejuvenation", category: "Cosmetic" } },
-  { id: 32, icon: "✨", ar: { title: "فيلر شفرات المهبل", category: "تجميل" }, en: { title: "Labia Filler", category: "Cosmetic" } },
-  { id: 33, icon: "✨", ar: { title: "ليزر لتضييق المهبل", category: "تجميل" }, en: { title: "Laser Vaginal Tightening", category: "Cosmetic" } },
-  { id: 34, icon: "✨", ar: { title: "بوتوكس لعلاج التشنج المهبلى", category: "تجميل" }, en: { title: "Botox for Vaginismus", category: "Cosmetic" } },
-  { id: 35, icon: "🤱", ar: { title: "رعاية ما قبل وبعد الولادة", category: "ولادة" }, en: { title: "Pre & Postnatal Care", category: "Delivery" } },
+  {
+    id: 1,
+    icon: "🔬",
+    ar: { title: "الحقن المجهري", category: "خصوبة" },
+    en: { title: "IVF / ICSI", category: "Fertility" },
+  },
+  {
+    id: 2,
+    icon: "💊",
+    ar: { title: "ولادة بدون ألم", category: "ولادة" },
+    en: { title: "Painless Delivery", category: "Delivery" },
+  },
+  {
+    id: 3,
+    icon: "🤰",
+    ar: { title: "متابعة الحمل", category: "حمل" },
+    en: { title: "Pregnancy Follow-up", category: "Pregnancy" },
+  },
+  {
+    id: 4,
+    icon: "⚕️",
+    ar: { title: "جراحات نسائية", category: "جراحة" },
+    en: { title: "Gynecological Surgery", category: "Surgery" },
+  },
+  {
+    id: 5,
+    icon: "🩺",
+    ar: { title: "علاج بطانة الرحم المهاجرة", category: "علاج" },
+    en: { title: "Endometriosis Treatment", category: "Treatment" },
+  },
+  {
+    id: 6,
+    icon: "🩻",
+    ar: { title: "الأورام الليفية بالرحم", category: "علاج" },
+    en: { title: "Uterine Fibroids", category: "Treatment" },
+  },
+  {
+    id: 7,
+    icon: "🔬",
+    ar: { title: "علاج التكييس المبيضي", category: "علاج" },
+    en: { title: "PCOS Treatment", category: "Treatment" },
+  },
+  {
+    id: 8,
+    icon: "📅",
+    ar: { title: "اضطرابات الدورة الشهرية", category: "علاج" },
+    en: { title: "Menstrual Disorders", category: "Treatment" },
+  },
+  {
+    id: 9,
+    icon: "💉",
+    ar: { title: "انقطاع سن الطمث", category: "علاج" },
+    en: { title: "Menopause Management", category: "Treatment" },
+  },
+  {
+    id: 10,
+    icon: "⚗️",
+    ar: { title: "الهرمونات التعويضية", category: "علاج" },
+    en: { title: "Hormone Replacement Therapy", category: "Treatment" },
+  },
+  {
+    id: 11,
+    icon: "🎗️",
+    ar: { title: "الكشف المبكر عن أورام الثدي", category: "وقاية" },
+    en: { title: "Breast Cancer Screening", category: "Prevention" },
+  },
+  {
+    id: 12,
+    icon: "🔍",
+    ar: { title: "الكشف المبكر عن الأورام النسائية", category: "وقاية" },
+    en: { title: "Gynecological Cancer Screening", category: "Prevention" },
+  },
+  {
+    id: 13,
+    icon: "💊",
+    ar: { title: "وسائل منع الحمل", category: "وقاية" },
+    en: { title: "Contraception", category: "Prevention" },
+  },
+  {
+    id: 14,
+    icon: "👶",
+    ar: { title: "فحص تشوهات الجنين", category: "حمل" },
+    en: { title: "Fetal Anomaly Scan", category: "Pregnancy" },
+  },
+  {
+    id: 15,
+    icon: "🩺",
+    ar: { title: "علاج عدوى الجهاز التناسلى", category: "علاج" },
+    en: { title: "Reproductive Tract Infections", category: "Treatment" },
+  },
+  {
+    id: 16,
+    icon: "💊",
+    ar: { title: "علاج آلام الحوض المزمنة", category: "علاج" },
+    en: { title: "Chronic Pelvic Pain", category: "Treatment" },
+  },
+  {
+    id: 17,
+    icon: "📡",
+    ar: { title: "سونار دقيق", category: "تشخيص" },
+    en: { title: "Detailed Ultrasound", category: "Diagnosis" },
+  },
+  {
+    id: 18,
+    icon: "⚠️",
+    ar: { title: "متابعة الحمل الخطر", category: "حمل" },
+    en: { title: "High-Risk Pregnancy Care", category: "Pregnancy" },
+  },
+  {
+    id: 19,
+    icon: "🔬",
+    ar: { title: "أطفال الأنابيب", category: "خصوبة" },
+    en: { title: "IVF", category: "Fertility" },
+  },
+  {
+    id: 20,
+    icon: "🧬",
+    ar: { title: "تلقيح صناعى", category: "خصوبة" },
+    en: { title: "IUI (Artificial Insemination)", category: "Fertility" },
+  },
+  {
+    id: 21,
+    icon: "🔍",
+    ar: { title: "تأخر الحمل - تشخيص وعلاج", category: "خصوبة" },
+    en: { title: "Infertility Diagnosis & Treatment", category: "Fertility" },
+  },
+  {
+    id: 22,
+    icon: "🔭",
+    ar: { title: "منظار البطن التشخيصى والعلاجى", category: "جراحة" },
+    en: { title: "Diagnostic & Therapeutic Laparoscopy", category: "Surgery" },
+  },
+  {
+    id: 23,
+    icon: "🔭",
+    ar: { title: "منظار الرحم التشخيصى والعلاجى", category: "جراحة" },
+    en: { title: "Diagnostic & Therapeutic Hysteroscopy", category: "Surgery" },
+  },
+  {
+    id: 24,
+    icon: "💍",
+    ar: { title: "فحوصات ما قبل الزواج", category: "وقاية" },
+    en: { title: "Pre-Marital Tests", category: "Prevention" },
+  },
+  {
+    id: 25,
+    icon: "👶",
+    ar: { title: "ولادة طبيعية وقيصرية", category: "ولادة" },
+    en: { title: "Normal & C-Section Delivery", category: "Delivery" },
+  },
+  {
+    id: 26,
+    icon: "📡",
+    ar: { title: "سونار مهبلى", category: "تشخيص" },
+    en: { title: "Transvaginal Ultrasound", category: "Diagnosis" },
+  },
+  {
+    id: 27,
+    icon: "📡",
+    ar: { title: "سونار رباعى الأبعاد", category: "تشخيص" },
+    en: { title: "4D Ultrasound", category: "Diagnosis" },
+  },
+  {
+    id: 28,
+    icon: "💉",
+    ar: { title: "الإبيدورال للولادة الطبيعية", category: "ولادة" },
+    en: { title: "Epidural for Normal Delivery", category: "Delivery" },
+  },
+  {
+    id: 29,
+    icon: "💊",
+    ar: { title: "تركيب اللولب الهرمونى", category: "وقاية" },
+    en: { title: "Hormonal IUD Insertion", category: "Prevention" },
+  },
+  {
+    id: 30,
+    icon: "⚕️",
+    ar: { title: "استئصال الرحم والمبيض بالمنظار", category: "جراحة" },
+    en: { title: "Laparoscopic Hysterectomy", category: "Surgery" },
+  },
+  {
+    id: 31,
+    icon: "✨",
+    ar: { title: "عمليات تجميل المهبل", category: "تجميل" },
+    en: { title: "Vaginal Rejuvenation", category: "Cosmetic" },
+  },
+  {
+    id: 32,
+    icon: "✨",
+    ar: { title: "فيلر شفرات المهبل", category: "تجميل" },
+    en: { title: "Labia Filler", category: "Cosmetic" },
+  },
+  {
+    id: 33,
+    icon: "✨",
+    ar: { title: "ليزر لتضييق المهبل", category: "تجميل" },
+    en: { title: "Laser Vaginal Tightening", category: "Cosmetic" },
+  },
+  {
+    id: 34,
+    icon: "✨",
+    ar: { title: "بوتوكس لعلاج التشنج المهبلى", category: "تجميل" },
+    en: { title: "Botox for Vaginismus", category: "Cosmetic" },
+  },
+  {
+    id: 35,
+    icon: "🤱",
+    ar: { title: "رعاية ما قبل وبعد الولادة", category: "ولادة" },
+    en: { title: "Pre & Postnatal Care", category: "Delivery" },
+  },
 ];
 
 export const TESTIMONIALS_I18N = [
-  { id: 1, ar: { text: "ولادة ممتعة للغاية بدون أي ألم، بجد مش مصدقة لغاية دلوقتى", author: "هند كمال" }, en: { text: "An amazing painless fertility — I still can't believe it!", author: "Hind Kamal" } },
-  { id: 2, ar: { text: "أفضل دكتور حقن مجهرى على الإطلاق، الحمد لله عمليتى نجحت وحامل بتوأم", author: "أسماء يوسف" }, en: { text: "The best IVF specialist I've ever met.. My procedure succeeded and I'm pregnant with twins, alhamdulillah.", author: "Asmaa Youssef" } },
-  { id: 3, ar: { text: "دكتور متميز بالمعاملة الحسنة وخبرته فى العمل وسهولة التشخيص والعلاج", author: "سارة ماهر" }, en: { text: "An outstanding doctor — kind, experienced, and provides accurate diagnosis and effective treatment.", author: "Sara Maher" } },
-  { id: 4, ar: { text: "أنت أحسن دكتور فى العالم بجد، غيرت نظرتى لمصر وأطباء مصر", author: "علياء أحمد" }, en: { text: "You are truly the best doctor in the world. You changed my view of Egyptian medicine.", author: "Alia Ahmed" } },
-  { id: 5, ar: { text: "كنت بأعانى من الإجهاض المتكرر وبمتابعة حضرتك الدقيقة وصلت للشهر التاسع، والله مش مصدقة", author: "نهلة ربيع" }, en: { text: "I suffered from recurrent miscarriages. With his careful follow-up I reached 9 months — I still can't believe it.", author: "Nahla Rabie" } },
-  { id: 6, ar: { text: "ولادة طبيعية بدون ألم وبدون أي جرح وأنا بكرية، مش مصدقة إنه مفيش جرح مهبلى", author: "بسملة على" }, en: { text: "A natural fertility with no pain and no tear as a first-time mother — I can't believe there was no episiotomy.", author: "Basmala Ali" } },
-  { id: 7, ar: { text: "كنت مرعوبة وخايفة وحضرتك طمنتنى، مرسى جدا لك على تعاملك الراقى وذوقك", author: "سوزان ماهر" }, en: { text: "I was terrified, but he reassured me completely. Thank you so much for your kindness and professionalism.", author: "Susan Maher" } },
-  { id: 8, ar: { text: "شكرا شكرا شكرا، بجد حققت حلمى، ربنا يرزقك ويسعدك", author: "علا رجب" }, en: { text: "Thank you, thank you, thank you — you truly made my dream come true. May God bless you.", author: "Ola Ragab" } },
-  { id: 9, ar: { text: "أنصح وأرشح د. محمد الدمياطى لأي سيدة عاوزة حمل أو متابعة حمل أو ولادة", author: "سها ماهر" }, en: { text: "I highly recommend Dr. Eldomiaty to any woman seeking fertility treatment, pregnancy follow-up, or delivery.", author: "Soha Maher" } },
-  { id: 10, ar: { text: "بنستفيد من خبرته فى إنجلترا، سويت حقن مجهرى ونجح، بجد فى مصر عندنا مستويات عالية من العلم", author: "ملك المهدى" }, en: { text: "His experience in the UK made a real difference. My IVF succeeded — Egypt truly has world-class medical standards.", author: "Malak Elmahdy" } },
+  {
+    id: 1,
+    ar: {
+      text: "ولادة ممتعة للغاية بدون أي ألم، بجد مش مصدقة لغاية دلوقتى",
+      author: "هند كمال",
+    },
+    en: {
+      text: "An amazing painless fertility — I still can't believe it!",
+      author: "Hind Kamal",
+    },
+  },
+  {
+    id: 2,
+    ar: {
+      text: "أفضل دكتور حقن مجهرى على الإطلاق، الحمد لله عمليتى نجحت وحامل بتوأم",
+      author: "أسماء يوسف",
+    },
+    en: {
+      text: "The best IVF specialist I've ever met.. My procedure succeeded and I'm pregnant with twins, alhamdulillah.",
+      author: "Asmaa Youssef",
+    },
+  },
+  {
+    id: 3,
+    ar: {
+      text: "دكتور متميز بالمعاملة الحسنة وخبرته فى العمل وسهولة التشخيص والعلاج",
+      author: "سارة ماهر",
+    },
+    en: {
+      text: "An outstanding doctor — kind, experienced, and provides accurate diagnosis and effective treatment.",
+      author: "Sara Maher",
+    },
+  },
+  {
+    id: 4,
+    ar: {
+      text: "أنت أحسن دكتور فى العالم بجد، غيرت نظرتى لمصر وأطباء مصر",
+      author: "علياء أحمد",
+    },
+    en: {
+      text: "You are truly the best doctor in the world. You changed my view of Egyptian medicine.",
+      author: "Alia Ahmed",
+    },
+  },
+  {
+    id: 5,
+    ar: {
+      text: "كنت بأعانى من الإجهاض المتكرر وبمتابعة حضرتك الدقيقة وصلت للشهر التاسع، والله مش مصدقة",
+      author: "نهلة ربيع",
+    },
+    en: {
+      text: "I suffered from recurrent miscarriages. With his careful follow-up I reached 9 months — I still can't believe it.",
+      author: "Nahla Rabie",
+    },
+  },
+  {
+    id: 6,
+    ar: {
+      text: "ولادة طبيعية بدون ألم وبدون أي جرح وأنا بكرية، مش مصدقة إنه مفيش جرح مهبلى",
+      author: "بسملة على",
+    },
+    en: {
+      text: "A natural fertility with no pain and no tear as a first-time mother — I can't believe there was no episiotomy.",
+      author: "Basmala Ali",
+    },
+  },
+  {
+    id: 7,
+    ar: {
+      text: "كنت مرعوبة وخايفة وحضرتك طمنتنى، مرسى جدا لك على تعاملك الراقى وذوقك",
+      author: "سوزان ماهر",
+    },
+    en: {
+      text: "I was terrified, but he reassured me completely. Thank you so much for your kindness and professionalism.",
+      author: "Susan Maher",
+    },
+  },
+  {
+    id: 8,
+    ar: {
+      text: "شكرا شكرا شكرا، بجد حققت حلمى، ربنا يرزقك ويسعدك",
+      author: "علا رجب",
+    },
+    en: {
+      text: "Thank you, thank you, thank you — you truly made my dream come true. May God bless you.",
+      author: "Ola Ragab",
+    },
+  },
+  {
+    id: 9,
+    ar: {
+      text: "أنصح وأرشح د. محمد الدمياطى لأي سيدة عاوزة حمل أو متابعة حمل أو ولادة",
+      author: "سها ماهر",
+    },
+    en: {
+      text: "I highly recommend Dr. Eldomiaty to any woman seeking fertility treatment, pregnancy follow-up, or delivery.",
+      author: "Soha Maher",
+    },
+  },
+  {
+    id: 10,
+    ar: {
+      text: "بنستفيد من خبرته فى إنجلترا، سويت حقن مجهرى ونجح، بجد فى مصر عندنا مستويات عالية من العلم",
+      author: "ملك المهدى",
+    },
+    en: {
+      text: "His experience in the UK made a real difference. My IVF succeeded — Egypt truly has world-class medical standards.",
+      author: "Malak Elmahdy",
+    },
+  },
 ];
 
 export const DOCTOR_CREDENTIALS_I18N = [
-  { ar: "استشارى أمراض النساء والتوليد والحقن المجهري والمناظير", en: "Consultant OB/GYN, IVF & Laparoscopy" },
-  { ar: "طب القصر العينى - جامعة القاهرة", en: "Kasr Al-Ainy Faculty of Medicine, Cairo University" },
-  { ar: "عضو الجمعية الملكية لجراحات النساء والتوليد بإنجلترا", en: "Member of the Royal College of Obstetricians and Gynaecologists (UK) - RCOG" },
-  { ar: "عضو الجمعية الأمريكية لتأخر الإنجاب والحقن المجهري", en: "Member of the American Society for Reproductive Medicine - ASRM" },
+  {
+    ar: "استشارى أمراض النساء والتوليد والحقن المجهري والمناظير",
+    en: "Consultant OB/GYN, IVF & Laparoscopy",
+  },
+  {
+    ar: "طب القصر العينى - جامعة القاهرة",
+    en: "Kasr Al-Ainy Faculty of Medicine, Cairo University",
+  },
+  {
+    ar: "عضو الجمعية الملكية لجراحات النساء والتوليد بإنجلترا",
+    en: "Member of the Royal College of Obstetricians and Gynaecologists (UK) - RCOG",
+  },
+  {
+    ar: "عضو الجمعية الأمريكية لتأخر الإنجاب والحقن المجهري",
+    en: "Member of the American Society for Reproductive Medicine - ASRM",
+  },
 ];
 
 // ── UI string translations ────────────────────────────────────────────────
@@ -110,7 +435,8 @@ export const UI = {
     videoBadge: "من العيادة",
     videoTitle: "كلمة",
     videoHighlight: "الدكتور",
-    videoDesc: "لكل سيدة بتحلم بطفل، أو عندها مشاكل فى الحمل، أو حامل، أو مقبلة على الولادة",
+    videoDesc:
+      "لكل سيدة بتحلم بطفل، أو عندها مشاكل فى الحمل، أو حامل، أو مقبلة على الولادة",
     playVideo: "تشغيل الفيديو",
     openFb: "فتح على فيسبوك",
     // Branches
@@ -147,7 +473,8 @@ export const UI = {
     bookDesc: "تواصل معنا عبر واتساب أو اتصل بنا مباشرة",
     // Footer
     footerSub: "نساء · توليد · حقن مجهرى",
-    footerDesc: "استشارى أمراض النساء والتوليد والحقن المجهري والمناظير بطب القصر العينى جامعة القاهرة. عضو الجمعية الملكية البريطانية والجمعية الأمريكية للإنجاب.",
+    footerDesc:
+      "استشارى أمراض النساء والتوليد والحقن المجهري والمناظير بطب القصر العينى جامعة القاهرة. عضو الجمعية الملكية البريطانية والجمعية الأمريكية للإنجاب.",
     ourBranches: "فروعنا",
     quickLinks: "روابط سريعة",
     copyright: "جميع الحقوق محفوظة.",
@@ -156,7 +483,9 @@ export const UI = {
     // MobileCTA
     call: "اتصال",
     // Social
-    facebook: "فيسبوك", youtube: "يوتيوب", instagram: "إنستجرام",
+    facebook: "فيسبوك",
+    youtube: "يوتيوب",
+    instagram: "إنستجرام",
     // Login
     loginTitle: "تسجيل الدخول",
     loginMsg: "أدخل بياناتك للوصول إلى حسابك",
@@ -164,7 +493,8 @@ export const UI = {
     loginLoading: "جاري الدخول...",
     forgotPasswordLink: "نسيت كلمة المرور؟",
     forgotPasswordTitle: "استعادة كلمة المرور",
-    forgotPasswordMsg: "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
+    forgotPasswordMsg:
+      "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
     forgotPasswordButton: "إرسال رابط الاستعادة",
     forgotPasswordSending: "جاري الإرسال...",
     forgotPasswordSent:
@@ -198,10 +528,39 @@ export const UI = {
     published: "منشور",
     draft: "مسودة",
     articleCreated: "تم إنشاء المقال",
+    errArticleTitleAr: "العنوان العربي مطلوب ولا يزيد عن 300 حرف.",
+    errArticleTitleEn: "العنوان الإنجليزي لا يزيد عن 300 حرف.",
+    errArticleExcerpt: "الملخص لا يزيد عن 600 حرف.",
+    errArticleBodyAr: "المحتوى العربي مطلوب.",
+    errArticleSlugInvalid:
+      "الرابط يجب أن يتكون من 3 إلى 200 حرف: حروف إنجليزية صغيرة وأرقام وشرطات (-) فقط، بدون مسافات. مثال: ivf-basics",
+    errArticleSlugTaken: "هذا الرابط مستخدم في مقال آخر. اختر رابطًا مختلفًا.",
+    errArticleCoverInvalid:
+      "رابط الغلاف يجب أن يبدأ بـ / (مثل /images/cover.jpg) أو يكون رابط https من موقع العيادة.",
+    errArticleFixFields: "راجع الحقول المظللة بالأحمر ثم أعد المحاولة.",
+    articleSlugHint:
+      "حروف إنجليزية صغيرة وأرقام وشرطات فقط، بدون مسافات. اتركه فارغًا للتوليد التلقائي.",
+    errForbidden: "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+    errNotFound: "العنصر غير موجود، ربما تم حذفه.",
+    notFoundBadge: "الصفحة غير موجودة",
+    notFoundTitle: "عذرًا، تعذّر العثور على هذه الصفحة",
+    notFoundMessage:
+      "قد يكون الرابط الذي تبحث عنه قد تغيّر أو أُزيل. يمكنك العودة إلى الصفحة الرئيسية أو تصفّح المقالات الطبية للبحث عمّا تريد.",
+    notFoundHomeCta: "العودة إلى الصفحة الرئيسية",
+    notFoundArticlesCta: "تصفّح المقالات الطبية",
+    notFoundArticlesTitle: "المقالات الطبية",
+    notFoundArticlesDesc: "مقالات موثوقة في النساء والتوليد والحقن المجهري",
+    notFoundBranchesTitle: "فروع العيادة",
+    notFoundBranchesDesc: "عناوين وأرقام التواصل لأربعة فروع بالقاهرة",
+    notFoundWhatsAppTitle: "احجز عبر واتساب",
+    notFoundWhatsAppDesc: "راسلنا لحجز موعد أو للاستفسار عن أي خدمة",
+    errTooMany: "محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.",
+    errNetwork: "تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.",
     articleUpdated: "تم تحديث المقال",
     articleDeleted: "تم حذف المقال",
     confirmDeleteArticle: "تأكيد الحذف",
-    confirmDeleteArticleMessage: "هل تريد بالتأكيد حذف هذا المقال؟ لا يمكن التراجع عن هذه الخطوة.",
+    confirmDeleteArticleMessage:
+      "هل تريد بالتأكيد حذف هذا المقال؟ لا يمكن التراجع عن هذه الخطوة.",
     fieldRequired: "هذا الحقل مطلوب",
     close: "إغلاق",
     totalViews: "إجمالي المشاهدات",
@@ -212,7 +571,8 @@ export const UI = {
     resetPasswordButton: "حفظ كلمة المرور",
     resetPasswordSaving: "جاري الحفظ...",
     resetPasswordSuccess: "تم تغيير كلمة المرور. يمكنك الآن تسجيل الدخول.",
-    resetPasswordInvalidToken: "الرابط غير صالح أو منتهي الصلاحية. يرجى طلب رابط جديد.",
+    resetPasswordInvalidToken:
+      "الرابط غير صالح أو منتهي الصلاحية. يرجى طلب رابط جديد.",
     resetPasswordWeak: "كلمة المرور الجديدة لا تستوفي المتطلبات.",
     newPassword: "كلمة المرور الجديدة",
     verificationBanner: "يرجى تأكيد بريدك الإلكتروني لتفعيل جميع مزايا الحساب.",
@@ -222,7 +582,8 @@ export const UI = {
     verificationDismiss: "إخفاء التنبيه",
     // Register
     registerTitle: "إنشاء حساب جديد",
-    registerMsg: "أنشئ حسابك للوصول إلى المحتوى الطبي، ومتابعة حالتك الطبية، والاطلاع على أحدث الأخبار والتحديثات.",
+    registerMsg:
+      "أنشئ حسابك للوصول إلى المحتوى الطبي، ومتابعة حالتك الطبية، والاطلاع على أحدث الأخبار والتحديثات.",
     registerButton: "إنشئ حساب",
     registerLoading: "جاري الإنشاء...",
 
@@ -241,7 +602,8 @@ export const UI = {
     password: "كلمة المرور",
     passwordNote: "(8 أحرف على الأقل)",
     confirmPassword: "تأكيد كلمة المرور",
-    passwordInvalid: "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، حرف كبير، حرف صغير، رقم، ورمز خاص من ! @ # $ % & _",
+    passwordInvalid:
+      "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، حرف كبير، حرف صغير، رقم، ورمز خاص من ! @ # $ % & _",
     passwordMismatch: "كلمتا المرور غير متطابقتين",
     // Dashboard and Settings
     users: "المستخدمون",
@@ -288,7 +650,7 @@ export const UI = {
     personalInfo: "البيانات الشخصية",
     editPersonalInfo: "تعديل البيانات الشخصية",
     backToUsers: "العودة للمستخدمين",
-    back:"عودة",
+    back: "عودة",
     userProfile: "ملف المستخدم",
     accountStatus: "حالة الحساب",
 
@@ -307,7 +669,8 @@ export const UI = {
     paymentMethodsLoadFailed: "فشل تحميل طرق الدفع",
     confirmSubscriptionActivation: "تأكيد تفعيل الاشتراك",
     confirmSubscriptionCancellation: "تأكيد إلغاء الاشتراك",
-    subscriptionWillBeActivated: "سيتمكن المستخدم من الوصول إلى المحتوى المدفوع.",
+    subscriptionWillBeActivated:
+      "سيتمكن المستخدم من الوصول إلى المحتوى المدفوع.",
     subscriptionWillBeCancelled: "سيفقد المستخدم الوصول إلى المحتوى المدفوع.",
     processing: "جارٍ المعالجة...",
     confirm: "تأكيد",
@@ -347,8 +710,10 @@ export const UI = {
     noPaymentRequestsFound: "لا توجد طلبات دفع",
     confirmApproval: "تأكيد الموافقة",
     confirmRejection: "تأكيد الرفض",
-    approvalWillActivateSubscription: "سيتم تفعيل اشتراك المستخدم بعد الموافقة على الطلب.",
-    rejectionWillDeclineRequest: "سيتم رفض طلب الدفع. يمكنك إضافة سبب اختياري للمستخدم.",
+    approvalWillActivateSubscription:
+      "سيتم تفعيل اشتراك المستخدم بعد الموافقة على الطلب.",
+    rejectionWillDeclineRequest:
+      "سيتم رفض طلب الدفع. يمكنك إضافة سبب اختياري للمستخدم.",
     adminNotesOptional: "ملاحظات الإدارة (اختياري)",
     adminNotePlaceholder: "ملاحظة للمستخدم...",
     rejectionReasonPlaceholder: "سبب الرفض...",
@@ -388,24 +753,14 @@ export const UI = {
 
     // Auth pages
     genericError: "حدث خطأ، حاول مرة أخرى",
-    notFoundBadge: "الصفحة غير موجودة",
-    notFoundTitle: "عذرًا، تعذّر العثور على هذه الصفحة",
-    notFoundMessage:
-      "قد يكون الرابط الذي تبحث عنه قد تغيّر أو أُزيل. يمكنك العودة إلى الصفحة الرئيسية أو تصفّح المقالات الطبية للبحث عمّا تريد.",
-    notFoundHomeCta: "العودة إلى الصفحة الرئيسية",
-    notFoundArticlesCta: "تصفّح المقالات الطبية",
-    notFoundArticlesTitle: "المقالات الطبية",
-    notFoundArticlesDesc: "مقالات موثوقة في النساء والتوليد والحقن المجهري",
-    notFoundBranchesTitle: "فروع العيادة",
-    notFoundBranchesDesc: "عناوين وأرقام التواصل لأربعة فروع بالقاهرة",
-    notFoundWhatsAppTitle: "احجز عبر واتساب",
-    notFoundWhatsAppDesc: "راسلنا لحجز موعد أو للاستفسار عن أي خدمة",
     invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
     emailExists: "البريد الإلكتروني مستخدم بالفعل",
     emailPlaceholder: "example@email.com",
     passwordPlaceholder: "••••••••",
-    accountCreatedSuccess: "تم استلام طلبك. يرجى التحقق من بريدك الإلكتروني لتأكيد الحساب.",
-    tooManyAttempts: "محاولات كثيرة. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
+    accountCreatedSuccess:
+      "تم استلام طلبك. يرجى التحقق من بريدك الإلكتروني لتأكيد الحساب.",
+    tooManyAttempts:
+      "محاولات كثيرة. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
     passwordRequirements: "متطلبات كلمة المرور",
 
     // Files pages
@@ -422,7 +777,8 @@ export const UI = {
     // Appointments
     appointments: "المواعيد",
     comingSoon: "قريباً",
-    comingSoonCopy: "من خلال هذه الصفحه سوف تستطيعي حجز موعدك مع الدكتور بشكل مباشر.",
+    comingSoonCopy:
+      "من خلال هذه الصفحه سوف تستطيعي حجز موعدك مع الدكتور بشكل مباشر.",
     appointmentsManagement: "إدارة الحجز",
     age: "السن",
     appointment: "الموعد",
@@ -452,7 +808,8 @@ export const UI = {
     maintenanceEffect: "إظهار صفحة الصيانة لزوار الموقع (لا يؤثر على الإدارة).",
     clinicDetails: "اسم العيادة في الشريط العلوي والتذييل وصفحة التواصل.",
     whatsappContact: "رقم واتساب في جميع أزرار التواصل.",
-    settingsDescription: "تُطبق التعديلات فورًا على الموقع وتُخزَّن في قاعدة البيانات.",
+    settingsDescription:
+      "تُطبق التعديلات فورًا على الموقع وتُخزَّن في قاعدة البيانات.",
     settingsSaved: "تم حفظ الإعدادات بنجاح.",
     settingsUpdateFailed: "فشل حفظ الإعدادات، يرجى المحاولة مرة أخرى.",
     saveChanges: "حفظ التغييرات",
@@ -471,7 +828,8 @@ export const UI = {
     requestSubmittedSuccess: "تم إرسال الطلب بنجاح",
     requestSubmitFailed: "فشل إرسال الطلب",
     activateSubscriptionRequest: "طلب تفعيل الاشتراك",
-    paymentInstructions: "ادفع بإحدى الطرق المتاحة لدى العيادة، ثم ارفع لقطة شاشة للتحويل. سيراجع الطلب فريق الإدارة ويفعّل اشتراكك بعد الموافقة.",
+    paymentInstructions:
+      "ادفع بإحدى الطرق المتاحة لدى العيادة، ثم ارفع لقطة شاشة للتحويل. سيراجع الطلب فريق الإدارة ويفعّل اشتراكك بعد الموافقة.",
     noPaymentMethodsAvailable: "لا توجد طرق دفع متاحة حالياً.",
     accountNameLabel: "اسم الحساب:",
     accountNumberLabel: "رقم الحساب:",
@@ -479,16 +837,17 @@ export const UI = {
     submitRequest: "إرسال الطلب",
     paid: "مدفوع",
     unpaid: "غير مدفوع",
-    maintenanceMessage: "نقوم حالياً بأعمال صيانة وتحسينات. برجاء المحاولة مرة أخرى بعد قليل.",
+    maintenanceMessage:
+      "نقوم حالياً بأعمال صيانة وتحسينات. برجاء المحاولة مرة أخرى بعد قليل.",
     maintenance: "صيانة",
     // Verify Email
-    verifyEmailTitle: 'تأكيد البريد الإلكتروني',
-    verifyEmailMsg: 'اضغط على الزر أدناه لتأكيد بريدك الإلكتروني.',
-    verifyEmailButton: 'تأكيد بريدي الإلكتروني',
-    verifyEmailLoading: 'جارٍ التحقق...',
-    verifyEmailSuccess: 'تم تأكيد بريدك الإلكتروني. يمكنك الآن تسجيل الدخول.',
-    verifyEmailError: 'هذا الرابط غير صالح أو منتهي الصلاحية.',
-    verifyEmailInvalid: 'رابط التحقق غير صالح.',
+    verifyEmailTitle: "تأكيد البريد الإلكتروني",
+    verifyEmailMsg: "اضغط على الزر أدناه لتأكيد بريدك الإلكتروني.",
+    verifyEmailButton: "تأكيد بريدي الإلكتروني",
+    verifyEmailLoading: "جارٍ التحقق...",
+    verifyEmailSuccess: "تم تأكيد بريدك الإلكتروني. يمكنك الآن تسجيل الدخول.",
+    verifyEmailError: "هذا الرابط غير صالح أو منتهي الصلاحية.",
+    verifyEmailInvalid: "رابط التحقق غير صالح.",
   },
 
   en: {
@@ -514,11 +873,21 @@ export const UI = {
     servicesTitle: "Clinic",
     servicesHighlight: "Services",
     catAll: "All",
-    cats: ["Fertility", "Delivery", "Pregnancy", "Surgery", "Treatment", "Diagnosis", "Prevention", "Cosmetic"],
+    cats: [
+      "Fertility",
+      "Delivery",
+      "Pregnancy",
+      "Surgery",
+      "Treatment",
+      "Diagnosis",
+      "Prevention",
+      "Cosmetic",
+    ],
     videoBadge: "From the Clinic",
     videoTitle: "A Word from",
     videoHighlight: "the Doctor",
-    videoDesc: "For every woman dreaming of a child, facing pregnancy challenges, currently pregnant, or preparing for delivery.",
+    videoDesc:
+      "For every woman dreaming of a child, facing pregnancy challenges, currently pregnant, or preparing for delivery.",
     playVideo: "Play video",
     openFb: "Open on Facebook",
     branchesBadge: "Our Branches",
@@ -537,7 +906,8 @@ export const UI = {
     // testimonialsHighlight: " Trust Us",
     testimonialsTitle: "Trusted by Many,",
     testimonialsHighlight: " Loved by More",
-    testimonialsDesc: "Real reviews from patients who trusted us at the most important moments of their lives.",
+    testimonialsDesc:
+      "Real reviews from patients who trusted us at the most important moments of their lives.",
     patient: "Patient",
     prevReview: "Previous review",
     nextReview: "Next review",
@@ -545,7 +915,8 @@ export const UI = {
     contactBadge: "Contact Us",
     contactTitle: "We Are Here",
     contactHighlight: "For You",
-    contactSubDesc: "Get in touch through your preferred channel to book an appointment.",
+    contactSubDesc:
+      "Get in touch through your preferred channel to book an appointment.",
     whatsappLabel: "WhatsApp",
     phoneLabel: "Phone",
     addressLabel: "Address",
@@ -553,16 +924,20 @@ export const UI = {
     emailLabel: "Email",
     followUs: "Follow Us",
     bookNow: "Book Your Appointment",
-    bookDesc: "Contact us on WhatsApp or give us a call to book your appointment.",
+    bookDesc:
+      "Contact us on WhatsApp or give us a call to book your appointment.",
     footerSub: "OB/GYN · Fertility · IVF",
-    footerDesc: "Consultant OB/GYN, IVF & Laparoscopy, Kasr Al-Ainy Faculty of Medicine, Cairo University. Member of the Royal College of Obstetricians & Gynaecologists (UK) and the American Society for Reproductive Medicine.",
+    footerDesc:
+      "Consultant OB/GYN, IVF & Laparoscopy, Kasr Al-Ainy Faculty of Medicine, Cairo University. Member of the Royal College of Obstetricians & Gynaecologists (UK) and the American Society for Reproductive Medicine.",
     ourBranches: "Our Branches",
     quickLinks: "Quick Links",
     copyright: "All rights reserved.",
     madeWith: "Made with",
     madeFor: "for Egyptian women's health",
     call: "Call",
-    facebook: "Facebook", youtube: "YouTube", instagram: "Instagram",
+    facebook: "Facebook",
+    youtube: "YouTube",
+    instagram: "Instagram",
     // Login
     loginTitle: "Login",
     loginMsg: "Enter your info to access your account",
@@ -570,7 +945,8 @@ export const UI = {
     loginLoading: "Logging in...",
     forgotPasswordLink: "Forgot your password?",
     forgotPasswordTitle: "Reset your password",
-    forgotPasswordMsg: "Enter your email address and we will send you a password reset link.",
+    forgotPasswordMsg:
+      "Enter your email address and we will send you a password reset link.",
     forgotPasswordButton: "Send reset link",
     forgotPasswordSending: "Sending...",
     forgotPasswordSent:
@@ -604,11 +980,42 @@ export const UI = {
     published: "Published",
     draft: "Draft",
     articleCreated: "Article created",
+    errArticleTitleAr:
+      "The Arabic title is required and must be at most 300 characters.",
+    errArticleTitleEn: "The English title must be at most 300 characters.",
+    errArticleExcerpt: "The excerpt must be at most 600 characters.",
+    errArticleBodyAr: "The Arabic body is required.",
+    errArticleSlugInvalid:
+      "The URL slug must be 3–200 characters: lowercase English letters, digits and hyphens (-) only, no spaces. Example: ivf-basics",
+    errArticleSlugTaken:
+      "This URL slug is already used by another article. Choose a different one.",
+    errArticleCoverInvalid:
+      "The cover URL must start with / (e.g. /images/cover.jpg) or be an https link on the clinic's site.",
+    errArticleFixFields: "Please fix the highlighted fields and try again.",
+    articleSlugHint:
+      "Lowercase English letters, digits and hyphens only, no spaces. Leave empty to auto-generate.",
+    errForbidden: "You don't have permission to do this.",
+    errNotFound: "This item was not found. It may have been deleted.",
+    notFoundBadge: "Page not found",
+    notFoundTitle: "Sorry, we couldn't find this page",
+    notFoundMessage:
+      "The link you're looking for may have changed or been removed. Head back to the homepage or browse our medical articles to find what you need.",
+    notFoundHomeCta: "Back to homepage",
+    notFoundArticlesCta: "Browse medical articles",
+    notFoundArticlesTitle: "Medical articles",
+    notFoundArticlesDesc: "Trusted articles on obstetrics, gynecology and IVF",
+    notFoundBranchesTitle: "Clinic branches",
+    notFoundBranchesDesc: "Addresses and contact details for our four Cairo branches",
+    notFoundWhatsAppTitle: "Book via WhatsApp",
+    notFoundWhatsAppDesc: "Message us to book an appointment or ask about any service",
+    errTooMany: "Too many attempts. Please wait a moment and try again.",
+    errNetwork:
+      "Could not reach the server. Check your connection and try again.",
     articleUpdated: "Article updated",
     articleDeleted: "Article deleted",
     confirmDeleteArticle: "Confirm delete",
     confirmDeleteArticleMessage:
-      'Are you sure you want to delete this article? This cannot be undone.',
+      "Are you sure you want to delete this article? This cannot be undone.",
     fieldRequired: "This field is required",
     close: "Close",
     totalViews: "Total Views",
@@ -618,18 +1025,23 @@ export const UI = {
     resetPasswordMsg: "Set a new password for your account.",
     resetPasswordButton: "Save password",
     resetPasswordSaving: "Saving...",
-    resetPasswordSuccess: "Your password has been changed. You can now sign in.",
-    resetPasswordInvalidToken: "This link is invalid or has expired. Please request a new one.",
+    resetPasswordSuccess:
+      "Your password has been changed. You can now sign in.",
+    resetPasswordInvalidToken:
+      "This link is invalid or has expired. Please request a new one.",
     resetPasswordWeak: "The new password does not meet the requirements.",
     newPassword: "New password",
-    verificationBanner: "Please confirm your email address to unlock every account feature.",
+    verificationBanner:
+      "Please confirm your email address to unlock every account feature.",
     verificationResendButton: "Resend the confirmation link",
-    verificationResend: "The confirmation link has been sent to your email address.",
+    verificationResend:
+      "The confirmation link has been sent to your email address.",
     verificationSending: "Sending...",
     verificationDismiss: "Dismiss the notice",
     // Register
     registerTitle: "Create New Account",
-    registerMsg: "Create an account to access exclusive medical content, manage your medical records, and stay updated with the latest news.",
+    registerMsg:
+      "Create an account to access exclusive medical content, manage your medical records, and stay updated with the latest news.",
     registerButton: "Register",
     registerLoading: "Registering...",
 
@@ -648,7 +1060,8 @@ export const UI = {
     password: "Password",
     confirmPassword: "Confirm Password",
     passwordNote: "(At least 8 characters)",
-    passwordInvalid: "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character (! @ # $ % & _)",
+    passwordInvalid:
+      "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special character (! @ # $ % & _)",
     passwordMismatch: "Passwords do not match",
     // Dashboard and Settings
     users: "Users",
@@ -707,8 +1120,10 @@ export const UI = {
     actions: "Actions",
     confirmSubscriptionActivation: "Confirm Subscription Activation",
     confirmSubscriptionCancellation: "Confirm Subscription Cancellation",
-    subscriptionWillBeActivated: "The user will be able to access the paid content.",
-    subscriptionWillBeCancelled: "The user will lose access to the paid content.",
+    subscriptionWillBeActivated:
+      "The user will be able to access the paid content.",
+    subscriptionWillBeCancelled:
+      "The user will lose access to the paid content.",
     processing: "Processing...",
     confirm: "Confirm",
     cancel: "Cancel",
@@ -752,8 +1167,10 @@ export const UI = {
     noPaymentRequestsFound: "No payment requests found",
     confirmApproval: "Confirm approval",
     confirmRejection: "Confirm rejection",
-    approvalWillActivateSubscription: "The user will be able to access the paid content.",
-    rejectionWillDeclineRequest: "The payment request will be declined. You can add an optional reason for the user.",
+    approvalWillActivateSubscription:
+      "The user will be able to access the paid content.",
+    rejectionWillDeclineRequest:
+      "The payment request will be declined. You can add an optional reason for the user.",
     adminNotesOptional: "Admin notes (optional)",
     adminNotePlaceholder: "Note for user...",
     rejectionReasonPlaceholder: "Reason for rejection...",
@@ -793,23 +1210,12 @@ export const UI = {
 
     // Auth pages
     genericError: "An error occurred. Please try again.",
-    notFoundBadge: "Page not found",
-    notFoundTitle: "Sorry, we couldn't find this page",
-    notFoundMessage:
-      "The link you're looking for may have changed or been removed. Head back to the homepage or browse our medical articles to find what you need.",
-    notFoundHomeCta: "Back to homepage",
-    notFoundArticlesCta: "Browse medical articles",
-    notFoundArticlesTitle: "Medical articles",
-    notFoundArticlesDesc: "Trusted articles on obstetrics, gynecology and IVF",
-    notFoundBranchesTitle: "Clinic branches",
-    notFoundBranchesDesc: "Addresses and contact details for our four Cairo branches",
-    notFoundWhatsAppTitle: "Book via WhatsApp",
-    notFoundWhatsAppDesc: "Message us to book an appointment or ask about any service",
     invalidCredentials: "Incorrect email or password",
     emailExists: "Email already exists",
     emailPlaceholder: "example@email.com",
     passwordPlaceholder: "••••••••",
-    accountCreatedSuccess: "Request received. Please check your email to confirm your account.",
+    accountCreatedSuccess:
+      "Request received. Please check your email to confirm your account.",
     tooManyAttempts: "Too many attempts. Please wait a moment and try again.",
     passwordRequirements: "Password requirements",
 
@@ -827,7 +1233,8 @@ export const UI = {
     // Appointments
     appointments: "Appointments",
     comingSoon: "Coming Soon",
-    comingSoonCopy: "Through this page you will be able to book an appointment with the doctor directly.",
+    comingSoonCopy:
+      "Through this page you will be able to book an appointment with the doctor directly.",
     appointmentsManagement: "Appointments Management",
     age: "Age",
     appointment: "Appointment",
@@ -854,10 +1261,12 @@ export const UI = {
     enterWhatsappNumber: "Enter WhatsApp number",
     whatWillChange: "What will change?",
     registrationEffect: "Whether new accounts can be created.",
-    maintenanceEffect: "Shows the maintenance page to visitors (admins are unaffected).",
+    maintenanceEffect:
+      "Shows the maintenance page to visitors (admins are unaffected).",
     clinicDetails: "The clinic name in the navbar, footer and contact card.",
     whatsappContact: "The WhatsApp number behind every contact button.",
-    settingsDescription: "Changes are applied to the site immediately and stored in the database.",
+    settingsDescription:
+      "Changes are applied to the site immediately and stored in the database.",
     settingsSaved: "Settings saved successfully.",
     settingsUpdateFailed: "Failed to save settings. Please try again.",
     saveChanges: "Save Changes",
@@ -876,7 +1285,8 @@ export const UI = {
     requestSubmittedSuccess: "Request submitted successfully",
     requestSubmitFailed: "Failed to submit request",
     activateSubscriptionRequest: "Activate Subscription Request",
-    paymentInstructions: "Pay using one of the available methods at the clinic, then upload a screenshot of the transfer. The management team will review and activate your subscription after approval.",
+    paymentInstructions:
+      "Pay using one of the available methods at the clinic, then upload a screenshot of the transfer. The management team will review and activate your subscription after approval.",
     noPaymentMethodsAvailable: "No payment methods available currently.",
     accountNameLabel: "Account name:",
     accountNumberLabel: "Account number:",
@@ -884,16 +1294,17 @@ export const UI = {
     submitRequest: "Submit request",
     paid: "Paid",
     unpaid: "Unpaid",
-    maintenanceMessage: "We are currently performing maintenance and updates. Please try again later.",
+    maintenanceMessage:
+      "We are currently performing maintenance and updates. Please try again later.",
     maintenance: "Maintenance",
     // Verify Email
-    verifyEmailTitle: 'Verify your email',
-    verifyEmailMsg: 'Click the button below to confirm your email address.',
-    verifyEmailButton: 'Confirm my email',
-    verifyEmailLoading: 'Verifying...',
-    verifyEmailSuccess: 'Your email has been verified. You can now log in.',
-    verifyEmailError: 'This link is invalid or has expired.',
-    verifyEmailInvalid: 'Invalid verification link.',
+    verifyEmailTitle: "Verify your email",
+    verifyEmailMsg: "Click the button below to confirm your email address.",
+    verifyEmailButton: "Confirm my email",
+    verifyEmailLoading: "Verifying...",
+    verifyEmailSuccess: "Your email has been verified. You can now log in.",
+    verifyEmailError: "This link is invalid or has expired.",
+    verifyEmailInvalid: "Invalid verification link.",
   },
 } as const;
 
@@ -907,11 +1318,14 @@ export const resources = {
         "خلف كل رحلة شفاء ناجحة، وكل حلم أمومة يتحقق بعد طول انتظار، تقف رعاية طبية مخلصة نابعة من القلب، مدعومة بأعلى الدرجات العلمية، والاعترافات القياسية والخبرات الدولية.",
     },
     about: {
-      bio_0: "يُعد الأستاذ الدكتور محمد الدمياطي، أستاذ واستشاري أمراض النساء والتوليد بـ كلية طب جامعة القاهرة (القصر العيني)، وزميل الجمعية الملكية بإنجلترا، وعضو الجمعية الأمريكية للخصوبة وتأخر الإنجاب، الاسم الأول والأبرز في مجاله. بفضل مسيرته الأكاديمية الاستثنائية، فاز الدكتور محمد الدمياطي بالعديد من الجوائز العالمية، كما تُوج",
+      bio_0:
+        "يُعد الأستاذ الدكتور محمد الدمياطي، أستاذ واستشاري أمراض النساء والتوليد بـ كلية طب جامعة القاهرة (القصر العيني)، وزميل الجمعية الملكية بإنجلترا، وعضو الجمعية الأمريكية للخصوبة وتأخر الإنجاب، الاسم الأول والأبرز في مجاله. بفضل مسيرته الأكاديمية الاستثنائية، فاز الدكتور محمد الدمياطي بالعديد من الجوائز العالمية، كما تُوج",
       bio_1: "بجائزة موسوعة جينيس",
       bio_2: "للأرقام القياسية بشهادة",
-      bio_3: "أفضل دكتور أمراض نساء على مستوى العالم، لينفرد بمكانته كـ أشطر دكتور نسا في مصر",
-      bio_4: "، محققاً أعلى نسب نجاح مسجلة دولياً ومجسداً الكفاءة الطبية والتعاطف الإنساني.",
+      bio_3:
+        "أفضل دكتور أمراض نساء على مستوى العالم، لينفرد بمكانته كـ أشطر دكتور نسا في مصر",
+      bio_4:
+        "، محققاً أعلى نسب نجاح مسجلة دولياً ومجسداً الكفاءة الطبية والتعاطف الإنساني.",
       intro:
         "نؤمن في عياداتنا بأن رحلة العلاج والتعافي تبدأ من دقة التشخيص المطلقة. لذلك، ننفرد بتجهيز عياداتنا بـ أحدث الأجهزة والتقنيات الطبية المتطورة في العالم، لنقدم للمرأة العربية رعاية فائقة وموزونة تشمل كافة التخصصات الدقيقة بنفس القدر من الأهمية والريادة:",
     },
@@ -945,12 +1359,14 @@ export const resources = {
   },
   en: {
     hero: {
-      title: "Dr. Mohamed Eldomiaty.. The Top Gynecologist and Obstetrician in Egypt",
+      title:
+        "Dr. Mohamed Eldomiaty.. The Top Gynecologist and Obstetrician in Egypt",
       subtitle:
         "Behind every successful recovery and every dream of motherhood realized after long anticipation stands dedicated care from the heart, backed by the highest academic degrees, record-breaking recognitions, and international expertise.",
     },
     about: {
-      bio_0: "Professor Dr. Mohamed Eldomiaty—Professor and Consultant of Obstetrics and Gynecology at the Faculty of Medicine, Cairo University (Kasr Al-Ainy), Fellow of the Royal Society in England, and Member of the American Society for Reproductive Medicine—is the premier and most prominent name in his field. Thanks to his exceptional academic and clinical career, Dr. Mohamed Eldomiaty has won numerous international awards and earned a Guinness World Records title as the best gynecologist in the world, solidifying his position as the top gynecologist in Egypt, achieving the highest internationally recorded success rates while perfectly blending medical excellence with human empathy.",
+      bio_0:
+        "Professor Dr. Mohamed Eldomiaty—Professor and Consultant of Obstetrics and Gynecology at the Faculty of Medicine, Cairo University (Kasr Al-Ainy), Fellow of the Royal Society in England, and Member of the American Society for Reproductive Medicine—is the premier and most prominent name in his field. Thanks to his exceptional academic and clinical career, Dr. Mohamed Eldomiaty has won numerous international awards and earned a Guinness World Records title as the best gynecologist in the world, solidifying his position as the top gynecologist in Egypt, achieving the highest internationally recorded success rates while perfectly blending medical excellence with human empathy.",
       bio_1: "",
       bio_2: "",
       bio_3: "",
