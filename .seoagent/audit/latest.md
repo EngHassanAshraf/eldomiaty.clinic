@@ -1,16 +1,16 @@
 # SEO Audit — latest
 
-Date: 2026-12-17 · Commit analyzed: `0a447b2` (local, unpushed) · Live host checked: `eldomiatyclinic.vercel.app`
+Date: 2026-12-18 · Commit analyzed: `2eacac5` (pushed; includes `0a447b2` domain switch + `0943f6b` .seoagent workspace + GSC verification file) · Live host checked: `eldomiatyclinic.vercel.app` (HTTP 200) · Custom domain `eldomiaty.clinic`: still NXDOMAIN on 2026-12-18 (not yet purchased/connected, owner-confirmed 2026-12-17)
 Supersedes the 2026-12-15 chat audit. Flip `[ ]` → `[x]` as items land.
 
 ## Critical
 
 - [x] `critical` Canonical/OG/sitemap/robots/schema host switched in code from dead placeholder `www.eldomiaty-clinic.com` to apex `https://eldomiaty.clinic` (commit `0a447b2`, 7 files)
-- [ ] `critical` Push `0a447b2` to `origin/main` (currently ahead 1; push blocked by local TLS trust error in this environment — run `git push origin main` from a normal terminal)
-- [ ] `critical` Buy + connect `eldomiaty.clinic` in Vercel (apex primary, `www` → apex redirect); DNS still NXDOMAIN on 2026-12-17 and owner confirmed it is not purchased yet — do this BEFORE pushing the domain commit, so the new canonical never points at a dead host on the live deployment
+- [x] `critical` Push `0a447b2` to `origin/main` — pushed 2026-12-17 (`0740d2d..2eacac5`); live robots.txt/sitemap.xml/OG now reference `eldomiaty.clinic` (verified live 2026-12-17/18)
+- [ ] `critical` Buy + connect `eldomiaty.clinic` in Vercel (apex primary, `www` → apex redirect); DNS still NXDOMAIN on 2026-12-18, owner confirmed not purchased yet. NOTE: the domain commit is already deployed on `eldomiatyclinic.vercel.app`, so live canonical/OG/sitemap URLs currently point at a host that does not resolve — connecting the domain is now the single highest-leverage step; until then the staging host should ideally be deprioritized (Search Console exclusion once GSC exists) rather than allowed to compete
 - [ ] `critical` Set `NEXT_PUBLIC_APP_URL=https://eldomiaty.clinic` in Vercel Production env (email links are built from it)
 - [ ] `critical` Verify live canonical host after deploy: homepage/article canonical, robots.txt sitemap line, sitemap.xml locs all on `eldomiaty.clinic`
-- [ ] `critical` Search Console: owner has no GSC access yet — create a free domain property for `eldomiaty.clinic` with any personal Google account (DNS TXT verification at the registrar), submit sitemap after cutover, check coverage; request removal of any indexed private URLs (`/dashboard`, `/profile`, `/files`, token routes)
+- [ ] `critical` Search Console: HTML verification file is now live at `/google6774cd656a824db1.html` on the staging host (verified 200 on 2026-12-17) — create the GSC property now (URL-prefix property on `eldomiatyclinic.vercel.app` can verify immediately; switch/add domain property for `eldomiaty.clinic` after purchase), submit sitemap after cutover, check coverage; request removal of any indexed private URLs (`/dashboard`, `/profile`, `/files`, token routes)
 
 ## High
 
