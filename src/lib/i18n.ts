@@ -500,6 +500,13 @@ export const UI = {
     forgotPasswordSent:
       "إذا كان البريد مسجلًا لدينا، فقد أرسلنا إليه رابطًا لإعادة تعيين كلمة المرور. الرابط صالح لمدة 30 دقيقة.",
     backToLogin: "العودة لتسجيل الدخول",
+    siteTitle: "د. محمد الدمياطي | نساء وتوليد وحقن مجهري بالقاهرة",
+    siteDescription:
+      "عيادة د. محمد الدمياطي لطب النساء والتوليد والحقن المجهري والمناظير بالقصر العيني. احجز موعدك في التجمع الخامس أو المهندسين أو مدينة نصر أو مدينتي.",
+    articlesTitle: "المقالات الطبية | د. محمد الدمياطي",
+    articlesDescription:
+      "مقالات موثوقة في النساء والتوليد والحقن المجهري ومتابعة الحمل والولادة، بأسلوب مبسط من عيادة د. محمد الدمياطي بالقاهرة.",
+    articlesPageTitle: "المقالات الطبية - صفحة {page} | د. محمد الدمياطي",
     // Articles
     articles: "المقالات",
     medicalArticles: "المقالات الطبية",
@@ -952,6 +959,13 @@ export const UI = {
     forgotPasswordSent:
       "If the address is registered, we have sent it a password reset link. The link is valid for 30 minutes.",
     backToLogin: "Back to login",
+    siteTitle: "Dr. Mohamed Eldomiaty | OB/GYN & IVF in Cairo",
+    siteDescription:
+      "Dr. Mohamed Eldomiaty's clinic for obstetrics, gynecology, IVF and endoscopy in Cairo. Book in New Cairo, Mohandessin, Nasr City or Madinaty.",
+    articlesTitle: "Medical Articles | Dr. Mohamed Eldomiaty",
+    articlesDescription:
+      "Trusted, plain-language articles on obstetrics, gynecology, IVF, pregnancy care and delivery from Dr. Mohamed Eldomiaty's clinic in Cairo.",
+    articlesPageTitle: "Medical Articles - Page {page} | Dr. Mohamed Eldomiaty",
     // Articles
     articles: "Articles",
     medicalArticles: "Medical Articles",

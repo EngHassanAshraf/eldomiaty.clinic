@@ -12,6 +12,7 @@ import Navbar from "@/components/Navbar";
 import VerificationBanner from "@/components/VerificationBanner";
 import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
 import { parseLocale } from '@/lib/locale';
+import { UI } from '@/lib/i18n';
 import { ClinicProvider } from '@/lib/ClinicContext';
 import { getSystemSettingCached, parseMaintenanceMode } from '@/lib/settings/system-settings';
 import { resolveMaintenance } from '@/lib/settings/maintenance';
@@ -24,24 +25,44 @@ const tajawal = Tajawal({
   variable: '--font-tajawal',
 });
 
-export const metadata: Metadata = {
-  title: "دكتور محمد الدمياطى - اشطر دكتور نساء وتوليد وحقن مجهرى",
-  description:
-    "عيادة دكتور محمد الدمياطى - استشارى أمراض النساء والتوليد والحقن المجهرى والمناظير بطب القصر العينى جامعة القاهرة. حجز مواعيد في التجمع الخامس، المهندسين، مدينة نصر، مدينتى.",
-  keywords:
-    "دكتور محمد الدمياطى, حقن مجهرى, ولادة بدون الم, نساء وتوليد, اطفال انابيب, تلقيح صناعى, منظار رحم, التجمع الخامس, المهندسين, مدينة نصر",
-  openGraph: {
-    title: "دكتور محمد الدمياطى - اشطر دكتور نساء وتوليد",
-    description: "استشارى أمراض النساء والتوليد والحقن المجهرى",
-    locale: "ar_EG",
-    type: "website",
-    url: "https://eldomiaty.clinic",
-  },
-  other: {
-    "facebook-domain-verification": "xa02iv91mjo5zf10kvd45x3vqis2vf",
-  },
-  robots: { index: true, follow: true },
-};
+// Localized <head> metadata. Decisions:
+// - Title/description come from the request locale (stamped header first,
+//   resolver fallback), so crawlers and first paint always match the
+//   served `lang`/`dir`. Metadata updates on navigation/reload only —
+//   never on the instant client toggle (title/description are built
+//   server-side by design).
+// - No `keywords` meta (ignored by search engines) and no unverifiable
+//   superlative in the title — this is YMYL health content.
+// - No OG image yet: a default 1200x630 asset is a Phase-2 follow-up
+//   (article pages already pass their cover image when present).
+export async function generateMetadata(): Promise<Metadata> {
+  const headersList = await headers();
+  const locale =
+    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
+    (await resolveRequestLocale(null, headersList.get('accept-language')));
+  const t = UI[locale];
+
+  return {
+    title: t.siteTitle,
+    description: t.siteDescription,
+    openGraph: {
+      title: t.siteTitle,
+      description: t.siteDescription,
+      locale: locale === 'en' ? 'en_US' : 'ar_EG',
+      type: 'website',
+      url: 'https://eldomiaty.clinic',
+    },
+    twitter: {
+      card: 'summary',
+      title: t.siteTitle,
+      description: t.siteDescription,
+    },
+    other: {
+      'facebook-domain-verification': 'xa02iv91mjo5zf10kvd45x3vqis2vf',
+    },
+    robots: { index: true, follow: true },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getServerUser();
