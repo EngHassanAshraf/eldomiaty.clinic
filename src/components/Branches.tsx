@@ -100,7 +100,7 @@ export default function Branches() {
         <div className="relative mt-10 overflow-hidden rounded-2xl shadow-subtle">
           {/* Background image */}
           <Image
-            src="/images/contact-us.png"
+            src="/images/contact-us.webp"
             alt=""
             fill
             className="object-cover object-[15%_center] sm:object-center"
