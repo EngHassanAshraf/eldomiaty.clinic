@@ -201,8 +201,9 @@ describe('RATE_LIMIT_SCOPES', () => {
     expect(RATE_LIMIT_SCOPES).toContain('login:ip');
     expect(RATE_LIMIT_SCOPES).toContain('register:email');
     expect(RATE_LIMIT_SCOPES).toContain('forgot:email');
+    expect(RATE_LIMIT_SCOPES).toContain('article-view:ip');
     for (const scope of RATE_LIMIT_SCOPES) {
-      expect(scope).toMatch(/^[a-z]+:[a-z]+$/);
+      expect(scope).toMatch(/^[a-z-]+:[a-z]+$/);
     }
   });
 });

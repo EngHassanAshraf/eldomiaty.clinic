@@ -37,6 +37,7 @@ const LIST_ARTICLE: ArticlesListArticle = {
 };
 
 const DETAIL_ARTICLE: ArticleDetailArticle = {
+  id: 'a1',
   slug: 'latest-ivf-treatments',
   titleAr: 'أحدث علاجات التلقيح الصناعي',
   titleEn: 'Latest IVF Treatments',
