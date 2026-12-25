@@ -20,7 +20,12 @@ import MaintenancePage from '@/app/maintenance/page';
 
 const tajawal = Tajawal({
   subsets: ['arabic', 'latin'],
-  weight: ['300', '400', '500', '700', '800', '900'],
+  // Only the weights Tajawal actually serves that the UI uses
+  // (400/500/700/900 — `font-semibold` has always rendered via the
+  // browser's synthesized 600 from 700, since Tajawal has no 600).
+  // 300 and 800 were verified unused across src/ — dropping them saves
+  // two font files per subset on every page.
+  weight: ['400', '500', '700', '900'],
   display: 'swap',
   variable: '--font-tajawal',
 });
