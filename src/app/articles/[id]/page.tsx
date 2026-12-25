@@ -149,6 +149,7 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
   return (
     <ArticleDetailContent
       article={{
+        id: article.id,
         slug: article.slug,
         titleAr: article.titleAr,
         titleEn: article.titleEn,

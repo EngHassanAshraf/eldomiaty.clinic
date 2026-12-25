@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -31,6 +32,7 @@ import { localizedBody, localizedDateTag, localizedExcerpt, localizedTitle } fro
  * already agree.
  */
 export interface ArticleDetailArticle {
+  id: string;
   slug: string;
   titleAr: string;
   titleEn: string | null;
@@ -45,6 +47,17 @@ export interface ArticleDetailArticle {
 export default function ArticleDetailContent({ article }: { article: ArticleDetailArticle }) {
   const { locale } = useLocale();
   const t = UI[locale];
+
+  // Count this view once per mount. The server never increments during
+  // render (double-counts + crawler inflation); the beacon route drops
+  // bots and rate-limits per IP. Fire-and-forget: no response is read.
+  useEffect(() => {
+    try {
+      navigator.sendBeacon(`/api/articles/${encodeURIComponent(article.id)}/view`);
+    } catch {
+      // Best-effort telemetry only — never surface a counter failure.
+    }
+  }, [article.id]);
 
   const title = localizedTitle(article, locale);
   const excerpt = localizedExcerpt(article, locale);

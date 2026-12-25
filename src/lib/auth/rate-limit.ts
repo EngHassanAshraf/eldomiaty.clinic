@@ -38,6 +38,7 @@ export const RATE_LIMIT_SCOPES = [
   'resend:user',
   'booking:ip',
   'booking:user',
+  'article-view:ip',
 ] as const;
 
 export type RateLimitScope = (typeof RATE_LIMIT_SCOPES)[number];
