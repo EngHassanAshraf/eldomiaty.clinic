@@ -83,6 +83,8 @@ export default function RegisterPage() {
       const msg = err instanceof ApiError ? err.message : '';
       if (msg === 'miss-match') {
         setConfirmError(t.passwordMismatch);
+      } else if (msg === 'phone-exists') {
+        toast.error(t.phoneExists);
       } else if (msg === 'invalid-phone') {
         toast.error(t.phoneInvalid);
       } else if (err instanceof ApiError && err.statusCode === 429) {

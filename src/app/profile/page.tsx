@@ -67,7 +67,7 @@ export default function ProfilePage() {
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : t.profileUpdateFailed;
       if (msg === 'exist') toast.error(t.emailExists);
-      else if (msg === 'phone-exist') toast.error(t.phoneExists);
+      else if (msg === 'phone-exists') toast.error(t.phoneExists);
       else if (msg === 'invalid-phone') toast.error(t.phoneInvalid);
       else toast.error(msg);
     } finally {
