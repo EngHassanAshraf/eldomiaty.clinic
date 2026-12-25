@@ -1,5 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { prisma } from '@/lib/prisma/client';
+import { normalizeEmail, normalizePhone } from './normalize';
+
+export { normalizeEmail, normalizePhone };
 
 /**
  * Rate limiting.
@@ -73,17 +76,8 @@ export function getRateLimitSalt(): string {
   return salt;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Normalisation
-// ─────────────────────────────────────────────────────────────────────────────
-
-export function normalizeEmail(value: string): string {
-  return value.trim().toLowerCase();
-}
-
-export function normalizePhone(value: string): string {
-  return value.replace(/\D/g, '');
-}
+// Normalisation lives in `./normalize` (shared with the account paths);
+// re-exported above so existing importers keep working.
 
 /**
  * Canonicalises an IP address.

@@ -8,20 +8,9 @@ import { HttpError } from '@/lib/api/http-error';
 import { issueVerificationFor } from '@/lib/notifications/issue';
 import { deliverEnqueuedBestEffort } from '@/lib/notifications/sender';
 import { logError } from '@/lib/log';
+import { normalizeEmail, normalizePhone } from './normalize';
 
-
-export function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
-/** يوحّد الأرقام المصرية: +2010... و 2010... و 0010... → 010... */
-export function normalizePhone(phone: string): string {
-  let p = phone.trim().replace(/[\s\-()]/g, '');
-  if (p.startsWith('+')) p = p.slice(1);
-  if (p.startsWith('00')) p = p.slice(2);
-  if (p.startsWith('20') && p.length === 12) p = '0' + p.slice(2);
-  return p;
-}
+export { normalizeEmail, normalizePhone };
 
 
 export type AuthTokens = { accessToken: string; refreshToken: string };
