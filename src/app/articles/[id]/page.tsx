@@ -1,14 +1,12 @@
-import Link from 'next/link';
-import Image from 'next/image';
 import { prisma } from '@/lib/prisma/client';
 import { headers } from 'next/headers';
 import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
 import { parseLocale } from '@/lib/locale';
-import { UI } from '@/lib/i18n';
-import ArticleBody from '@/components/ArticleBody';
+import { hasEnglishBody, localizedExcerpt, localizedTitle } from '@/lib/articles-localization';
 import { notFound } from 'next/navigation';
 import { permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
+import ArticleDetailContent from './article-detail-content';
 
 /**
  * The public article detail page.
@@ -83,13 +81,9 @@ export async function generateMetadata({
       headersList.get('accept-language')
     ));
 
-  const hasEnglish = Boolean(article.bodyEn);
-  const title =
-    locale === 'en' && article.titleEn ? article.titleEn : article.titleAr;
-  const description =
-    locale === 'en'
-      ? (article.excerptEn ?? article.excerptAr ?? undefined)
-      : (article.excerptAr ?? article.excerptEn ?? undefined);
+  const hasEnglish = hasEnglishBody(article);
+  const title = localizedTitle(article, locale);
+  const description = localizedExcerpt(article, locale) ?? undefined;
 
   const base = 'https://eldomiaty.clinic';
   const cleanUrl = `${base}/articles/${article.slug}`;
@@ -130,19 +124,13 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
   const { id } = await params;
   const { lang } = await searchParams;
 
-  const headersList = await headers();
-  const locale = await resolveRequestLocale(
-    new URLSearchParams(lang ? `lang=${lang}` : ''),
-    headersList.get('accept-language')
-  );
-
   const article = await findArticle(id);
 
   if (!article) {
     notFound();
   }
 
-  // **The canonical redirects.**
+  // **The canonical redirects.** (Unchanged server-side decisions.)
   //
   // `?lang=ar` is the default, so it redirects to the clean URL.
   if (lang === 'ar') {
@@ -155,70 +143,22 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
     permanentRedirect(`/articles/${article.slug}`);
   }
 
-  const isEnglish = locale === 'en' && Boolean(article.bodyEn);
-  const title = isEnglish && article.titleEn ? article.titleEn : article.titleAr;
-  const excerpt = isEnglish
-    ? (article.excerptEn ?? article.excerptAr)
-    : (article.excerptAr ?? article.excerptEn);
-  const body = isEnglish && article.bodyEn ? article.bodyEn : article.bodyAr;
-
-  const t = UI[locale];
-
+  // The visible body renders client-side from `useLocale()` so it follows
+  // the navbar switcher instantly (see ArticleDetailContent). Dates cross
+  // the server/client boundary as ISO strings.
   return (
-    <main className="bg-section-a section-padding">
-      <article className="max-w-3xl mx-auto">
-        <nav aria-label={t.breadcrumb} className="mb-6 text-sm text-[#8a6a6a]">
-          <Link href="/" className="hover:text-[#e8294a]">
-            {t.home}
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/articles" className="hover:text-[#e8294a]">
-            {t.articles}
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-[#4a3232]">{title}</span>
-        </nav>
-
-        <header className="mb-8">
-          <span className="badge-primary">{t.articles}</span>
-          <h1 className="mt-3 text-3xl sm:text-4xl font-black text-[#2d1a1a] tracking-tight">
-            {title}
-          </h1>
-          {excerpt ? (
-            <p className="mt-3 text-base leading-8 text-[#6b4c4c]">{excerpt}</p>
-          ) : null}
-          {article.publishedAt ? (
-            <p className="mt-2 text-sm text-[#8a6a6a]" dir="ltr">
-              {new Date(article.publishedAt).toLocaleDateString(
-                locale === 'ar' ? 'ar-EG' : 'en-GB'
-              )}
-            </p>
-          ) : null}
-        </header>
-
-        {article.coverImageUrl ? (
-          <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden mb-8">
-            <Image
-              src={article.coverImageUrl}
-              alt={title}
-              fill
-              className="object-cover"
-              priority
-            />
-          </div>
-        ) : null}
-
-        <ArticleBody body={body} />
-
-        <footer className="mt-12 pt-6 border-t border-[#fad4db]/60">
-          <Link
-            href="/articles"
-            className="text-[#e8294a] font-semibold hover:underline"
-          >
-            {t.backToArticles}
-          </Link>
-        </footer>
-      </article>
-    </main>
+    <ArticleDetailContent
+      article={{
+        slug: article.slug,
+        titleAr: article.titleAr,
+        titleEn: article.titleEn,
+        excerptAr: article.excerptAr,
+        excerptEn: article.excerptEn,
+        bodyAr: article.bodyAr,
+        bodyEn: article.bodyEn,
+        coverImageUrl: article.coverImageUrl,
+        publishedAt: article.publishedAt ? article.publishedAt.toISOString() : null,
+      }}
+    />
   );
 }

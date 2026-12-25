@@ -1,20 +1,25 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import Image from 'next/image';
 import { prisma } from '@/lib/prisma/client';
 import { headers } from 'next/headers';
 import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
 import { parseLocale } from '@/lib/locale';
 import { UI } from '@/lib/i18n';
+import ArticlesListContent from './articles-list-content';
 
 /**
  * The public article list.
  *
- * **Why this is an async server component:** a crawler must receive the
- * article titles and excerpts in the **first** response. The previous
- * implementation was a `'use client'` component with two hardcoded rows, so
- * a crawler received an empty shell — the articles workstream's entire point
- * is content the crawler can read.
+ * **Why the fetch stays here:** a crawler must receive the article titles
+ * and excerpts in the **first** response. The previous implementation was
+ * a `'use client'` component with two hardcoded rows, so a crawler
+ * received an empty shell — the articles workstream's entire point is
+ * content the crawler can read. This server component keeps the Prisma
+ * fetch (SSR, first response) and hands plain data to
+ * `ArticlesListContent`, a client component that renders the visible
+ * list in the current locale and reacts instantly to the navbar language
+ * switcher (which flips React state + cookie with no server round-trip).
+ * The initial locale comes from the root layout's `initialLocale`, so
+ * SSR output and first client render agree — no hydration flash.
  *
  * **The role branch is gone.** An anonymous visitor and an admin see the
  * **same** list. The admin's management view is a dashboard tab (F7), not a
@@ -82,14 +87,7 @@ export default async function ArticlesPage({
 }: {
   searchParams: Promise<{ page?: string; lang?: string }>;
 }) {
-  const { page: rawPage, lang } = await searchParams;
-
-  const headersList = await headers();
-  const locale = await resolveRequestLocale(
-    new URLSearchParams(lang ? `lang=${lang}` : ''),
-    headersList.get('accept-language')
-  );
-  const t = UI[locale];
+  const { page: rawPage } = await searchParams;
 
   const parsedPage = Number.parseInt(rawPage ?? '1', 10);
   const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
@@ -136,92 +134,17 @@ export default async function ArticlesPage({
   }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const isEnglish = locale === 'en';
 
+  // Dates cross the server/client boundary as ISO strings; the visible
+  // list renders client-side from `useLocale()` (see ArticlesListContent).
   return (
-    <main className="bg-section-a section-padding">
-      <div className="max-w-6xl mx-auto">
-        <div className="section-header">
-          <span className="badge-primary">{t.articles}</span>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#2d1a1a] mt-3 mb-2 tracking-tight">
-            {t.articles}
-          </h1>
-          <div className="divider-primary" />
-        </div>
-
-        {articles.length === 0 ? (
-          <div className="card-base glass p-10 text-center text-[#8a6a6a]">
-            {t.noArticlesYet}
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => {
-              const title =
-                isEnglish && article.titleEn ? article.titleEn : article.titleAr;
-              const excerpt = isEnglish
-                ? (article.excerptEn ?? article.excerptAr)
-                : (article.excerptAr ?? article.excerptEn);
-
-              return (
-                <article key={article.id} className="card-base glass overflow-hidden flex flex-col">
-                  {article.coverImageUrl ? (
-                    <div className="relative w-full h-44 shrink-0">
-                      <Image
-                        src={article.coverImageUrl}
-                        alt={title}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  ) : null}
-
-                  <div className="p-5 flex flex-col flex-1">
-                    <h2 className="text-lg font-bold text-[#2d1a1a] leading-snug">
-                      <Link href={`/articles/${article.slug}`} className="hover:text-[#e8294a]">
-                        {title}
-                      </Link>
-                    </h2>
-
-                    {excerpt ? (
-                      <p className="mt-2 text-sm leading-7 text-[#6b4c4c] flex-1">{excerpt}</p>
-                    ) : null}
-
-                    {article.publishedAt ? (
-                      <p className="mt-4 text-xs text-[#8a6a6a]" dir="ltr">
-                        {new Date(article.publishedAt).toLocaleDateString(
-                          isEnglish ? 'en-GB' : 'ar-EG'
-                        )}
-                      </p>
-                    ) : null}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-
-        {totalPages > 1 ? (
-          <nav
-            aria-label={t.pagination}
-            className="mt-10 flex items-center justify-center gap-2"
-          >
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
-              <Link
-                key={number}
-                href={`/articles?page=${number}`}
-                aria-current={number === page ? 'page' : undefined}
-                className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold transition-all ${
-                  number === page
-                    ? 'grad-rose text-white shadow-rose'
-                    : 'bg-white/80 text-[#6b4c4c] border border-[#fad4db]/60 hover:border-[#e8294a]/40 hover:text-[#e8294a]'
-                }`}
-              >
-                {number}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-      </div>
-    </main>
+    <ArticlesListContent
+      articles={articles.map((a) => ({
+        ...a,
+        publishedAt: a.publishedAt ? a.publishedAt.toISOString() : null,
+      }))}
+      totalPages={totalPages}
+      currentPage={page}
+    />
   );
 }
