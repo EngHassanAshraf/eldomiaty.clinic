@@ -75,7 +75,7 @@ export default function ArticleBody({ body }: { body: string }) {
           ),
           img: ({ src, alt, ...props }) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img {...props} src={typeof src === 'string' ? src : ''} alt={alt ?? ''} className={ALLOWED_TAGS.img} />
+            <img {...props} src={typeof src === 'string' ? src : ''} alt={alt ?? ''} loading="lazy" decoding="async" className={ALLOWED_TAGS.img} />
           ),
         }}
       >

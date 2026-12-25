@@ -86,6 +86,7 @@ export default function ArticleDetailContent({ article }: { article: ArticleDeta
               src={article.coverImageUrl}
               alt={title}
               fill
+              sizes="(max-width: 768px) 100vw, 768px"
               className="object-cover"
               priority
             />
