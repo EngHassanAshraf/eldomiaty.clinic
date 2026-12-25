@@ -41,6 +41,14 @@ vi.mock('next/navigation', () => ({
 }));
 
 import ArticlesPage from '../../app/articles/page';
+import { LocaleProvider } from '@/lib/LocaleContext';
+
+/** The list body is a client component reading `useLocale()`; wrap the
+ *  server-rendered element in the same provider the root layout uses,
+ *  with the same initial locale the mocked headers resolve to. */
+function renderList(page: Awaited<ReturnType<typeof ArticlesPage>>, initialLocale: 'ar' | 'en' = 'en') {
+  return render(<LocaleProvider initialLocale={initialLocale}>{page}</LocaleProvider>);
+}
 
 const ARTICLES = [
   {
@@ -87,7 +95,7 @@ describe('the public article list', () => {
 
   it('renders the article titles in the resolved locale', async () => {
     const page = await ArticlesPage({ searchParams: Promise.resolve({}) });
-    render(page);
+    renderList(page);
 
     await waitFor(() => {
       expect(screen.getByText('Latest IVF Treatments')).toBeTruthy();
@@ -97,7 +105,7 @@ describe('the public article list', () => {
 
   it('renders the excerpt', async () => {
     const page = await ArticlesPage({ searchParams: Promise.resolve({}) });
-    render(page);
+    renderList(page);
 
     await waitFor(() => {
       expect(screen.getByText('An English summary.')).toBeTruthy();
@@ -109,7 +117,7 @@ describe('the public article list', () => {
     mockCount.mockResolvedValue(0);
 
     const page = await ArticlesPage({ searchParams: Promise.resolve({}) });
-    render(page);
+    renderList(page);
 
     await waitFor(() => {
       expect(screen.getByText(/No published articles yet/)).toBeTruthy();
@@ -118,7 +126,7 @@ describe('the public article list', () => {
 
   it('renders nothing from the removed stub behaviour', async () => {
     const page = await ArticlesPage({ searchParams: Promise.resolve({}) });
-    render(page);
+    renderList(page);
 
     await waitFor(() => {
       expect(screen.getByText('Latest IVF Treatments')).toBeTruthy();
@@ -132,7 +140,7 @@ describe('the public article list', () => {
 
   it('has no role branch — the list is the same for everyone', async () => {
     const page = await ArticlesPage({ searchParams: Promise.resolve({}) });
-    render(page);
+    renderList(page);
 
     await waitFor(() => {
       expect(screen.getByText('Latest IVF Treatments')).toBeTruthy();
@@ -146,7 +154,7 @@ describe('the public article list', () => {
     mockCount.mockResolvedValue(30);
 
     const page = await ArticlesPage({ searchParams: Promise.resolve({ page: '2' }) });
-    render(page);
+    renderList(page);
 
     await waitFor(() => {
       expect(screen.getByLabelText('Pagination')).toBeTruthy();
@@ -159,7 +167,7 @@ describe('the public article list', () => {
 
   it('renders the Arabic title when the locale is Arabic', async () => {
     const page = await ArticlesPage({ searchParams: Promise.resolve({ lang: 'ar' }) });
-    render(page);
+    renderList(page, 'ar');
 
     await waitFor(() => {
       expect(screen.getByText('أحدث علاجات التلقيح الصناعي')).toBeTruthy();
