@@ -53,6 +53,7 @@ export default function PaymentMethodsTab() {
 
   const { locale } = useLocale();
   const t = UI[locale];
+  const loadFailedMessage = t.paymentMethodsLoadFailed;
 
   const load = useCallback(async () => {
     if (!accessToken) return;
@@ -62,13 +63,13 @@ export default function PaymentMethodsTab() {
       setMethods(data);
       setError(null);
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : t.paymentMethodsLoadFailed;
+      const msg = err instanceof ApiError ? err.message : loadFailedMessage;
       setError(msg);
       toast.error(msg);
     } finally {
       setLoading(false);
     }
-  }, [accessToken]);
+  }, [accessToken, loadFailedMessage]);
 
   useEffect(() => {
     load();

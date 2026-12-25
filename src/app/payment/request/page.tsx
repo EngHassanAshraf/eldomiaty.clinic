@@ -22,6 +22,7 @@ export default function PaymentRequestPage() {
   const [loadingMethods, setLoadingMethods] = useState(true);
   const [method, setMethod] = useState<PaymentMethod | ''>('');
   const [submitting, setSubmitting] = useState(false);
+  const loadFailedMessage = t.paymentMethodsLoadFailed;
 
   useEffect(() => {
     paymentMethodsApi
@@ -30,9 +31,9 @@ export default function PaymentRequestPage() {
         setMethods(data);
         if (data.length > 0) setMethod(data[0].method);
       })
-      .catch(() => toast.error(t.paymentMethodsLoadFailed))
+      .catch(() => toast.error(loadFailedMessage))
       .finally(() => setLoadingMethods(false));
-  }, []);
+  }, [loadFailedMessage]);
 
   const selected = methods.find((m) => m.method === method);
 

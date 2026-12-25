@@ -26,6 +26,7 @@ export default function PdfViewer({ fileId, isPaidContent, userIsPaid }: PdfView
   const [loading, setLoading] = useState(true);
 
   const needsPaywall = isPaidContent && !userIsPaid;
+  const loadFailedMessage = t.fileLoadFailed;
 
   useEffect(() => {
     if (authLoading) return;
@@ -40,14 +41,14 @@ export default function PdfViewer({ fileId, isPaidContent, userIsPaid }: PdfView
           : await filesApi.getFullAccess(fileId);
         setSignedUrl(data.url);
       } catch (err) {
-        const msg = err instanceof ApiError ? err.message : t.fileLoadFailed;
+        const msg = err instanceof ApiError ? err.message : loadFailedMessage;
         toast.error(msg);
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, [fileId, needsPaywall, accessToken, authLoading]);
+  }, [fileId, needsPaywall, accessToken, authLoading, loadFailedMessage]);
 
   const handleRequestAccess = () => {
     if (!accessToken) {

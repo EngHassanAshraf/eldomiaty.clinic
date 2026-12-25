@@ -20,6 +20,7 @@ export default function FilesPage() {
   const [files, setFiles] = useState<FileRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadFailedMessage = t.filesLoadFailed;
 
   useEffect(() => {
     if (authLoading) return;
@@ -28,7 +29,7 @@ export default function FilesPage() {
         const data = await filesApi.getFiles();
         setFiles(data);
       } catch (err) {
-        const msg = err instanceof ApiError ? err.message : t.filesLoadFailed;
+        const msg = err instanceof ApiError ? err.message : loadFailedMessage;
         setError(msg);
         toast.error(msg);
       } finally {
@@ -36,7 +37,7 @@ export default function FilesPage() {
       }
     };
     load();
-  }, [accessToken, authLoading]);
+  }, [accessToken, authLoading, loadFailedMessage]);
 
   return (
     <div className="min-h-screen bg-section-a section-padding">

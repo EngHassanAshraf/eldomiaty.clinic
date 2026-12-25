@@ -19,6 +19,7 @@ export default function FileDetailPage({ params }: { params: Promise<{ id: strin
   const [file, setFile] = useState<FileRecord | null>(null);
   const [userIsPaid, setUserIsPaid] = useState(false);
   const [loading, setLoading] = useState(true);
+  const loadFailedMessage = t.fileLoadFailed;
 
   useEffect(() => {
     if (authLoading) return;
@@ -28,14 +29,14 @@ export default function FileDetailPage({ params }: { params: Promise<{ id: strin
         const data = await filesApi.getFile(id);
         setFile(data);
       } catch (err) {
-        const msg = err instanceof ApiError ? err.message : t.fileLoadFailed;
+        const msg = err instanceof ApiError ? err.message : loadFailedMessage;
         toast.error(msg);
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, [id, authLoading, authUser?.isPaid]);
+  }, [id, authLoading, authUser?.isPaid, loadFailedMessage]);
 
   if (authLoading || loading) {
     return (

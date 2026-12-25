@@ -21,6 +21,7 @@ export default function MyPaymentRequestsPage() {
   const [requests, setRequests] = useState<PaymentRequestRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadFailedMessage = t.paymentRequestsLoadFailed;
 
   useEffect(() => {
     if (authLoading) return;
@@ -34,7 +35,7 @@ export default function MyPaymentRequestsPage() {
         setRequests(data);
         setError(null);
       } catch (err) {
-        const msg = err instanceof ApiError ? err.message : t.paymentRequestsLoadFailed;
+        const msg = err instanceof ApiError ? err.message : loadFailedMessage;
         setError(msg);
         toast.error(msg);
       } finally {
@@ -42,7 +43,7 @@ export default function MyPaymentRequestsPage() {
       }
     };
     load();
-  }, [accessToken, authLoading]);
+  }, [accessToken, authLoading, loadFailedMessage]);
 
   if (authLoading || loading) {
     return (

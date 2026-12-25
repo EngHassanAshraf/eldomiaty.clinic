@@ -23,6 +23,7 @@ export default function PaymentsTab() {
 
   const { locale } = useLocale();
   const t = UI[locale];
+  const loadFailedMessage = t.paymentRequestsLoadFailed;
 
   const load = useCallback(async () => {
     if (!accessToken) return;
@@ -31,13 +32,13 @@ export default function PaymentsTab() {
       setRequests(data);
       setError(null);
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : t.paymentRequestsLoadFailed;
+      const msg = err instanceof ApiError ? err.message : loadFailedMessage;
       setError(msg);
       toast.error(msg);
     } finally {
       setLoading(false);
     }
-  }, [accessToken]);
+  }, [accessToken, loadFailedMessage]);
 
   useEffect(() => {
     load();
