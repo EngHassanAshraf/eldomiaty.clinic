@@ -60,7 +60,6 @@ export default function ImageGallery() {
           alt={activeImage.alt}
           fill
           loading="lazy"
-          priority={currentIndex === 0}
           sizes="
                         (max-width: 640px) 100vw,
                         (max-width: 1024px) 90vw,
@@ -192,7 +191,6 @@ export default function ImageGallery() {
               alt={img.alt}
               fill
               loading="lazy"
-              priority={currentIndex === index}
               sizes="96px"
               className="object-cover"
             />

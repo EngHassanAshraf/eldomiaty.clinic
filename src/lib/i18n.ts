@@ -564,6 +564,8 @@ export const UI = {
     notFoundWhatsAppDesc: "راسلنا لحجز موعد أو للاستفسار عن أي خدمة",
     errTooMany: "محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.",
     errNetwork: "تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.",
+    publishedOn: "تاريخ النشر",
+    articleBy: "بواسطة",
     articleUpdated: "تم تحديث المقال",
     articleDeleted: "تم حذف المقال",
     confirmDeleteArticle: "تأكيد الحذف",
@@ -1021,12 +1023,16 @@ export const UI = {
     notFoundArticlesTitle: "Medical articles",
     notFoundArticlesDesc: "Trusted articles on obstetrics, gynecology and IVF",
     notFoundBranchesTitle: "Clinic branches",
-    notFoundBranchesDesc: "Addresses and contact details for our four Cairo branches",
+    notFoundBranchesDesc:
+      "Addresses and contact details for our four Cairo branches",
     notFoundWhatsAppTitle: "Book via WhatsApp",
-    notFoundWhatsAppDesc: "Message us to book an appointment or ask about any service",
+    notFoundWhatsAppDesc:
+      "Message us to book an appointment or ask about any service",
     errTooMany: "Too many attempts. Please wait a moment and try again.",
     errNetwork:
       "Could not reach the server. Check your connection and try again.",
+    publishedOn: "Published on",
+    articleBy: "By",
     articleUpdated: "Article updated",
     articleDeleted: "Article deleted",
     confirmDeleteArticle: "Confirm delete",

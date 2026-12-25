@@ -70,6 +70,7 @@ export default function ArticlesTab() {
   const [confirmingDelete, setConfirmingDelete] =
     useState<ArticleSummary | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -205,13 +206,17 @@ export default function ArticlesTab() {
   };
 
   const togglePublish = async (article: ArticleSummary) => {
+    setBusyId(article.id);
     try {
       await articlesApi.update(article.id, {
         isPublished: !article.isPublished,
       });
+      toast.success(t.articleUpdated);
       await load();
     } catch (err) {
       toast.error(describeApiError(err, t));
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -260,6 +265,8 @@ export default function ArticlesTab() {
               <tr className="text-right text-[#8a6a6a] border-b border-[#fad4db]/60">
                 <th className="py-3 px-3 font-semibold">{t.articleTitle}</th>
                 <th className="py-3 px-3 font-semibold">{t.status}</th>
+                <th className="py-3 px-3 font-semibold">{t.publishedOn}</th>
+                <th className="py-3 px-3 font-semibold">{t.articleBy}</th>
                 <th className="py-3 px-3 font-semibold">{t.totalViews}</th>
                 <th className="py-3 px-3 font-semibold">{t.updatedAt}</th>
                 <th className="py-3 px-3 font-semibold">{t.actions}</th>
@@ -292,6 +299,14 @@ export default function ArticlesTab() {
                       {article.isPublished ? t.published : t.draft}
                     </span>
                   </td>
+                  <td className="py-3 px-3 whitespace-nowrap" dir="ltr">
+                    {article.isPublished && article.publishedAt
+                      ? new Date(article.publishedAt).toLocaleDateString(
+                          locale === "ar" ? "ar-EG" : "en-GB",
+                        )
+                      : "—"}
+                  </td>
+                  <td className="py-3 px-3">{article.authorName ?? "—"}</td>
                   <td className="py-3 px-3">{article.viewCount}</td>
                   <td className="py-3 px-3 whitespace-nowrap" dir="ltr">
                     {new Date(article.updatedAt).toLocaleDateString(
@@ -311,14 +326,17 @@ export default function ArticlesTab() {
                       <button
                         type="button"
                         onClick={() => togglePublish(article)}
+                        disabled={busyId === article.id}
                         aria-label={
                           article.isPublished
                             ? t.unpublishArticle
                             : t.publishArticle
                         }
-                        className="rounded-lg p-1.5 text-[#6b4c4c] hover:bg-[#FDE8EF] hover:text-[#E91E63]"
+                        className="rounded-lg p-1.5 text-[#6b4c4c] hover:bg-[#FDE8EF] hover:text-[#E91E63] disabled:opacity-60"
                       >
-                        {article.isPublished ? (
+                        {busyId === article.id ? (
+                          <Loader2 size={15} className="animate-spin" />
+                        ) : article.isPublished ? (
                           <EyeOff size={15} />
                         ) : (
                           <Eye size={15} />
@@ -396,6 +414,7 @@ export default function ArticlesTab() {
                       }
                       rows={2}
                       className="editor-input"
+                      dir="rtl"
                     />
                   </Field>
 
@@ -420,7 +439,7 @@ export default function ArticlesTab() {
                     }
                     rows={8}
                     className="editor-input font-mono text-xs"
-                    dir="ltr"
+                    dir="rtl"
                   />
                 </Field>
 
