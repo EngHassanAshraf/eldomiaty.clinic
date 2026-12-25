@@ -140,6 +140,21 @@ export async function uniqueSlug(
 
   throw new Error("Could not find a free slug");
 }
+
+/**
+ * Whether a slug was generated automatically from the English title (or is
+ * the random fallback used for Arabic-only titles), as opposed to one the
+ * admin typed by hand. Only auto slugs are allowed to follow a title change.
+ */
+export function isAutoSlug(slug: string, titleEn: string | null): boolean {
+  if (/^article-[a-z0-9]{6,8}$/.test(slug)) return true;
+  if (!titleEn) return false;
+  const base = slugify(titleEn);
+  return (
+    slug === base || new RegExp(`^${base}-([0-9]+|[a-z0-9]{6})$`).test(slug)
+  );
+}
+
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
