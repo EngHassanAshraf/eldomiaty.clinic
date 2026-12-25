@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { apiFetch } from "./client";
 
 /**
  * The admin articles API client.
@@ -23,6 +23,7 @@ export interface ArticleSummary {
   createdAt: string;
   updatedAt: string;
   authorId: string | null;
+  authorName: string | null;
 }
 
 export interface ArticleDetail extends ArticleSummary {
@@ -52,30 +53,30 @@ export interface ArticleInput {
 export const articlesApi = {
   list: (params: { page?: number; limit?: number; all?: boolean } = {}) => {
     const query = new URLSearchParams();
-    if (params.page !== undefined) query.set('page', String(params.page));
-    if (params.limit !== undefined) query.set('limit', String(params.limit));
-    if (params.all !== undefined) query.set('all', String(params.all));
+    if (params.page !== undefined) query.set("page", String(params.page));
+    if (params.limit !== undefined) query.set("limit", String(params.limit));
+    if (params.all !== undefined) query.set("all", String(params.all));
 
-    const suffix = query.toString() ? `?${query.toString()}` : '';
+    const suffix = query.toString() ? `?${query.toString()}` : "";
     return apiFetch<ArticleListResponse>(`/articles${suffix}`);
   },
 
   get: (id: string) => apiFetch<ArticleDetail>(`/articles/${id}`),
 
   create: (input: ArticleInput) =>
-    apiFetch<ArticleSummary>('/articles', {
-      method: 'POST',
+    apiFetch<ArticleSummary>("/articles", {
+      method: "POST",
       body: JSON.stringify(input),
     }),
 
   update: (id: string, input: Partial<ArticleInput>) =>
     apiFetch<ArticleSummary>(`/articles/${id}`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: JSON.stringify(input),
     }),
 
   remove: (id: string) =>
     apiFetch<void>(`/articles/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
     }),
 };

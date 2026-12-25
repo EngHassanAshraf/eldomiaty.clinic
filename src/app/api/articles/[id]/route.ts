@@ -4,7 +4,12 @@ import { prisma } from "@/lib/prisma/client";
 import { requireAuth } from "@/lib/auth/request";
 import { HttpError } from "@/lib/api/http-error";
 import { handleRouteError } from "@/lib/api/handle-route-error";
-import { parseArticleInput } from "@/lib/validation/article";
+import {
+  parseArticleInput,
+  slugify,
+  isAutoSlug,
+  uniqueSlug,
+} from "@/lib/validation/article";
 import {
   ARTICLE_SUMMARY_SELECT,
   ARTICLE_DETAIL_SELECT,
@@ -49,7 +54,13 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 
     const existing = await prisma.article.findUnique({
       where: { id },
-      select: { id: true, slug: true, isPublished: true },
+      select: {
+        id: true,
+        slug: true,
+        isPublished: true,
+        publishedAt: true,
+        titleEn: true,
+      },
     });
     if (!existing) throw new HttpError(404, "Not found");
 
@@ -87,11 +98,32 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
       update.slug = data.slug;
     }
 
+    // A never-published article's auto-generated slug follows its English title.
+    const neverPublished =
+      !existing.isPublished && existing.publishedAt === null;
+    const newTitleEn =
+      typeof update.titleEn === "string" ? update.titleEn : null;
+    if (
+      update.slug === undefined &&
+      update.isPublished !== true &&
+      neverPublished &&
+      newTitleEn &&
+      newTitleEn !== existing.titleEn &&
+      isAutoSlug(existing.slug, existing.titleEn)
+    ) {
+      const taken = async (s: string) =>
+        (await prisma.article.findFirst({
+          where: { slug: s, NOT: { id } },
+          select: { id: true },
+        })) !== null;
+      update.slug = await uniqueSlug(slugify(newTitleEn), taken);
+    }
+
     if ("isPublished" in update) {
-      if (update.isPublished === true && !existing.isPublished) {
+      // The first publication stamps the date. Unpublishing keeps it, so a
+      // re-publication does not rewrite the article's history.
+      if (update.isPublished === true && existing.publishedAt === null) {
         update.publishedAt = new Date();
-      } else if (update.isPublished === false) {
-        update.publishedAt = null;
       }
     }
 

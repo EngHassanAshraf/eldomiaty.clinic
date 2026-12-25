@@ -12,6 +12,7 @@ export const ARTICLE_SUMMARY_SELECT = {
   createdAt: true,
   updatedAt: true,
   authorId: true,
+  author: { select: { name: true } },
 } as const;
 
 export const ARTICLE_DETAIL_SELECT = {
@@ -34,11 +35,14 @@ type SummaryRow = {
   createdAt: Date;
   updatedAt: Date;
   authorId: string | null;
+  author?: { name: string } | null;
 };
 
 export function toArticleSummary(row: SummaryRow) {
+  const { author, ...rest } = row;
   return {
-    ...row,
+    ...rest,
+    authorName: author?.name ?? null,
     publishedAt: row.publishedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -48,11 +52,9 @@ export function toArticleSummary(row: SummaryRow) {
 export function toArticleDetail(
   row: SummaryRow & { bodyAr: string; bodyEn: string | null },
 ) {
-  return (
-    toArticleSummary(row) && {
-      ...toArticleSummary(row),
-      bodyAr: row.bodyAr,
-      bodyEn: row.bodyEn,
-    }
-  );
+  return {
+    ...toArticleSummary(row),
+    bodyAr: row.bodyAr,
+    bodyEn: row.bodyEn,
+  };
 }
