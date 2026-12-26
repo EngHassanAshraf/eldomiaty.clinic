@@ -51,8 +51,8 @@ describe('normalisation', () => {
     expect(normalizeEmail('  Patient@Example.COM ')).toBe('patient@example.com');
   });
 
-  it('normalises phones to digits only', () => {
-    expect(normalizePhone('+20 (10) 123-4567')).toBe('20101234567');
+  it('normalises phones to the Egyptian national form', () => {
+    expect(normalizePhone('+20 (10) 1234-5678')).toBe('01012345678');
   });
 
   it('leaves an IPv4 dotted quad as-is', () => {

@@ -66,7 +66,7 @@ export async function PATCH(req: NextRequest) {
         where: { phone, NOT: { id: existing.id } },
       });
       if (phoneTaken) {
-        return NextResponse.json({ error: 'phone-exist' }, { status: 400 });
+        return NextResponse.json({ error: 'phone-exists' }, { status: 400 });
       }
     }
 
