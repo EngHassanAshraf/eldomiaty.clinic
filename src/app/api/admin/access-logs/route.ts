@@ -21,8 +21,9 @@ export async function GET(req: NextRequest) {
       10
     );
     const limit = Number.isFinite(rawLimit) ? rawLimit : 50;
+    const fileId = new URL(req.url).searchParams.get('fileId') ?? undefined;
 
-    const rows = await listRecentFileAccess(limit);
+    const rows = await listRecentFileAccess(limit, fileId);
 
     return NextResponse.json(
       rows.map((row) => ({

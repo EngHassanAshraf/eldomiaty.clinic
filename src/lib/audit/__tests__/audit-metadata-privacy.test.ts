@@ -51,6 +51,9 @@ const ALLOWED_METADATA_KEYS = new Set([
   'newStatus',
   'source',
   'isPaidContent',
+  // Which objects a file replace swapped ('full' / 'preview') — presence
+  // flags only, never file contents, names or titles.
+  'replaced',
   'issued',
   'sessionsRevoked',
   'dataType',

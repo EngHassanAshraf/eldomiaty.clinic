@@ -12,6 +12,10 @@ export const filesApi = {
   getFullAccess: (id: string) =>
     apiFetch<SignedUrlResponse>(`/files/${id}/full-access`),
 
+  /** Admin-only open: short-lived signed URL, not recorded as patient access. */
+  openAsAdmin: (id: string) =>
+    apiFetch<SignedUrlResponse>(`/admin/files/${id}/open`),
+
   upload: (formData: FormData) =>
     apiFetch<FileRecord>('/files', {
       method: 'POST',
@@ -29,4 +33,11 @@ export const filesApi = {
 
   delete: (id: string) =>
     apiFetch<void>(`/files/${id}`, { method: 'DELETE' }),
+
+  /** Admin replace: multipart with optional `file` and/or `previewFile`. */
+  replace: (id: string, formData: FormData) =>
+    apiFetch<FileRecord>(`/files/${id}`, {
+      method: 'PUT',
+      body: formData,
+    }),
 };

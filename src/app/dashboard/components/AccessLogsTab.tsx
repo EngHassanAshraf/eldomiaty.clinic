@@ -21,7 +21,13 @@ interface AccessLogRow {
  * It answers "who looked at which file, and when" — the question a clinic
  * must be able to answer about access to a patient's medical records.
  */
-export default function AccessLogsTab() {
+export default function AccessLogsTab({
+  fileId,
+  onClearFilter,
+}: {
+  fileId?: string;
+  onClearFilter?: () => void;
+}) {
   const { locale } = useLocale();
   const t = UI[locale];
 
@@ -33,8 +39,13 @@ export default function AccessLogsTab() {
     let cancelled = false;
 
     (async () => {
+      setLoading(true);
+      setError(false);
       try {
-        const data = await apiFetch<AccessLogRow[]>('/admin/access-logs?limit=100');
+        const qs = fileId
+          ? `?limit=100&fileId=${encodeURIComponent(fileId)}`
+          : '?limit=100';
+        const data = await apiFetch<AccessLogRow[]>(`/admin/access-logs${qs}`);
         if (!cancelled) setRows(data);
       } catch {
         if (!cancelled) setError(true);
@@ -46,7 +57,7 @@ export default function AccessLogsTab() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [fileId]);
 
   if (loading) {
     return (
@@ -66,13 +77,32 @@ export default function AccessLogsTab() {
       <div className="py-12 text-center text-[#8a6a6a]">
         <Eye size={24} className="mx-auto mb-2 opacity-40" aria-hidden="true" />
         {t.noAccessLogs}
+        {fileId && onClearFilter && (
+          <button
+            type="button"
+            onClick={onClearFilter}
+            className="mt-3 block mx-auto text-sm font-semibold text-[#e8294a] hover:underline"
+          >
+            {t.showAllAccessLogs}
+          </button>
+        )}
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div>
+      {fileId && onClearFilter && (
+        <button
+          type="button"
+          onClick={onClearFilter}
+          className="mb-3 block text-sm font-semibold text-[#e8294a] hover:underline"
+        >
+          {t.showAllAccessLogs}
+        </button>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
         <thead>
           <tr className="text-right text-[#8a6a6a] border-b border-[#fad4db]/60">
             <th className="py-3 px-3 font-semibold">{t.accessLogPatient}</th>
@@ -91,7 +121,8 @@ export default function AccessLogsTab() {
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
     </div>
   );
 }

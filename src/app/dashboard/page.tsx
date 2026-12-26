@@ -19,6 +19,12 @@ export default function DashboardPage() {
 
   const { isLoading, user } = useRequireAuth({ requiredRole: 'ADMIN', redirectTo: '/', replace: false });
   const [activeTab, setActiveTab] = useState<Tab>('users');
+  const [accessLogFileId, setAccessLogFileId] = useState<string | null>(null);
+
+  const openAccessLogsForFile = (fileId: string) => {
+    setAccessLogFileId(fileId);
+    setActiveTab('accessLogs');
+  };
 
   const TABS = [
     { id: 'users' as Tab, label: t.users, icon: Users },
@@ -71,8 +77,13 @@ export default function DashboardPage() {
           {activeTab === 'users' && <UsersTab />}
           {activeTab === 'payments' && <PaymentsTab />}
           {activeTab === 'paymentMethods' && <PaymentMethodsTab />}
-          {activeTab === 'files' && <FilesTab />}
-          {activeTab === 'accessLogs' && <AccessLogsTab />}
+          {activeTab === 'files' && <FilesTab onShowAccessLogs={openAccessLogsForFile} />}
+          {activeTab === 'accessLogs' && (
+            <AccessLogsTab
+              fileId={accessLogFileId ?? undefined}
+              onClearFilter={() => setAccessLogFileId(null)}
+            />
+          )}
           {activeTab === 'articles' && <ArticlesTab />}
         </div>
       </div>

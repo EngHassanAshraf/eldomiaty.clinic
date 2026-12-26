@@ -73,8 +73,9 @@ export async function countFileAccess(userId: string, fileId: string): Promise<n
 /**
  * The most recent access rows, newest first. Used by the admin viewer (B10).
  */
-export async function listRecentFileAccess(limit: number) {
+export async function listRecentFileAccess(limit: number, fileId?: string) {
   return prisma.medicalFileAccessLog.findMany({
+    where: fileId ? { fileId } : undefined,
     orderBy: { viewedAt: 'desc' },
     take: Math.min(Math.max(limit, 1), 200),
     include: {

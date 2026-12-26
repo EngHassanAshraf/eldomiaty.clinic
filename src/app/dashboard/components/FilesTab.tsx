@@ -5,11 +5,11 @@ import { filesApi } from '@/lib/api/files';
 import { FileRecord, ApiError } from '@/lib/api/types';
 import SkeletonList from '@/components/ui/SkeletonList';
 import toast from 'react-hot-toast';
-import { Trash2, Pencil, Upload, X, Check } from 'lucide-react';
+import { Trash2, Pencil, Upload, X, Check, Eye, Loader2, History } from 'lucide-react';
 import { useLocale } from '@/lib/LocaleContext';
 import { UI } from "@/lib/i18n";
 
-export default function FilesTab() {
+export default function FilesTab({ onShowAccessLogs }: { onShowAccessLogs?: (fileId: string) => void }) {
   const { accessToken } = useAuth();
   const { locale } = useLocale();
   const t = UI[locale];
@@ -29,6 +29,7 @@ export default function FilesTab() {
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editIsPaid, setEditIsPaid] = useState(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -95,11 +96,58 @@ export default function FilesTab() {
     }
   };
 
+  const editFileInputRef = useRef<HTMLInputElement>(null);
+  const editPreviewInputRef = useRef<HTMLInputElement>(null);
+  const [replacing, setReplacing] = useState(false);
+
   const startEdit = (file: FileRecord) => {
     setEditingId(file.id);
     setEditTitle(file.title);
     setEditDescription(file.description || '');
     setEditIsPaid(file.isPaidContent);
+  };
+
+  const handleReplace = async (id: string, file: FileRecord) => {
+    const full = editFileInputRef.current?.files?.[0];
+    const preview = editPreviewInputRef.current?.files?.[0];
+    if (!full && !preview) return;
+    if (full) {
+      if (full.type !== 'application/pdf') { toast.error(t.fileMustBePdf); return; }
+      if (full.size > 50 * 1024 * 1024) { toast.error(t.fileSizeLimit); return; }
+    }
+    if (preview) {
+      if (preview.type !== 'application/pdf') { toast.error(t.previewMustBePdf); return; }
+      if (preview.size > 50 * 1024 * 1024) { toast.error(t.previewSizeLimit); return; }
+    }
+    const formData = new FormData();
+    if (full) formData.append('file', full);
+    if (preview) formData.append('previewFile', preview);
+
+    setReplacing(true);
+    try {
+      const updated = await filesApi.replace(id, formData);
+      setFiles((prev) => prev.map((x) => (x.id === id ? updated : x)));
+      if (editFileInputRef.current) editFileInputRef.current.value = '';
+      if (editPreviewInputRef.current) editPreviewInputRef.current.value = '';
+      toast.success(t.fileUpdatedSuccess);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t.fileUpdateFailed);
+    } finally {
+      setReplacing(false);
+    }
+    void file;
+  };
+
+  const handleOpen = async (id: string) => {
+    setOpeningId(id);
+    try {
+      const { url } = await filesApi.openAsAdmin(id);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t.fileLoadFailed);
+    } finally {
+      setOpeningId(null);
+    }
   };
 
   const handleEdit = async (id: string) => {
@@ -173,6 +221,22 @@ export default function FilesTab() {
                     <input type="checkbox" checked={editIsPaid} onChange={(e) => setEditIsPaid(e.target.checked)} className="accent-[#e8294a]" />
                     {t.paidContent}
                   </label>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <input ref={editFileInputRef} type="file" accept="application/pdf" aria-label={t.selectFile} disabled={replacing}
+                      className="text-xs text-[#6b4c4c] file:btn-rose file:text-xs file:px-2 file:py-1 file:rounded-lg file:border-0 file:cursor-pointer" />
+                    <input ref={editPreviewInputRef} type="file" accept="application/pdf" aria-label={t.selectPreview} disabled={replacing}
+                      className="text-xs text-[#6b4c4c] file:btn-rose file:text-xs file:px-2 file:py-1 file:rounded-lg file:border-0 file:cursor-pointer" />
+                    <button
+                      type="button"
+                      onClick={() => handleReplace(file.id, file)}
+                      disabled={replacing}
+                      className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors disabled:opacity-60"
+                      aria-label={t.fileUpdatedSuccess}
+                      title={t.fileUpdatedSuccess}
+                    >
+                      {replacing ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+                    </button>
+                  </div>
                   <button onClick={() => handleEdit(file.id)} className="text-emerald-600 hover:text-emerald-700 transition-colors">
                     <Check size={16} />
                   </button>
@@ -188,6 +252,25 @@ export default function FilesTab() {
                   </div>
                   {file.isPaidContent && (
                     <span className="text-xs text-[#e8294a] font-medium shrink-0">{t.paidContent}</span>
+                  )}
+                  <button
+                    onClick={() => handleOpen(file.id)}
+                    disabled={openingId === file.id}
+                    aria-label={t.viewFile}
+                    title={t.viewFile}
+                    className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors disabled:opacity-60"
+                  >
+                    {openingId === file.id ? <Loader2 size={15} className="animate-spin" /> : <Eye size={15} />}
+                  </button>
+                  {onShowAccessLogs && (
+                    <button
+                      onClick={() => onShowAccessLogs(file.id)}
+                      aria-label={t.accessLogs}
+                      title={t.accessLogs}
+                      className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors"
+                    >
+                      <History size={15} />
+                    </button>
                   )}
                   <button onClick={() => startEdit(file)} className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors">
                     <Pencil size={15} />

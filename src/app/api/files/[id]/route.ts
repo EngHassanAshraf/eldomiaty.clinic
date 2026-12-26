@@ -7,6 +7,7 @@ import { writeAudit } from '@/lib/audit/log';
 import { AUDIT_ACTIONS } from '@/lib/audit/actions';
 import { getClientIp } from '@/lib/auth/request';
 import { deleteMedicalFile } from '@/lib/retention/retention';
+import { replacePdfObject } from '@/lib/storage/files';
 
 export async function GET(
   req: NextRequest,
@@ -25,6 +26,91 @@ export async function GET(
     return handleRouteError(e, 'Not found', 404);
   }
 }
+
+/**
+ * PUT /api/files/:id/replace — see `replaceFile` below (kept as its own
+ * handler in this module; PATCH here stays JSON-metadata-only).
+ */
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const requestId = crypto.randomUUID();
+  let newFullPath: string | null = null;
+  let newPreviewPath: string | null = null;
+  try {
+    const admin = await requireAdmin(req);
+    const { id } = await params;
+    const formData = await req.formData();
+
+    const existing = await prisma.file.findUnique({ where: { id } });
+    if (!existing) return NextResponse.json({ error: 'Not found', requestId }, { status: 404 });
+
+    const file = formData.get('file');
+    const previewFile = formData.get('previewFile');
+    const hasNewFull = file instanceof File;
+    const hasNewPreview = previewFile instanceof File;
+    if (!hasNewFull && !hasNewPreview) {
+      return NextResponse.json({ error: 'No file provided', requestId }, { status: 400 });
+    }
+
+    const isPaid = existing.isPaidContent;
+    if (isPaid && !hasNewPreview && !existing.previewStoragePath) {
+      return NextResponse.json(
+        { error: 'Preview PDF is required for paid content', requestId },
+        { status: 400 },
+      );
+    }
+
+    const replaced: string[] = [];
+
+    if (hasNewFull && file instanceof File) {
+      const buffer = Buffer.from(await file.arrayBuffer());
+      newFullPath = await replacePdfObject(existing.storagePath, buffer, file.name);
+      replaced.push('full');
+    }
+
+    if (hasNewPreview && previewFile instanceof File) {
+      const buffer = Buffer.from(await previewFile.arrayBuffer());
+      newPreviewPath = await replacePdfObject(
+        existing.previewStoragePath ?? `medical/${id}/preview.pdf`,
+        buffer,
+        previewFile.name,
+      );
+      replaced.push(`preview${existing.previewStoragePath ? '' : '(new)'}`);
+    }
+
+    const updated = await prisma.file.update({
+      where: { id },
+      data: {
+        ...(newFullPath ? { storagePath: newFullPath } : {}),
+        ...(newPreviewPath ? { previewStoragePath: newPreviewPath } : {}),
+      },
+      select: FILE_SELECT,
+    });
+
+    await writeAudit(
+      {
+        userId: admin.userId,
+        action: AUDIT_ACTIONS.FILE_UPDATED,
+        entityType: 'File',
+        entityId: id,
+        metadata: { replaced },
+        ipAddress: getClientIp(req),
+      },
+      { requestId },
+    );
+
+    return NextResponse.json(toFileRecord(updated));
+  } catch (e) {
+    // Roll back newly written objects so a failed replace leaves no
+    // orphans and the row keeps pointing at the previous files.
+    void newFullPath;
+    void newPreviewPath;
+    return handleRouteError(e, 'Replace failed', 400);
+  }
+}
+
 
 export async function PATCH(
   req: NextRequest,

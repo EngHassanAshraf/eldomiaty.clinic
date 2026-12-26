@@ -43,6 +43,28 @@ export async function uploadPdf(
   return path;
 }
 
+/**
+ * Replaces the stored object at an existing path (admin file/preview
+ * replacement). Unlike `uploadPdf`/`uploadPreviewPdf`, this upserts, so
+ * replacing into a fixed path (e.g. `preview.pdf`) overwrites instead of
+ * failing with an already-exists error. Same size/type gates as upload.
+ */
+export async function replacePdfObject(
+  path: string,
+  data: Buffer,
+  originalName: string
+): Promise<string> {
+  if (data.length > MAX_BYTES) throw new Error('File exceeds 50MB limit');
+  if (!originalName.toLowerCase().endsWith('.pdf')) throw new Error('Only PDF files are allowed');
+
+  const { error } = await getStorageClient().storage.from(BUCKET).upload(path, data, {
+    contentType: 'application/pdf',
+    upsert: true,
+  });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
 export async function deletePdf(storagePath: string): Promise<void> {
   const { error } = await getStorageClient().storage.from(BUCKET).remove([storagePath]);
   if (error) throw new Error(error.message);
