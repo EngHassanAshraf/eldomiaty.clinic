@@ -50,3 +50,48 @@ export function localizedBody(article: LocalizedArticleFields, locale: Locale): 
 export function localizedDateTag(locale: Locale): 'ar-EG' | 'en-GB' {
   return locale === 'ar' ? 'ar-EG' : 'en-GB';
 }
+
+/**
+ * Plain-text excerpt for metadata/JSON-LD when no excerpt was authored.
+ * Strips markdown/HTML markers roughly (headings, emphasis, links,
+ * images, code ticks, lists) instead of publishing raw markdown into a
+ * SERP snippet, collapses whitespace, and truncates at a word boundary
+ * to `maxLength` characters. Returns `null` when the body has no text.
+ */
+export function excerptFromBody(
+  body: string,
+  maxLength = 160,
+): string | null {
+  const text = body
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/[*_`>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return null;
+  if (text.length <= maxLength) return text;
+
+  const cut = text.slice(0, maxLength);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 40 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+/**
+ * The description to publish for an article: the authored excerpt when
+ * present, otherwise a generated plain-text excerpt from the body in the
+ * served locale (falling back to the other language's body).
+ */
+export function localizedDescription(
+  article: LocalizedArticleFields,
+  locale: Locale,
+): string | undefined {
+  const excerpt = localizedExcerpt(article, locale);
+  if (excerpt) return excerpt;
+  const primary = locale === 'en' ? article.bodyEn : article.bodyAr;
+  const fallback = locale === 'en' ? article.bodyAr : article.bodyEn;
+  return excerptFromBody(primary ?? '') ?? excerptFromBody(fallback ?? '') ?? undefined;
+}

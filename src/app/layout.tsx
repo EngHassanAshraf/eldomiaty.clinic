@@ -57,6 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
       languages: {
         ar: SITE_URL,
         en: `${SITE_URL}?lang=en`,
+        "x-default": SITE_URL,
       },
     },
     openGraph: {

@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma/client';
 import { headers } from 'next/headers';
 import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
 import { parseLocale } from '@/lib/locale';
-import { hasEnglishBody, localizedExcerpt, localizedTitle } from '@/lib/articles-localization';
+import { hasEnglishBody, localizedDescription, localizedTitle } from '@/lib/articles-localization';
 import { notFound } from 'next/navigation';
 import { permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -84,7 +84,7 @@ export async function generateMetadata({
 
   const hasEnglish = hasEnglishBody(article);
   const title = localizedTitle(article, locale);
-  const description = localizedExcerpt(article, locale) ?? undefined;
+  const description = localizedDescription(article, locale);
 
   const base = SITE_URL;
   const cleanUrl = `${base}/articles/${article.slug}`;
@@ -168,17 +168,19 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
     dateModified: article.updatedAt.toISOString(),
     inLanguage: locale === "en" ? "en" : "ar-EG",
     author: {
-      "@type": "Organization",
-      name: "عيادة دكتور محمد الدمياطي",
+      "@type": "Person",
+      "@id": `${SITE_URL}/#doctor`,
+      name: "د. محمد الدمياطي",
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
+      "@id": `${SITE_URL}/#clinic`,
       name: "عيادة دكتور محمد الدمياطي",
       url: SITE_URL,
     },
-    ...(localizedExcerpt(article, locale)
-      ? { description: localizedExcerpt(article, locale) }
+    ...(localizedDescription(article, locale)
+      ? { description: localizedDescription(article, locale) }
       : {}),
   };
 

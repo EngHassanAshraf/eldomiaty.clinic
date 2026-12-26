@@ -67,7 +67,14 @@ export async function generateMetadata({
   return {
     title,
     description: t.articlesDescription,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      languages: {
+        ar: page > 1 ? `${SITE_BASE}/articles?page=${page}` : `${SITE_BASE}/articles`,
+        en: page > 1 ? `${SITE_BASE}/articles?page=${page}&lang=en` : `${SITE_BASE}/articles?lang=en`,
+        "x-default": page > 1 ? `${SITE_BASE}/articles?page=${page}` : `${SITE_BASE}/articles`,
+      },
+    },
     openGraph: {
       title,
       description: t.articlesDescription,

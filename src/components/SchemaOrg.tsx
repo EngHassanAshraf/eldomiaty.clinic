@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/site";
+import { CLINIC } from "@/lib/data";
 
 export default function SchemaOrg() {
   const schema = {
@@ -9,8 +10,20 @@ export default function SchemaOrg() {
         "@id": `${SITE_URL}/#clinic`,
         name: "عيادة دكتور محمد الدمياطي للنساء والتوليد",
         url: SITE_URL,
-        telephone: "+201066746007",
-        email: "m.a.eldomiaty@gmail.com",
+        telephone: CLINIC.whatsapp,
+        email: CLINIC.email,
+        // Branch coordinates already maintained for the map (data.ts
+        // locations[]), surfaced here so local search can place the
+        // clinic without a second copy drifting. Order matches the
+        // address[] entries below (ids 1-4).
+        location: CLINIC.locations.map((loc) => ({
+          "@type": "Place",
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: loc.lat,
+            longitude: loc.lng,
+          },
+        })),
         description:
           "عيادة متخصصة في أمراض النساء والتوليد والحقن المجهرى والمناظير بالقاهرة",
         medicalSpecialty: "Obstetrics and Gynecology",
