@@ -17,6 +17,7 @@ import { ClinicProvider } from '@/lib/ClinicContext';
 import { getSystemSettingCached, parseMaintenanceMode } from '@/lib/settings/system-settings';
 import { resolveMaintenance } from '@/lib/settings/maintenance';
 import MaintenancePage from '@/app/maintenance/page';
+import { SITE_URL } from '@/lib/site';
 
 const tajawal = Tajawal({
   subsets: ['arabic', 'latin'],
@@ -48,14 +49,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = UI[locale];
 
   return {
+    metadataBase: new URL(SITE_URL),
     title: t.siteTitle,
     description: t.siteDescription,
+    alternates: {
+      canonical: SITE_URL,
+      languages: {
+        ar: SITE_URL,
+        en: `${SITE_URL}?lang=en`,
+      },
+    },
     openGraph: {
       title: t.siteTitle,
       description: t.siteDescription,
       locale: locale === 'en' ? 'en_US' : 'ar_EG',
       type: 'website',
-      url: 'https://eldomiaty.clinic',
+      url: SITE_URL,
     },
     twitter: {
       card: 'summary',

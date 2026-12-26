@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * `robots.txt`.
@@ -33,7 +34,7 @@ import type { MetadataRoute } from "next";
  * from an index requires a manual request to the search engine.
  */
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://eldomiaty.clinic";
+  const baseUrl = SITE_URL;
 
   return {
     rules: [

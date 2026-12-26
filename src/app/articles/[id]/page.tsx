@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import ArticleDetailContent from './article-detail-content';
+import { SITE_URL } from '@/lib/site';
 
 /**
  * The public article detail page.
@@ -85,7 +86,7 @@ export async function generateMetadata({
   const title = localizedTitle(article, locale);
   const description = localizedExcerpt(article, locale) ?? undefined;
 
-  const base = 'https://eldomiaty.clinic';
+  const base = SITE_URL;
   const cleanUrl = `${base}/articles/${article.slug}`;
 
   return {
@@ -169,12 +170,12 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
     author: {
       "@type": "Organization",
       name: "عيادة دكتور محمد الدمياطي",
-      url: "https://eldomiaty.clinic",
+      url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       name: "عيادة دكتور محمد الدمياطي",
-      url: "https://eldomiaty.clinic",
+      url: SITE_URL,
     },
     ...(localizedExcerpt(article, locale)
       ? { description: localizedExcerpt(article, locale) }

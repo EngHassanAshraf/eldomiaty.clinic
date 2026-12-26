@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
+import { SITE_HOST, SITE_WWW_HOST } from "./src/lib/site";
 
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "eldomiaty.clinic" },
-      { protocol: "https", hostname: "www.eldomiaty.clinic" },
+      { protocol: "https", hostname: SITE_HOST },
+      { protocol: "https", hostname: SITE_WWW_HOST },
     ],
   },
   allowedDevOrigins: ["127.0.0.1", "localhost"],

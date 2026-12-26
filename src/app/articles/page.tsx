@@ -5,6 +5,7 @@ import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server
 import { parseLocale } from '@/lib/locale';
 import { UI } from '@/lib/i18n';
 import ArticlesListContent from './articles-list-content';
+import { SITE_URL } from '@/lib/site';
 
 /**
  * The public article list.
@@ -31,7 +32,7 @@ import ArticlesListContent from './articles-list-content';
 
 const PAGE_SIZE = 12;
 
-const SITE_BASE = 'https://eldomiaty.clinic';
+const SITE_BASE = SITE_URL;
 
 /**
  * Index metadata for the article list. Previously this page inherited the

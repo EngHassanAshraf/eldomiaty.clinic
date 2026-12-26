@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma/client";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * `sitemap.xml`.
@@ -34,7 +35,7 @@ import { prisma } from "@/lib/prisma/client";
  * what make the private areas private.
  */
 
-const BASE_URL = "https://eldomiaty.clinic";
+const BASE_URL = SITE_URL;
 
 /**
  * The public pages that do not depend on the database.

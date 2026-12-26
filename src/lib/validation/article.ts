@@ -10,6 +10,8 @@
  * turns a bad request into a 500.
  */
 
+import { SITE_HOST } from "../site";
+
 export interface ArticleFieldErrors {
   titleAr?: string;
   titleEn?: string;
@@ -46,7 +48,7 @@ const MAX_SLUG_LENGTH = 200;
 const MAX_COVER_URL_LENGTH = 1024;
 
 /** The clinic's own host. A cover image from anywhere else is rejected. */
-export const ALLOWED_COVER_HOST = "eldomiaty.clinic";
+export const ALLOWED_COVER_HOST = SITE_HOST;
 
 const SLUG_PATTERN = /^[a-z0-9-]{3,200}$/;
 

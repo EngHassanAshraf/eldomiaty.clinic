@@ -1,12 +1,14 @@
+import { SITE_URL } from "@/lib/site";
+
 export default function SchemaOrg() {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "MedicalClinic",
-        "@id": "https://eldomiaty.clinic/#clinic",
+        "@id": `${SITE_URL}/#clinic`,
         name: "عيادة دكتور محمد الدمياطي للنساء والتوليد",
-        url: "https://eldomiaty.clinic",
+        url: SITE_URL,
         telephone: "+201066746007",
         email: "m.a.eldomiaty@gmail.com",
         description:
@@ -62,9 +64,9 @@ export default function SchemaOrg() {
       },
       {
         "@type": "Physician",
-        "@id": "https://eldomiaty.clinic/#doctor",
+        "@id": `${SITE_URL}/#doctor`,
         name: "د. محمد الدمياطي",
-        url: "https://eldomiaty.clinic",
+        url: SITE_URL,
         telephone: "+201066746007",
         medicalSpecialty: "Obstetrics and Gynecology",
         alumniOf: {
@@ -81,7 +83,7 @@ export default function SchemaOrg() {
             name: "American Society for Reproductive Medicine",
           },
         ],
-        worksFor: { "@id": "https://eldomiaty.clinic/#clinic" },
+        worksFor: { "@id": `${SITE_URL}/#clinic` },
       },
     ],
   };
