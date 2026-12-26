@@ -8,6 +8,7 @@ export const PAYMENT_REQUEST_SELECT = {
   userId: true,
   method: true,
   status: true,
+  userNote: true,
   adminNotes: true,
   reviewedAt: true,
   createdAt: true,
@@ -19,6 +20,7 @@ export function toPaymentRequestRecord(
     userId: string;
     method: PaymentMethod;
     status: PaymentStatus;
+    userNote?: string | null;
     adminNotes: string | null;
     reviewedAt: Date | null;
     createdAt: Date;
@@ -31,6 +33,7 @@ export function toPaymentRequestRecord(
     userEmail: row.user?.email,
     method: row.method,
     status: row.status,
+    userNote: row.userNote ?? undefined,
     adminNotes: row.adminNotes ?? undefined,
     reviewedAt: row.reviewedAt?.toISOString(),
     createdAt: row.createdAt.toISOString(),

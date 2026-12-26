@@ -724,6 +724,8 @@ export const UI = {
       "سيتم تفعيل اشتراك المستخدم بعد الموافقة على الطلب.",
     rejectionWillDeclineRequest:
       "سيتم رفض طلب الدفع. يمكنك إضافة سبب اختياري للمستخدم.",
+    userNoteOptional: "ملاحظة (اختياري)",
+    userNotePlaceholder: "مثال: رقم مرجع التحويل…",
     adminNotesOptional: "ملاحظات الإدارة (اختياري)",
     adminNotePlaceholder: "ملاحظة للمستخدم...",
     rejectionReasonPlaceholder: "سبب الرفض...",
@@ -1193,6 +1195,8 @@ export const UI = {
       "The user will be able to access the paid content.",
     rejectionWillDeclineRequest:
       "The payment request will be declined. You can add an optional reason for the user.",
+    userNoteOptional: "Note (optional)",
+    userNotePlaceholder: "e.g. transfer reference number…",
     adminNotesOptional: "Admin notes (optional)",
     adminNotePlaceholder: "Note for user...",
     rejectionReasonPlaceholder: "Reason for rejection...",

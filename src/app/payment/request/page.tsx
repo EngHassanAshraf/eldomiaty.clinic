@@ -22,6 +22,7 @@ export default function PaymentRequestPage() {
   const [loadingMethods, setLoadingMethods] = useState(true);
   const [method, setMethod] = useState<PaymentMethod | ''>('');
   const [submitting, setSubmitting] = useState(false);
+  const [userNote, setUserNote] = useState('');
   const loadFailedMessage = t.paymentMethodsLoadFailed;
 
   useEffect(() => {
@@ -60,6 +61,7 @@ export default function PaymentRequestPage() {
     const formData = new FormData();
     formData.append('method', method);
     formData.append('screenshot', file);
+    if (userNote.trim()) formData.append('userNote', userNote.trim());
 
     setSubmitting(true);
     try {
@@ -136,6 +138,22 @@ export default function PaymentRequestPage() {
                   accept="image/jpeg,image/png,image/webp"
                   disabled={submitting}
                   className="text-sm text-[#6b4c4c] file:btn-rose file:text-xs file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:cursor-pointer"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="userNote" className="text-sm font-semibold text-[#2d1a1a]">
+                  {t.userNoteOptional}
+                </label>
+                <textarea
+                  id="userNote"
+                  value={userNote}
+                  onChange={(e) => setUserNote(e.target.value)}
+                  placeholder={t.userNotePlaceholder}
+                  rows={2}
+                  maxLength={1000}
+                  disabled={submitting}
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#fad4db]/60 bg-white text-sm text-[#2d1a1a] focus:outline-none focus:border-[#e8294a]/50 disabled:opacity-60"
                 />
               </div>
 

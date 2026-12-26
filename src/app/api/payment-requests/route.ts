@@ -43,6 +43,11 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const method = parsePaymentMethod(formData.get('method'));
     const screenshot = formData.get('screenshot');
+    // Optional patient note (e.g. transfer reference). Trimmed; empty
+    // after trimming is stored as a missing note, never as "".
+    const rawNote = formData.get('userNote');
+    const userNote =
+      typeof rawNote === 'string' && rawNote.trim().length > 0 ? rawNote.trim() : null;
 
     if (!method) {
       return NextResponse.json({ error: 'Invalid payment method' }, { status: 400 });
@@ -71,6 +76,7 @@ export async function POST(req: NextRequest) {
         method,
         screenshotUrl: 'pending',
         status: PaymentStatus.PENDING,
+        userNote,
       },
     });
     requestId = record.id;

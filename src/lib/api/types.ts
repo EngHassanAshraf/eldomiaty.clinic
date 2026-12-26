@@ -56,6 +56,7 @@ export interface PaymentRequestRecord {
   status: PaymentStatus;
   createdAt: string;
   reviewedAt?: string;
+  userNote?: string;
   adminNotes?: string;
 }
 

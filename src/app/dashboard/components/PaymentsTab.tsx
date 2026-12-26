@@ -117,6 +117,7 @@ export default function PaymentsTab() {
                 <th className="text-right py-3 px-4 font-semibold text-[#6b4c4c]">{t.paymentMethod}</th>
                 <th className="text-right py-3 px-4 font-semibold text-[#6b4c4c]">{t.paymentStatus}</th>
                 <th className="text-right py-3 px-4 font-semibold text-[#6b4c4c]">{t.date}</th>
+                <th className="text-right py-3 px-4 font-semibold text-[#6b4c4c]">{t.userNoteOptional}</th>
                 <th className="text-right py-3 px-4 font-semibold text-[#6b4c4c]">{t.notes}</th>
                 <th className="text-right py-3 px-4 font-semibold text-[#6b4c4c]">{t.actions}</th>
               </tr>
@@ -135,6 +136,15 @@ export default function PaymentsTab() {
                 </td>
                 <td className="py-3 px-4 text-[#8a6a6a] text-xs">
                   {new Date(r.createdAt).toLocaleDateString('ar-EG')}
+                </td>
+                <td className="py-3 px-4 text-[#8a6a6a] text-xs max-w-[200px]">
+                  {r.userNote ? (
+                    <span className="line-clamp-2" title={r.userNote}>
+                      {r.userNote}
+                    </span>
+                  ) : (
+                    <span className="text-[#c4a0a0]">—</span>
+                  )}
                 </td>
                 <td className="py-3 px-4 text-[#8a6a6a] text-xs max-w-[200px]">
                   {r.adminNotes ? (

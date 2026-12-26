@@ -130,6 +130,10 @@ model PaymentRequest {
   /// Supabase Storage object key/path — signed URLs generated at read time.
   screenshotUrl String        @map("screenshot_url") @db.VarChar(1024)
   status        PaymentStatus @default(PENDING)
+  /// Optional note from the patient submitting the request (e.g. transfer
+  /// reference). Nullable — requests submitted before this field existed
+  /// have none.
+  userNote      String?       @map("user_note") @db.Text
   adminNotes         String?       @map("admin_notes") @db.Text
   reviewedAt         DateTime?     @map("reviewed_at")
   reviewedByAdminId  String?       @map("reviewed_by_admin_id")
