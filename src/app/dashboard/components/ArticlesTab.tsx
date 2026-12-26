@@ -391,6 +391,7 @@ export default function ArticlesTab() {
                         setEditor({ ...editor, titleAr: e.target.value })
                       }
                       className="editor-input"
+                      dir="rtl"
                     />
                   </Field>
 
