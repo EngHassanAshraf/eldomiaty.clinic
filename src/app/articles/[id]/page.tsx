@@ -99,6 +99,8 @@ export async function generateMetadata({
         // Advertising a language variant that 404s is worse than not
         // advertising it.
         ...(hasEnglish ? { en: `${cleanUrl}?lang=en` } : {}),
+        // x-default for undefined / unmatched locales.
+        "x-default": cleanUrl,
       },
     },
     openGraph: {
@@ -124,6 +126,14 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
   const { id } = await params;
   const { lang } = await searchParams;
 
+  const headersList = await headers();
+  const locale =
+    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
+    (await resolveRequestLocale(
+      new URLSearchParams(lang ? `lang=${lang}` : ''),
+      headersList.get('accept-language'),
+    ));
+
   const article = await findArticle(id);
 
   if (!article) {
@@ -146,9 +156,39 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
   // The visible body renders client-side from `useLocale()` so it follows
   // the navbar switcher instantly (see ArticleDetailContent). Dates cross
   // the server/client boundary as ISO strings.
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: localizedTitle(article, locale),
+    ...(article.coverImageUrl
+      ? { image: [{ "@type": "ImageObject", url: article.coverImageUrl }] }
+      : {}),
+    datePublished: article.publishedAt?.toISOString(),
+    dateModified: article.updatedAt.toISOString(),
+    inLanguage: locale === "en" ? "en" : "ar-EG",
+    author: {
+      "@type": "Organization",
+      name: "عيادة دكتور محمد الدمياطي",
+      url: "https://eldomiaty.clinic",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "عيادة دكتور محمد الدمياطي",
+      url: "https://eldomiaty.clinic",
+    },
+    ...(localizedExcerpt(article, locale)
+      ? { description: localizedExcerpt(article, locale) }
+      : {}),
+  };
+
   return (
-    <ArticleDetailContent
-      article={{
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <ArticleDetailContent
+        article={{
         id: article.id,
         slug: article.slug,
         titleAr: article.titleAr,
@@ -158,8 +198,9 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
         bodyAr: article.bodyAr,
         bodyEn: article.bodyEn,
         coverImageUrl: article.coverImageUrl,
-        publishedAt: article.publishedAt ? article.publishedAt.toISOString() : null,
-      }}
-    />
+          publishedAt: article.publishedAt ? article.publishedAt.toISOString() : null,
+        }}
+      />
+    </>
   );
 }

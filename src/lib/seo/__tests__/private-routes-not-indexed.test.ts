@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 
@@ -27,6 +27,9 @@ const PRIVATE_PREFIXES = [
 
 /** The paths that carry a single-use token. */
 const TOKEN_PATHS = ['/reset-password', '/verify-email', '/forgot-password'];
+
+/** Public paths that must stay crawlable but must not be listed. */
+const NON_INDEXABLE_PUBLIC_PATHS = ['/appointments', '/login', '/register'];
 
 describe('robots.txt', () => {
   const rules = robots().rules as unknown as {
@@ -65,7 +68,13 @@ describe('robots.txt', () => {
 });
 
 describe('sitemap.xml', () => {
-  const entries = sitemap();
+  let entries: Awaited<ReturnType<typeof sitemap>>;
+
+  beforeAll(async () => {
+    // The sitemap is async (published articles are read from the database);
+    // resolve it once for the whole suite.
+    entries = await sitemap();
+  });
 
   it('has at least one entry', () => {
     expect(entries.length).toBeGreaterThan(0);
@@ -85,6 +94,15 @@ describe('sitemap.xml', () => {
       const path = new URL(entry.url).pathname;
       for (const tokenPath of TOKEN_PATHS) {
         expect(path.startsWith(tokenPath)).toBe(false);
+      }
+    }
+  });
+
+  it('omits the noindex public pages', () => {
+    for (const entry of entries) {
+      const path = new URL(entry.url).pathname;
+      for (const path_ of NON_INDEXABLE_PUBLIC_PATHS) {
+        expect(path === path_ || path.startsWith(`${path_}/`)).toBe(false);
       }
     }
   });
