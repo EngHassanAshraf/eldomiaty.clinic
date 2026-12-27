@@ -516,6 +516,9 @@ export const UI = {
     breadcrumb: "مسار التنقل",
     pagination: "تصفح الصفحات",
     home: "الرئيسية",
+    articleAuthor: "بقلم د. محمد الدمياطي",
+    articlePublishedOn: "نُشر في",
+    articleUpdatedOn: "آخر تحديث في",
     // Admin articles tab
     articlesManagement: "إدارة المقالات",
     newArticle: "مقال جديد",
@@ -981,6 +984,9 @@ export const UI = {
     breadcrumb: "Breadcrumb",
     pagination: "Pagination",
     home: "Home",
+    articleAuthor: "By Dr. Mohamed Eldomiaty",
+    articlePublishedOn: "Published",
+    articleUpdatedOn: "Last updated",
     // Admin articles tab
     articlesManagement: "Articles Management",
     newArticle: "New Article",

@@ -81,11 +81,20 @@ export async function generateMetadata({
       locale: locale === 'en' ? 'en_US' : 'ar_EG',
       type: 'website',
       url: canonical,
+      images: [
+        {
+          url: `${SITE_BASE}/images/og-default.jpg`,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title,
       description: t.articlesDescription,
+      images: [`${SITE_BASE}/images/og-default.jpg`],
     },
   };
 }

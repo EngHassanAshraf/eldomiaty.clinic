@@ -42,6 +42,7 @@ export interface ArticleDetailArticle {
   bodyEn: string | null;
   coverImageUrl: string | null;
   publishedAt: string | null;
+  updatedAt: string | null;
 }
 
 export default function ArticleDetailContent({ article }: { article: ArticleDetailArticle }) {
@@ -86,11 +87,27 @@ export default function ArticleDetailContent({ article }: { article: ArticleDeta
           {excerpt ? (
             <p className="mt-3 text-base leading-8 text-[#6b4c4c]">{excerpt}</p>
           ) : null}
-          {article.publishedAt ? (
-            <p className="mt-2 text-sm text-[#8a6a6a]" dir="ltr">
-              {new Date(article.publishedAt).toLocaleDateString(localizedDateTag(locale))}
-            </p>
-          ) : null}
+          <p className="mt-2 text-sm text-[#8a6a6a]">
+            {t.articleAuthor}
+            {article.publishedAt ? (
+              <>
+                {' · '}
+                {t.articlePublishedOn}{' '}
+                <time dateTime={article.publishedAt}>
+                  {new Date(article.publishedAt).toLocaleDateString(localizedDateTag(locale))}
+                </time>
+              </>
+            ) : null}
+            {article.updatedAt && article.updatedAt !== article.publishedAt ? (
+              <>
+                {' · '}
+                {t.articleUpdatedOn}{' '}
+                <time dateTime={article.updatedAt}>
+                  {new Date(article.updatedAt).toLocaleDateString(localizedDateTag(locale))}
+                </time>
+              </>
+            ) : null}
+          </p>
         </header>
 
         {article.coverImageUrl ? (

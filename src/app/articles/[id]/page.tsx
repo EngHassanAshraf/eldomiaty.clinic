@@ -88,6 +88,9 @@ export async function generateMetadata({
 
   const base = SITE_URL;
   const cleanUrl = `${base}/articles/${article.slug}`;
+  // Cover image when authored, otherwise the shared default so every
+  // article shares with a large card instead of a text-only snippet.
+  const ogImage = article.coverImageUrl ?? `${base}/images/og-default.jpg`;
 
   return {
     title,
@@ -112,13 +115,13 @@ export async function generateMetadata({
       publishedTime: article.publishedAt?.toISOString(),
       modifiedTime: article.updatedAt.toISOString(),
       locale: locale === 'en' ? 'en_US' : 'ar_EG',
-      ...(article.coverImageUrl ? { images: [{ url: article.coverImageUrl, alt: title }] } : {}),
+      images: [{ url: ogImage, alt: title }],
     },
     twitter: {
-      card: article.coverImageUrl ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title,
       description,
-      ...(article.coverImageUrl ? { images: [article.coverImageUrl] } : {}),
+      images: [ogImage],
     },
   };
 }
@@ -157,13 +160,17 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
   // The visible body renders client-side from `useLocale()` so it follows
   // the navbar switcher instantly (see ArticleDetailContent). Dates cross
   // the server/client boundary as ISO strings.
+  const cleanUrl = `${SITE_URL}/articles/${article.slug}`;
+  const ogImage = article.coverImageUrl ?? `${SITE_URL}/images/og-default.jpg`;
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": locale === "en" && article.bodyEn ? `${cleanUrl}?lang=en` : cleanUrl,
+    },
     headline: localizedTitle(article, locale),
-    ...(article.coverImageUrl
-      ? { image: [{ "@type": "ImageObject", url: article.coverImageUrl }] }
-      : {}),
+    image: [{ "@type": "ImageObject", url: ogImage }],
     datePublished: article.publishedAt?.toISOString(),
     dateModified: article.updatedAt.toISOString(),
     inLanguage: locale === "en" ? "en" : "ar-EG",
@@ -178,6 +185,10 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
       "@id": `${SITE_URL}/#clinic`,
       name: "عيادة دكتور محمد الدمياطي",
       url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/images/new-logo.png`,
+      },
     },
     ...(localizedDescription(article, locale)
       ? { description: localizedDescription(article, locale) }
@@ -202,6 +213,7 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
         bodyEn: article.bodyEn,
         coverImageUrl: article.coverImageUrl,
           publishedAt: article.publishedAt ? article.publishedAt.toISOString() : null,
+          updatedAt: article.updatedAt.toISOString(),
         }}
       />
     </>

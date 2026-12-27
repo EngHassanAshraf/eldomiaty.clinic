@@ -39,8 +39,10 @@ const tajawal = Tajawal({
 //   server-side by design).
 // - No `keywords` meta (ignored by search engines) and no unverifiable
 //   superlative in the title — this is YMYL health content.
-// - No OG image yet: a default 1200x630 asset is a Phase-2 follow-up
-//   (article pages already pass their cover image when present).
+// - Default OG image: `/images/og-default.jpg` (1200x630 crop of the
+//   doctor photo, built once and committed) so pages without their own
+//   image still share with a large card. Article pages override it with
+//   their cover image when present.
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
   const locale =
@@ -66,11 +68,20 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: locale === 'en' ? 'en_US' : 'ar_EG',
       type: 'website',
       url: SITE_URL,
+      images: [
+        {
+          url: `${SITE_URL}/images/og-default.jpg`,
+          width: 1200,
+          height: 630,
+          alt: t.siteTitle,
+        },
+      ],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: t.siteTitle,
       description: t.siteDescription,
+      images: [`${SITE_URL}/images/og-default.jpg`],
     },
     other: {
       'facebook-domain-verification': 'xa02iv91mjo5zf10kvd45x3vqis2vf',
