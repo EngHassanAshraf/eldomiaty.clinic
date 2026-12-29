@@ -13,9 +13,9 @@ export interface ArticleSummary {
   id: string;
   slug: string;
   titleAr: string;
-  titleEn: string | null;
+  titleEn: string;
   excerptAr: string | null;
-  excerptEn: string | null;
+  excerptEn: string;
   coverImageUrl: string | null;
   isPublished: boolean;
   publishedAt: string | null;
@@ -28,7 +28,7 @@ export interface ArticleSummary {
 
 export interface ArticleDetail extends ArticleSummary {
   bodyAr: string;
-  bodyEn: string | null;
+  bodyEn: string;
 }
 
 export interface ArticleListResponse {
@@ -40,11 +40,11 @@ export interface ArticleListResponse {
 
 export interface ArticleInput {
   titleAr: string;
-  titleEn?: string | null;
+  titleEn: string;
   excerptAr?: string | null;
-  excerptEn?: string | null;
+  excerptEn: string;
   bodyAr: string;
-  bodyEn?: string | null;
+  bodyEn: string;
   slug?: string | null;
   coverImageUrl?: string | null;
   isPublished?: boolean;
@@ -77,6 +77,22 @@ export const articlesApi = {
 
   remove: (id: string) =>
     apiFetch<void>(`/articles/${id}`, {
+      method: "DELETE",
+    }),
+
+  /** Uploads a cover image; returns the storage path to store on the article. */
+  uploadCover: (file: File) => {
+    const form = new FormData();
+    form.set("file", file);
+    return apiFetch<{ path: string; url: string | null }>("/articles/cover", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  /** Deletes a previously uploaded (not yet saved) cover object. */
+  deleteCover: (path: string) =>
+    apiFetch<void>(`/articles/cover?path=${encodeURIComponent(path)}`, {
       method: "DELETE",
     }),
 };

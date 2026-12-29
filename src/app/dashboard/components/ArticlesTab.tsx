@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import Image from "next/image";
+import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import {
   articlesApi,
   type ArticleInput,
@@ -71,6 +72,33 @@ export default function ArticlesTab() {
     useState<ArticleSummary | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Cover picker state. `coverImageUrl` in the editor holds the storage
+  // path for a fresh upload (or the resolved URL of an existing cover);
+  // `uploadedCoverPath` tracks a not-yet-saved upload so it can be
+  // deleted from storage if the editor is closed/replaced first.
+  const coverFileRef = useRef<HTMLInputElement | null>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
+  const [coverError, setCoverError] = useState<string | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [uploadedCoverPath, setUploadedCoverPath] = useState<string | null>(null);
+
+  const resetCoverState = useCallback(() => {
+    setCoverUploading(false);
+    setCoverError(null);
+    setCoverPreview(null);
+    setUploadedCoverPath(null);
+  }, []);
+
+  const closeEditor = useCallback(
+    (discardUpload = true) => {
+      if (discardUpload && uploadedCoverPath) {
+        void articlesApi.deleteCover(uploadedCoverPath).catch(() => {});
+      }
+      resetCoverState();
+      setEditor(null);
+    },
+    [uploadedCoverPath, resetCoverState],
+  );
 
   const load = useCallback(async () => {
     try {
@@ -89,11 +117,14 @@ export default function ArticlesTab() {
 
   const openCreate = () => {
     setFieldErrors({});
+    resetCoverState();
     setEditor({ ...EMPTY_EDITOR });
   };
 
   const openEdit = async (article: ArticleSummary) => {
     setFieldErrors({});
+    resetCoverState();
+    setCoverPreview(article.coverImageUrl ?? null);
     setEditor({
       mode: "edit",
       id: article.id,
@@ -127,10 +158,11 @@ export default function ArticlesTab() {
     if (!(err instanceof ApiError) || !err.fields) return {};
     const map: Record<string, string> = {
       titleAr: t.errArticleTitleAr,
-      titleEn: t.errArticleTitleEn,
+      titleEn: t.errArticleTitleEnRequired,
       excerptAr: t.errArticleExcerpt,
-      excerptEn: t.errArticleExcerpt,
+      excerptEn: t.errArticleExcerptEnRequired,
       bodyAr: t.errArticleBodyAr,
+      bodyEn: t.errArticleBodyEn,
       slug:
         err.statusCode === 409
           ? t.errArticleSlugTaken
@@ -141,6 +173,46 @@ export default function ArticlesTab() {
     for (const key of Object.keys(err.fields))
       out[key] = map[key] ?? t.errArticleFixFields;
     return out;
+  };
+
+  const COVER_MAX_BYTES = 5 * 1024 * 1024;
+  const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+  const handleCoverFile = async (file: File | undefined) => {
+    if (!file) return;
+    setCoverError(null);
+    if (!COVER_TYPES.includes(file.type)) {
+      setCoverError(t.coverInvalidType);
+      return;
+    }
+    if (file.size > COVER_MAX_BYTES) {
+      setCoverError(t.coverTooLarge);
+      return;
+    }
+    setCoverUploading(true);
+    try {
+      if (uploadedCoverPath) {
+        await articlesApi.deleteCover(uploadedCoverPath).catch(() => {});
+      }
+      const { path, url } = await articlesApi.uploadCover(file);
+      setUploadedCoverPath(path);
+      setCoverPreview(url);
+      setEditor((prev) => (prev ? { ...prev, coverImageUrl: path } : prev));
+    } catch {
+      setCoverError(t.coverUploadFailed);
+    } finally {
+      setCoverUploading(false);
+    }
+  };
+
+  const removeCover = async () => {
+    if (uploadedCoverPath) {
+      await articlesApi.deleteCover(uploadedCoverPath).catch(() => {});
+      setUploadedCoverPath(null);
+    }
+    setCoverPreview(null);
+    setCoverError(null);
+    setEditor((prev) => (prev ? { ...prev, coverImageUrl: "" } : prev));
   };
 
   const save = async () => {
@@ -157,7 +229,15 @@ export default function ArticlesTab() {
     if (!editor.titleAr.trim() || editor.titleAr.trim().length > 300) {
       errors.titleAr = t.errArticleTitleAr;
     }
+    if (!editor.titleEn.trim() || editor.titleEn.trim().length > 300) {
+      errors.titleEn = t.errArticleTitleEnRequired;
+    }
+    if (!editor.excerptEn.trim() || editor.excerptEn.trim().length > 600) {
+      errors.excerptEn = t.errArticleExcerptEnRequired;
+    }
     if (!editor.bodyAr.trim()) errors.bodyAr = t.errArticleBodyAr;
+    if (!editor.bodyEn.trim()) errors.bodyEn = t.errArticleBodyEn;
+    if (coverUploading) return;
     if (slugChanged && slug && !SLUG_PATTERN.test(slug))
       errors.slug = t.errArticleSlugInvalid;
 
@@ -169,11 +249,11 @@ export default function ArticlesTab() {
 
     const payload: ArticleInput = {
       titleAr: editor.titleAr.trim(),
-      titleEn: editor.titleEn.trim() || null,
+      titleEn: editor.titleEn.trim(),
       excerptAr: editor.excerptAr.trim() || null,
-      excerptEn: editor.excerptEn.trim() || null,
+      excerptEn: editor.excerptEn.trim(),
       bodyAr: editor.bodyAr.trim(),
-      bodyEn: editor.bodyEn.trim() || null,
+      bodyEn: editor.bodyEn.trim(),
       slug: slugChanged ? slug || null : undefined,
       coverImageUrl: editor.coverImageUrl.trim() || null,
       isPublished: editor.isPublished,
@@ -190,7 +270,7 @@ export default function ArticlesTab() {
         await articlesApi.update(editor.id, payload);
         toast.success(t.articleUpdated);
       }
-      setEditor(null);
+      closeEditor(false);
       await load();
     } catch (err) {
       const fields = fieldMessages(err);
@@ -474,17 +554,65 @@ export default function ArticlesTab() {
 
                   <Field
                     label={t.coverImageUrl}
-                    error={fieldErrors.coverImageUrl}
+                    error={coverError ?? fieldErrors.coverImageUrl}
                   >
-                    <input
-                      type="text"
-                      value={editor.coverImageUrl}
-                      onChange={(e) =>
-                        setEditor({ ...editor, coverImageUrl: e.target.value })
-                      }
-                      className="editor-input"
-                      dir="ltr"
-                    />
+                    <div className="flex flex-col gap-2">
+                      {coverPreview ? (
+                        <div className="relative h-40 w-full max-w-xs overflow-hidden rounded-xl border border-[#fad4db]">
+                          <Image
+                            src={coverPreview}
+                            alt={t.coverImageUrl}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 320px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : null}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => coverFileRef.current?.click()}
+                          disabled={coverUploading}
+                          aria-busy={coverUploading}
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#fad4db] px-4 py-2 text-sm font-semibold text-[#c9184a] transition-colors hover:bg-[#fff0f3] disabled:opacity-60"
+                        >
+                          {coverUploading ? (
+                            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Upload size={16} aria-hidden="true" />
+                          )}
+                          {coverUploading
+                            ? t.coverUploading
+                            : coverPreview
+                              ? t.coverReplaceButton
+                              : t.coverUploadButton}
+                        </button>
+                        {coverPreview ? (
+                          <button
+                            type="button"
+                            onClick={() => void removeCover()}
+                            disabled={coverUploading}
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#fad4db] px-4 py-2 text-sm font-semibold text-[#8a6a6a] transition-colors hover:bg-[#fff0f3] disabled:opacity-60"
+                          >
+                            <Trash2 size={16} aria-hidden="true" />
+                            {t.coverRemoveButton}
+                          </button>
+                        ) : null}
+                      </div>
+                      <p className="text-xs text-[#8a6a6a]">{t.coverHint}</p>
+                      <input
+                        ref={coverFileRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        onChange={(e) => {
+                          void handleCoverFile(e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                    </div>
                   </Field>
                 </div>
 
@@ -503,15 +631,16 @@ export default function ArticlesTab() {
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
-                    onClick={() => setEditor(null)}
-                    className="rounded-xl border border-[#fad4db]/60 px-4 py-2 text-sm font-semibold text-[#6b4c4c]"
+                    onClick={() => closeEditor()}
+                    disabled={coverUploading}
+                    className="rounded-xl border border-[#fad4db]/60 px-4 py-2 text-sm font-semibold text-[#6b4c4c] disabled:opacity-60"
                   >
                     {t.cancel}
                   </button>
                   <button
                     type="button"
                     onClick={save}
-                    disabled={saving || bodyLoading}
+                    disabled={saving || bodyLoading || coverUploading}
                     className="grad-rose rounded-xl px-5 py-2 text-sm font-semibold text-white shadow-rose disabled:opacity-60"
                   >
                     {saving ? t.saving : t.save}
