@@ -1,8 +1,6 @@
 import { prisma } from '@/lib/prisma/client';
-import { headers } from 'next/headers';
-import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
-import { parseLocale } from '@/lib/locale';
-import { hasEnglishBody, localizedDescription, localizedTitle } from '@/lib/articles-localization';
+import type { Locale } from '@/lib/i18n';
+import { hasEnglishBody, localizedCoverAlt, localizedDescription, localizedTitle } from '@/lib/articles-localization';
 import { notFound } from 'next/navigation';
 import { permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -30,8 +28,12 @@ import { resolveArticleCoverUrl } from '@/lib/storage/article-covers';
 const _PAGE_SIZE = 12;
 
 interface RouteProps {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ lang?: string }>;
+  params: Promise<{ lang: string; id: string }>;
+}
+
+/** Absolute article URL under a locale prefix. */
+function articleUrl(locale: Locale, slug: string): string {
+  return `${SITE_URL}/${locale}/articles/${slug}`;
 }
 
 /**
@@ -53,6 +55,8 @@ async function findArticle(id: string) {
       bodyAr: true,
       bodyEn: true,
       coverImageUrl: true,
+      coverImageAltAr: true,
+      coverImageAltEn: true,
       publishedAt: true,
       updatedAt: true,
       viewCount: true,
@@ -62,10 +66,9 @@ async function findArticle(id: string) {
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: RouteProps): Promise<Metadata> {
-  const { id } = await params;
-  const { lang } = await searchParams;
+  const { lang, id } = await params;
+  const locale: Locale = lang === 'en' ? 'en' : 'ar';
 
   const article = await findArticle(id);
 
@@ -75,20 +78,12 @@ export async function generateMetadata({
     return { title: 'Article', robots: { index: false, follow: false } };
   }
 
-  const headersList = await headers();
-  const locale =
-    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
-    (await resolveRequestLocale(
-      new URLSearchParams(lang ? `lang=${lang}` : ''),
-      headersList.get('accept-language')
-    ));
-
   const hasEnglish = hasEnglishBody(article);
   const title = localizedTitle(article, locale);
   const description = localizedDescription(article, locale);
 
   const base = SITE_URL;
-  const cleanUrl = `${base}/articles/${article.slug}`;
+  const cleanUrl = articleUrl(locale, article.slug);
   // Cover image when authored (stored paths resolve to public URLs),
   // otherwise the shared default so every article shares with a large
   // card instead of a text-only snippet.
@@ -102,13 +97,14 @@ export async function generateMetadata({
     alternates: {
       canonical: cleanUrl,
       languages: {
-        ar: cleanUrl,
-        // The English variant exists **only** when there is an English body.
-        // Advertising a language variant that 404s is worse than not
-        // advertising it.
-        ...(hasEnglish ? { en: `${cleanUrl}?lang=en` } : {}),
+        ar: articleUrl('ar', article.slug),
+        // The English variant exists **only** when there is an English
+        // body. Advertising a variant that redirects is worse than not
+        // advertising it. (New articles always have one — the columns
+        // are NOT NULL — this guards any legacy empty body.)
+        ...(hasEnglish ? { en: articleUrl('en', article.slug) } : {}),
         // x-default for undefined / unmatched locales.
-        "x-default": cleanUrl,
+        "x-default": articleUrl('ar', article.slug),
       },
     },
     openGraph: {
@@ -119,7 +115,7 @@ export async function generateMetadata({
       publishedTime: article.publishedAt?.toISOString(),
       modifiedTime: article.updatedAt.toISOString(),
       locale: locale === 'en' ? 'en_US' : 'ar_EG',
-      images: [{ url: ogImage, alt: title }],
+      images: [{ url: ogImage, alt: localizedCoverAlt(article, locale) }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -130,17 +126,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function ArticlePage({ params, searchParams }: RouteProps) {
-  const { id } = await params;
-  const { lang } = await searchParams;
-
-  const headersList = await headers();
-  const locale =
-    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
-    (await resolveRequestLocale(
-      new URLSearchParams(lang ? `lang=${lang}` : ''),
-      headersList.get('accept-language'),
-    ));
+export default async function ArticlePage({ params }: RouteProps) {
+  const { lang, id } = await params;
+  const locale: Locale = lang === 'en' ? 'en' : 'ar';
 
   const article = await findArticle(id);
 
@@ -148,23 +136,18 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
     notFound();
   }
 
-  // **The canonical redirects.** (Unchanged server-side decisions.)
-  //
-  // `?lang=ar` is the default, so it redirects to the clean URL.
-  if (lang === 'ar') {
-    permanentRedirect(`/articles/${article.slug}`);
+  // The English variant of a legacy article without an English body
+  // does not exist, so `/en/articles/<slug>` permanently redirects to
+  // the Arabic canonical instead of serving Arabic under an /en/ URL.
+  if (locale === 'en' && !article.bodyEn) {
+    permanentRedirect(`/ar/articles/${article.slug}`);
   }
 
-  // `?lang=en` without an English body redirects to the clean URL, because
-  // the English variant does not exist.
-  if (lang === 'en' && !article.bodyEn) {
-    permanentRedirect(`/articles/${article.slug}`);
-  }
-
-  // The visible body renders client-side from `useLocale()` so it follows
-  // the navbar switcher instantly (see ArticleDetailContent). Dates cross
-  // the server/client boundary as ISO strings.
-  const cleanUrl = `${SITE_URL}/articles/${article.slug}`;
+  // The visible body renders client-side from `useLocale()` (derived
+  // from the URL prefix) so it follows the navbar switcher instantly
+  // (see ArticleDetailContent). Dates cross the server/client boundary
+  // as ISO strings.
+  const cleanUrl = articleUrl(locale, article.slug);
   const ogImage =
     resolveArticleCoverUrl(article.coverImageUrl) ??
     `${SITE_URL}/images/og-default.jpg`;
@@ -173,7 +156,7 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
     "@type": "Article",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": locale === "en" && article.bodyEn ? `${cleanUrl}?lang=en` : cleanUrl,
+      "@id": cleanUrl,
     },
     headline: localizedTitle(article, locale),
     image: [{ "@type": "ImageObject", url: ogImage }],
@@ -218,6 +201,8 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
         bodyAr: article.bodyAr,
         bodyEn: article.bodyEn,
         coverImageUrl: resolveArticleCoverUrl(article.coverImageUrl),
+        coverImageAltAr: article.coverImageAltAr,
+        coverImageAltEn: article.coverImageAltEn,
           publishedAt: article.publishedAt ? article.publishedAt.toISOString() : null,
           updatedAt: article.updatedAt.toISOString(),
         }}

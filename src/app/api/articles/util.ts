@@ -8,6 +8,8 @@ export const ARTICLE_SUMMARY_SELECT = {
   excerptAr: true,
   excerptEn: true,
   coverImageUrl: true,
+  coverImageAltAr: true,
+  coverImageAltEn: true,
   isPublished: true,
   publishedAt: true,
   viewCount: true,
@@ -31,6 +33,8 @@ type SummaryRow = {
   excerptAr: string | null;
   excerptEn: string;
   coverImageUrl: string | null;
+  coverImageAltAr: string | null;
+  coverImageAltEn: string | null;
   isPublished: boolean;
   publishedAt: Date | null;
   viewCount: number;

@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, BookOpen, MapPin, MessageCircle } from 'lucide-r
 import { UI } from '@/lib/i18n';
 import { useLocale } from '@/lib/LocaleContext';
 import { CLINIC } from '@/lib/data';
+import { localizedPublicPath } from '@/lib/locale';
 
 /**
  * The body of the custom 404 page (`src/app/not-found-content.tsx`).
@@ -36,14 +37,14 @@ export default function NotFoundContent() {
 
   const helpfulLinks = [
     {
-      href: '/articles',
+      href: localizedPublicPath('/articles', locale),
       icon: BookOpen,
       title: t.notFoundArticlesTitle,
       desc: t.notFoundArticlesDesc,
       external: false,
     },
     {
-      href: '/#branches',
+      href: localizedPublicPath('/#branches', locale),
       icon: MapPin,
       title: t.notFoundBranchesTitle,
       desc: t.notFoundBranchesDesc,
@@ -82,11 +83,11 @@ export default function NotFoundContent() {
           </p>
 
           <div className="flex flex-col items-stretch justify-center gap-3 pt-2 sm:flex-row sm:items-center">
-            <Link href="/" className="btn-primary min-h-12 w-full sm:w-auto">
+            <Link href={localizedPublicPath('/', locale)} className="btn-primary min-h-12 w-full sm:w-auto">
               <HomeArrow className="h-5 w-5 shrink-0" aria-hidden="true" />
               {t.notFoundHomeCta}
             </Link>
-            <Link href="/articles" className="btn-outline min-h-12 w-full sm:w-auto">
+            <Link href={localizedPublicPath('/articles', locale)} className="btn-outline min-h-12 w-full sm:w-auto">
               {t.notFoundArticlesCta}
             </Link>
           </div>

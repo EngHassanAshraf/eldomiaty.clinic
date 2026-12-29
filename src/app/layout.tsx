@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: SITE_URL,
       languages: {
         ar: SITE_URL,
-        en: `${SITE_URL}?lang=en`,
+        en: `${SITE_URL}/en`,
         "x-default": SITE_URL,
       },
     },

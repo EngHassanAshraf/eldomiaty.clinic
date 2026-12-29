@@ -17,6 +17,53 @@ export const LOCALE_COOKIE_NAME = 'locale';
 export const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 /**
+ * Whether a pathname belongs to the public, locale-prefixed surface
+ * (`/`, `/articles…`, `/appointments…`).Everything else (auth, patient
+ * areas, API) stays unprefixed and follows the locale cookie.
+ */
+export function isPublicPathname(pathname: string): boolean {
+  return (
+    pathname === '/' ||
+    pathname === '/articles' ||
+    pathname.startsWith('/articles/') ||
+    pathname === '/appointments' ||
+    pathname.startsWith('/appointments/')
+  );
+}
+
+/** The locale of an exact `/ar` or `/en` first segment, else `null`. */
+export function localeFromPathPrefix(pathname: string): Locale | null {
+  const seg = pathname.split('/')[1];
+  return seg === 'ar' || seg === 'en' ? seg : null;
+}
+
+/** Strips a valid locale prefix: `/en/articles/x` → `/articles/x`, `/en` → `/`. */
+export function stripLocalePrefix(pathname: string): string {
+  if (!localeFromPathPrefix(pathname)) return pathname;
+  const rest = '/' + pathname.split('/').slice(2).join('/');
+  return rest === '//' ? '/' : rest;
+}
+
+/**
+ * Prefixes a public path with the locale (`/articles` → `/en/articles`,
+ * `/#about` → `/en/#about`, `/` → `/en`). Non-public paths (private
+ * areas, auth, external/hash-only links) pass through unchanged, so it
+ * is safe to apply at any internal link site.
+ */
+export function localizedPublicPath(path: string, locale: Locale): string {
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('#')) return path;
+  const suffixIndex = path.search(/[?#]/);
+  const pathname = suffixIndex === -1 ? path : path.slice(0, suffixIndex);
+  const suffix = suffixIndex === -1 ? '' : path.slice(suffixIndex);
+  if (!isPublicPathname(pathname)) return path;
+  if (localeFromPathPrefix(pathname)) return path;
+  // Root keeps its slash before a hash (`/en/#about`), not before a query.
+  const middle =
+    pathname === '/' ? (suffix.startsWith('#') ? '/' : '') : pathname;
+  return `/${locale}${middle}${suffix}`;
+}
+
+/**
  * Parses a locale value, returning `null` for anything unrecognised.
  *
  * The value is matched loosely (`en-US` → `en`) because a browser header

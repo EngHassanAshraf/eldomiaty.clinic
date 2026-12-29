@@ -5,7 +5,8 @@ import Image from 'next/image';
 
 import { UI } from '@/lib/i18n';
 import { useLocale } from '@/lib/LocaleContext';
-import { localizedDateTag, localizedExcerpt, localizedTitle } from '@/lib/articles-localization';
+import { localizedCoverAlt, localizedDateTag, localizedExcerpt, localizedTitle } from '@/lib/articles-localization';
+import { localizedPublicPath } from '@/lib/locale';
 
 /**
  * The visible body of the public article list.
@@ -35,6 +36,8 @@ export interface ArticlesListArticle {
   excerptAr: string | null;
   excerptEn: string | null;
   coverImageUrl: string | null;
+  coverImageAltAr?: string | null;
+  coverImageAltEn?: string | null;
   publishedAt: string | null;
 }
 
@@ -75,7 +78,7 @@ export default function ArticlesListContent({ articles, totalPages, currentPage 
                     <div className="relative w-full h-44 shrink-0">
                       <Image
                         src={article.coverImageUrl}
-                        alt={title}
+                        alt={localizedCoverAlt(article, locale)}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover"
@@ -85,7 +88,7 @@ export default function ArticlesListContent({ articles, totalPages, currentPage 
 
                   <div className="p-5 flex flex-col flex-1">
                     <h2 className="text-lg font-bold text-[#2d1a1a] leading-snug">
-                      <Link href={`/articles/${article.slug}`} className="hover:text-[#e8294a]">
+                      <Link href={localizedPublicPath(`/articles/${article.slug}`, locale)} className="hover:text-[#e8294a]">
                         {title}
                       </Link>
                     </h2>
@@ -114,7 +117,7 @@ export default function ArticlesListContent({ articles, totalPages, currentPage 
             {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
               <Link
                 key={number}
-                href={`/articles?page=${number}`}
+                href={localizedPublicPath(`/articles?page=${number}`, locale)}
                 aria-current={number === currentPage ? 'page' : undefined}
                 className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold transition-all ${
                   number === currentPage

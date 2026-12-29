@@ -31,7 +31,9 @@ const adminLinks: NavbarLink[] = [
 
 export function getNavbarVariant(pathname: string, userRole?: User['role']): NavbarVariant {
     if (userRole === 'ADMIN') return 'admin';
-    if (pathname === '/' || pathname.startsWith('/#') || pathname === '') return 'landing';
+    // The homepage is locale-prefixed now (`/ar`, `/en`).
+    const bare = pathname === '/ar' || pathname === '/en' ? '/' : pathname;
+    if (bare === '/' || bare.startsWith('/#') || bare === '') return 'landing';
     return 'user';
 }
 

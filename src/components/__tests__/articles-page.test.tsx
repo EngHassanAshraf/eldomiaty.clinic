@@ -40,7 +40,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-import ArticlesPage from '../../app/articles/page';
+import ArticlesPage from '../../app/[lang]/articles/page';
 import { LocaleProvider } from '@/lib/LocaleContext';
 
 /** The list body is a client component reading `useLocale()`; wrap the
@@ -166,7 +166,7 @@ describe('the public article list', () => {
   });
 
   it('renders the Arabic title when the locale is Arabic', async () => {
-    const page = await ArticlesPage({ searchParams: Promise.resolve({ lang: 'ar' }) });
+    const page = await ArticlesPage({ searchParams: Promise.resolve({}) });
     renderList(page, 'ar');
 
     await waitFor(() => {

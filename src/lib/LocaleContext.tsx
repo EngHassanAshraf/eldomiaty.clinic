@@ -1,7 +1,8 @@
 "use client";
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import type { Locale } from "./i18n";
-import { LOCALE_COOKIE_NAME, parseLocale } from "./locale";
+import { LOCALE_COOKIE_NAME, localeFromPathPrefix, parseLocale } from "./locale";
 
 interface LocaleContextValue {
   locale: Locale;
@@ -16,22 +17,19 @@ const LocaleContext = createContext<LocaleContextValue>({
 /**
  * The locale context.
  *
- * The **server** resolves the initial locale (cookie → `?lang=` →
- * `Accept-Language` → Arabic) and passes it in. This component keeps it in
- * sync and persists a change.
+ * On public pages the **URL prefix** (`/ar/…`, `/en/…`) is the source of
+ * truth: this provider derives the locale from the pathname first, so a
+ * soft navigation between prefixes re-renders every consumer instantly.
+ * On the unprefixed surfaces (auth, patient areas) the server-resolved
+ * initial locale (cookie → legacy `?lang=` → `Accept-Language` → Arabic)
+ * seeds the state, and `setLocale` flips it in place.
  *
- * A change is persisted two ways, deliberately:
- *
- * - The **cookie** is the durable record. The server reads it on the next
- *   request, so the very next page load is server-rendered in the right
- *   language — no flash of the wrong one.
- * - The **`?lang=` query parameter** is updated in the address bar, so the
- *   URL is shareable and a link carries the language.
- *
- * The cookie is written through `document.cookie` rather than an API call,
- * because the change must take effect on the *current* page without a
- * round-trip. The `/api/locale` endpoint exists for the server-rendered
- * case, where there is no client yet.
+ * A change is persisted to the **cookie** — the durable record the
+ * server reads on the next request, so the very next page load is
+ * server-rendered in the right language with no flash of the wrong one.
+ * The cookie is written through `document.cookie` rather than an API
+ * call, because the change must take effect on the *current* page
+ * without a round-trip.
  */
 export function LocaleProvider({
   children,
@@ -40,12 +38,36 @@ export function LocaleProvider({
   children: ReactNode;
   initialLocale?: Locale;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const [stateLocale, setLocaleState] = useState<Locale>(initialLocale);
+  // `usePathname` throws outside an app-router tree (isolated unit tests
+  // render this provider bare); there the prefix simply does not apply.
+  let pathname: string | null = null;
+  try {
+    pathname = usePathname();
+  } catch {
+    pathname = null;
+  }
 
-  // Keep the context in step with the server-resolved value.
+  // The URL prefix is the source of truth on public pages: `/en/...`
+  // renders English regardless of cookie or state, and switching the
+  // prefix (a soft router navigation) re-renders every consumer here
+  // even though the root layout itself persists across the navigation.
+  const prefixLocale = pathname ? localeFromPathPrefix(pathname) : null;
+  const locale = prefixLocale ?? stateLocale;
+
+  // Keep the (unprefixed) state in step with the server-resolved value.
   useEffect(() => {
     setLocaleState(initialLocale);
   }, [initialLocale]);
+
+  // Keep the document element in step with the content. The server
+  // renders `<html lang dir>` once per request; a client-side language
+  // switch (link navigation or state toggle) must move them too, or
+  // assistive tech keeps the previous language and direction.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
@@ -54,18 +76,14 @@ export function LocaleProvider({
     const maxAge = 60 * 60 * 24 * 365;
     document.cookie = `${LOCALE_COOKIE_NAME}=${next}; path=/; max-age=${maxAge}; samesite=lax`;
 
-    // The shareable URL.
+    // Language no longer lives in the query string — on prefixed pages
+    // the switcher navigates instead, and on unprefixed pages a stale
+    // legacy `?lang=` is dropped so the URL stays canonical-clean.
     const url = new URL(window.location.href);
-    url.searchParams.set('lang', next);
-    window.history.replaceState({}, '', url);
-
-    // Keep the document element in step with the content. The server
-    // renders `<html lang dir>` once per request; without this the
-    // attribute keeps the previous language (and reading direction for
-    // assistive tech) until the next navigation, even though every
-    // client component already re-rendered in the new language.
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    if (url.searchParams.has('lang')) {
+      url.searchParams.delete('lang');
+      window.history.replaceState({}, '', url);
+    }
   }, []);
 
   return (

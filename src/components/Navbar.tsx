@@ -10,6 +10,7 @@ import { useClinic } from "@/lib/ClinicContext";
 import { UI } from "@/lib/i18n";
 import { useAuth } from "@/contexts/auth-context";
 import { getNavbarLinks, getNavbarVariant } from "@/components/navbar-config";
+import { localizedPublicPath } from "@/lib/locale";
 import { getAccountMenuItems } from "@/components/navbar-menu";
 import { getProfileDisplayName } from "@/lib/user";
 import { AccountDropdown } from "@/components/ui/AccountDropdown";
@@ -82,7 +83,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between px-4 sm:px-6 py-2.5">
 
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group" aria-label={clinic.name}>
+          <Link href={localizedPublicPath('/', locale)} className="flex items-center gap-2.5 shrink-0 group" aria-label={clinic.name}>
             <div className="relative w-20 h-20 rounded-full overflow-hidden ring-2 ring-[#E91E63]/20 group-hover:ring-[#E91E63]/50 transition-all duration-200">
               <Image src="/images/new-logo.png" alt={`شعار ${clinic.name}`} fill className="object-contain" priority />
             </div>
@@ -101,7 +102,7 @@ export default function Navbar() {
             {navLinks.map((link) => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={localizedPublicPath(link.href, locale)}
                 className="px-3.5 py-2 text-sm font-medium text-gray-600 rounded-full hover:text-[#E91E63] hover:bg-[#E91E63]/8 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#E91E63] focus-visible:outline-offset-2"
               >
                 {link.label[locale]}
@@ -243,7 +244,7 @@ export default function Navbar() {
           {navLinks.map((link) => (
             <Link
               key={link.href}
-              href={link.href}
+              href={localizedPublicPath(link.href, locale)}
               onClick={closeMenu}
               className="flex items-center px-4 py-3 text-sm font-medium text-gray-700 rounded-xl hover:text-[#E91E63] hover:bg-[#E91E63]/8 transition-all duration-200"
             >

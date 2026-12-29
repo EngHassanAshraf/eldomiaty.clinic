@@ -29,8 +29,8 @@ describe('NotFoundContent locale switching', () => {
     render404('ar');
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(UI.ar.notFoundTitle);
-    expect(screen.getByRole('link', { name: new RegExp(UI.ar.notFoundHomeCta) }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: new RegExp(UI.ar.notFoundArticlesCta) }).getAttribute('href')).toBe('/articles');
+    expect(screen.getByRole('link', { name: new RegExp(UI.ar.notFoundHomeCta) }).getAttribute('href')).toBe('/ar');
+    expect(screen.getByRole('link', { name: new RegExp(UI.ar.notFoundArticlesCta) }).getAttribute('href')).toBe('/ar/articles');
   });
 
   it('switches to English instantly when the locale is toggled', () => {
@@ -39,8 +39,8 @@ describe('NotFoundContent locale switching', () => {
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }));
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(UI.en.notFoundTitle);
-    expect(screen.getByRole('link', { name: new RegExp(UI.en.notFoundHomeCta) }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: new RegExp(UI.en.notFoundArticlesCta) }).getAttribute('href')).toBe('/articles');
+    expect(screen.getByRole('link', { name: new RegExp(UI.en.notFoundHomeCta) }).getAttribute('href')).toBe('/en');
+    expect(screen.getByRole('link', { name: new RegExp(UI.en.notFoundArticlesCta) }).getAttribute('href')).toBe('/en/articles');
   });
 
   it('renders English immediately when the initial locale is English', () => {

@@ -380,6 +380,11 @@ model Article {
   /// upload pipeline**; the validation layer restricts it to the clinic's
   /// own host.
   coverImageUrl String?   @map("cover_image_url") @db.VarChar(1024)
+  /// Optional localized alt text for the cover image. When set it wins
+  /// over the article title as the image's accessible name / OG alt;
+  /// when null the localized title is the fallback.
+  coverImageAltAr String? @map("cover_image_alt_ar") @db.VarChar(300)
+  coverImageAltEn String? @map("cover_image_alt_en") @db.VarChar(300)
   isPublished   Boolean   @default(false) @map("is_published")
   publishedAt   DateTime? @map("published_at")
   /// A denormalised counter, incremented by a client beacon — never during

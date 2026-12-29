@@ -1,9 +1,6 @@
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma/client';
-import { headers } from 'next/headers';
-import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server';
-import { parseLocale } from '@/lib/locale';
-import { UI } from '@/lib/i18n';
+import { UI, type Locale } from '@/lib/i18n';
 import ArticlesListContent from './articles-list-content';
 import { resolveArticleCoverUrl } from '@/lib/storage/article-covers';
 import { SITE_URL } from '@/lib/site';
@@ -39,29 +36,29 @@ const SITE_BASE = SITE_URL;
  * Index metadata for the article list. Previously this page inherited the
  * homepage title/description on every paginated view (duplicate-title
  * cannibalization). Now each page gets a unique title, a self-referencing
- * canonical (`/articles` for page 1, `/articles?page=N` after that — the
+ * canonical (`/{lang}/articles` for page 1, `?page=N` after that — the
  * same URL shape the pagination links below already emit), and the
- * locale-resolved OG/Twitter block shared with the root layout.
+ * locale-prefixed OG/Twitter block. The language comes from the `[lang]`
+ * segment, which is the single source of truth for public pages.
  */
 export async function generateMetadata({
+  params,
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; lang?: string }>;
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<{ page?: string }>;
 }): Promise<Metadata> {
-  const { page: rawPage, lang } = await searchParams;
-  const headersList = await headers();
-  const locale =
-    parseLocale(headersList.get(LOCALE_REQUEST_HEADER)) ??
-    (await resolveRequestLocale(
-      new URLSearchParams(lang ? `lang=${lang}` : ''),
-      headersList.get('accept-language'),
-    ));
+  const { lang } = await params;
+  const locale: Locale = lang === 'en' ? 'en' : 'ar';
+  const { page: rawPage } = await searchParams;
   const t = UI[locale];
 
   const parsed = Number.parseInt(rawPage ?? '1', 10);
   const page = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
 
-  const canonical = page > 1 ? `${SITE_BASE}/articles?page=${page}` : `${SITE_BASE}/articles`;
+  const listUrl = (l: Locale) =>
+    page > 1 ? `${SITE_BASE}/${l}/articles?page=${page}` : `${SITE_BASE}/${l}/articles`;
+  const canonical = listUrl(locale);
   const title =
     page > 1 ? t.articlesPageTitle.replace('{page}', String(page)) : t.articlesTitle;
 
@@ -71,9 +68,9 @@ export async function generateMetadata({
     alternates: {
       canonical,
       languages: {
-        ar: page > 1 ? `${SITE_BASE}/articles?page=${page}` : `${SITE_BASE}/articles`,
-        en: page > 1 ? `${SITE_BASE}/articles?page=${page}&lang=en` : `${SITE_BASE}/articles?lang=en`,
-        "x-default": page > 1 ? `${SITE_BASE}/articles?page=${page}` : `${SITE_BASE}/articles`,
+        ar: listUrl('ar'),
+        en: listUrl('en'),
+        "x-default": listUrl('ar'),
       },
     },
     openGraph: {
@@ -103,7 +100,7 @@ export async function generateMetadata({
 export default async function ArticlesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; lang?: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { page: rawPage } = await searchParams;
 
@@ -118,6 +115,8 @@ export default async function ArticlesPage({
     excerptAr: string | null;
     excerptEn: string | null;
     coverImageUrl: string | null;
+    coverImageAltAr: string | null;
+    coverImageAltEn: string | null;
     publishedAt: Date | null;
   }[] = [];
   let total = 0;
@@ -138,6 +137,8 @@ export default async function ArticlesPage({
           excerptAr: true,
           excerptEn: true,
           coverImageUrl: true,
+          coverImageAltAr: true,
+          coverImageAltEn: true,
           publishedAt: true,
         },
       }),

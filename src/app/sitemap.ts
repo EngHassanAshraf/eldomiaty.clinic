@@ -21,8 +21,11 @@ import { SITE_URL } from "@/lib/site";
  * Every published article is listed dynamically, using its real `updatedAt`
  * as `lastModified`, so the sitemap reflects edits without a rebuild.
  *
- * Language alternates (ar/en) are included for articles that have an English
- * body, so search engines can discover the language variants.
+ * Public pages are locale-prefixed (`/ar/…`, `/en/…`): each route emits
+ * both variants with `alternates.languages` (x-default = ar). The columns
+ * are NOT NULL, so every article has an English variant; the bodyEn check
+ * below only guards a hypothetical legacy empty body, whose /en/ URL
+ * would redirect to /ar/ and must not be advertised.
  *
  * The three layers are deliberately redundant:
  *
@@ -53,6 +56,20 @@ const PUBLIC_ROUTES: {
   { path: "/articles", changeFrequency: "weekly", priority: 0.8 },
 ];
 
+/** Both locale variants of a public path, cross-linked via alternates. */
+function localizedEntries(
+  path: string,
+  rest: Pick<MetadataRoute.Sitemap[number], 'lastModified' | 'changeFrequency' | 'priority'>,
+): MetadataRoute.Sitemap {
+  const ar = `${BASE_URL}/ar${path}`;
+  const en = `${BASE_URL}/en${path}`;
+  const languages = { ar, en, 'x-default': ar };
+  return [
+    { url: ar, alternates: { languages }, ...rest },
+    { url: en, alternates: { languages }, ...rest },
+  ];
+}
+
 /**
  * Render the sitemap at request time so newly published articles appear
  * without a rebuild. If the database is unavailable, fall back to the
@@ -61,40 +78,34 @@ const PUBLIC_ROUTES: {
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticEntries = PUBLIC_ROUTES.map((route) => ({
-    url: `${BASE_URL}${route.path}`,
+  const staticEntries: MetadataRoute.Sitemap = PUBLIC_ROUTES.flatMap((route) =>
     // Static routes are stable, so omit lastModified rather than reporting
     // the request time (which would look like constant content changes).
-    changeFrequency: route.changeFrequency,
-    priority: route.priority,
-  }));
+    localizedEntries(route.path, {
+      changeFrequency: route.changeFrequency,
+      priority: route.priority,
+    }),
+  );
 
   try {
     const articles = await prisma.article.findMany({
       where: { isPublished: true },
-      select: { slug: true, titleEn: true, bodyEn: true, updatedAt: true },
+      select: { slug: true, bodyEn: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
     });
 
-    const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
-      url: `${BASE_URL}/articles/${article.slug}`,
-      lastModified: article.updatedAt,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    }));
-
-    // Language alternates: add a `?lang=en` entry for articles that have an
-    // English body, so search engines can discover the language variant.
-    const languageEntries: MetadataRoute.Sitemap = articles
-      .filter((a) => a.bodyEn)
-      .map((article) => ({
-        url: `${BASE_URL}/articles/${article.slug}?lang=en`,
+    const articleEntries: MetadataRoute.Sitemap = articles.flatMap((article) => {
+      const path = `/articles/${article.slug}`;
+      const both = localizedEntries(path, {
         lastModified: article.updatedAt,
         changeFrequency: "monthly",
-        priority: 0.5,
-      }));
+        priority: 0.7,
+      });
+      // Legacy guard: no English body ⇒ no English entry (see header).
+      return article.bodyEn ? both : both.slice(0, 1);
+    });
 
-    return [...staticEntries, ...articleEntries, ...languageEntries];
+    return [...staticEntries, ...articleEntries];
   } catch (error) {
     console.error("sitemap: failed to load published articles", error);
     return staticEntries;

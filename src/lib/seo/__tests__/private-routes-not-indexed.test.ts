@@ -107,8 +107,30 @@ describe('sitemap.xml', () => {
     }
   });
 
-  it('includes the home page', () => {
-    expect(entries.some((entry) => new URL(entry.url).pathname === '/')).toBe(true);
+  it('includes the home page in both locales', () => {
+    const paths = entries.map((entry) => new URL(entry.url).pathname);
+    expect(paths).toContain('/ar');
+    expect(paths).toContain('/en');
+  });
+
+  it('lists both locale variants of every published article', () => {
+    const paths = entries.map((entry) => new URL(entry.url).pathname);
+    const slugs = new Set(
+      paths
+        .map((p) => p.match(/^\/(?:ar|en)\/articles\/([^/]+)$/)?.[1])
+        .filter(Boolean),
+    );
+    for (const slug of slugs) {
+      expect(paths).toContain(`/ar/articles/${slug}`);
+      expect(paths).toContain(`/en/articles/${slug}`);
+    }
+  });
+
+  it('never lists the appointments shell or legacy ?lang= URLs', () => {
+    for (const entry of entries) {
+      expect(entry.url).not.toContain('appointments');
+      expect(entry.url).not.toContain('?lang=');
+    }
   });
 
   it('uses absolute URLs', () => {

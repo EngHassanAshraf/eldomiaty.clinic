@@ -20,6 +20,8 @@ export interface LocalizedArticleFields {
   excerptEn: string | null;
   bodyAr: string;
   bodyEn: string | null;
+  coverImageAltAr?: string | null;
+  coverImageAltEn?: string | null;
 }
 
 export function hasEnglishBody(article: Pick<LocalizedArticleFields, 'bodyEn'>): boolean {
@@ -40,6 +42,23 @@ export function localizedExcerpt(
   return locale === 'en'
     ? (article.excerptEn ?? article.excerptAr)
     : (article.excerptAr ?? article.excerptEn);
+}
+
+/**
+ * The alt text for an article's cover image: the authored localized alt
+ * when present, otherwise the localized title (which is what the image
+ * was already announced as before alt fields existed).
+ */
+export function localizedCoverAlt(
+  article: Pick<
+    LocalizedArticleFields,
+    'titleAr' | 'titleEn' | 'coverImageAltAr' | 'coverImageAltEn'
+  >,
+  locale: Locale,
+): string {
+  const alt = locale === 'en' ? article.coverImageAltEn : article.coverImageAltAr;
+  const trimmed = alt?.trim();
+  return trimmed ? trimmed : localizedTitle(article, locale);
 }
 
 export function localizedBody(article: LocalizedArticleFields, locale: Locale): string {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
-import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE_SECONDS, parseAcceptLanguage, parseLocale } from '@/lib/locale';
+import { LOCALE_COOKIE_NAME, LOCALE_COOKIE_MAX_AGE_SECONDS, isPublicPathname, localeFromPathPrefix, parseAcceptLanguage, parseLocale } from '@/lib/locale';
 
 const secret = () => new TextEncoder().encode(process.env.JWT_SECRET!);
 
@@ -20,27 +20,17 @@ function isStaticAssetPath(pathname: string) {
 }
 
 /**
- * Applies a `?lang=` parameter to the locale cookie.
+ * Persists the resolved locale to the cookie when it changed.
  *
- * A shared link that carries the language is a real requirement: a patient
- * forwarding a page to a relative should see it in their own language. The
- * middleware is the only place that can see the query string before the
- * layout renders, so this is where the parameter becomes a cookie.
- *
- * An **explicit `?lang=` always wins** over any existing cookie: the link
- * the visitor actually opened is the clearest statement of the language
- * they want to read this page in, and the cookie is updated to match so
- * the choice persists after navigation (owner decision, 2026-12-24).
- * This mirrors the resolution order in `src/lib/locale-server.ts`.
+ * The URL prefix is the source of truth on public pages; the cookie is
+ * what the unprefixed surfaces (auth, patient areas) read, so visiting
+ * `/en/...` updates it to keep those following the same language.
  */
-function applyLangParam(req: NextRequest, res: NextResponse): NextResponse {
-  const requested = parseLocale(req.nextUrl.searchParams.get('lang'));
-  if (!requested) return res;
-
+function applyLocaleCookie(req: NextRequest, res: NextResponse, locale: string): NextResponse {
   const existing = parseLocale(req.cookies.get(LOCALE_COOKIE_NAME)?.value);
-  if (existing === requested) return res;
+  if (existing === locale) return res;
 
-  res.cookies.set(LOCALE_COOKIE_NAME, requested, {
+  res.cookies.set(LOCALE_COOKIE_NAME, locale, {
     maxAge: LOCALE_COOKIE_MAX_AGE_SECONDS,
     path: '/',
     sameSite: 'lax',
@@ -51,27 +41,47 @@ function applyLangParam(req: NextRequest, res: NextResponse): NextResponse {
 }
 
 /**
+ * Legacy `?lang=` handling for the unprefixed surfaces: an explicit
+ * parameter wins over a stale cookie (owner decision, 2026-12-24) and
+ * is persisted to the cookie. Public pages no longer use `?lang=` —
+ * the middleware redirects those to their prefixed form instead.
+ */
+function legacyLangLocale(req: NextRequest) {
+  return parseLocale(req.nextUrl.searchParams.get('lang'));
+}
+
+/** Cookie ← Accept-Language ← Arabic, current for unprefixed routes. */
+function preferredLocale(req: NextRequest) {
+  return (
+    parseLocale(req.cookies.get(LOCALE_COOKIE_NAME)?.value) ??
+    parseAcceptLanguage(req.headers.get('accept-language')) ??
+    'ar'
+  );
+}
+
+/**
  * Resolves the locale once for this request and stamps it on a request
  * header, so every server consumer (root layout `<html lang dir>`,
  * `initialLocale`, page metadata, article pages) reads the **same**
  * resolved value instead of re-deriving it from cookie/query/header
  * independently and drifting apart.
  *
- * Order mirrors `src/lib/locale-server.ts`: explicit `?lang=` ← cookie ←
- * `Accept-Language` ← Arabic default. Returns a `NextResponse.next()`
- * carrying the stamped header; the caller then applies `applyLangParam`
- * for the cookie rewrite.
+ * Order: URL prefix (public pages, the source of truth) ← legacy
+ * `?lang=` ← cookie ← `Accept-Language` ← Arabic default. Returns a
+ * `NextResponse.next()` carrying the stamped header; the caller then
+ * applies `applyLocaleCookie` so the cookie follows the same value.
  */
 export const LOCALE_REQUEST_HEADER = 'x-el-domiaty-locale';
 
-function resolveLocaleForRequest(req: NextRequest) {
-  const fromQuery = parseLocale(req.nextUrl.searchParams.get('lang'));
-  const fromCookie = parseLocale(req.cookies.get(LOCALE_COOKIE_NAME)?.value);
-  const locale = fromQuery ?? fromCookie ?? parseAcceptLanguage(req.headers.get('accept-language')) ?? 'ar';
-
+function resolveLocaleForRequest(req: NextRequest, locale: string) {
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set(LOCALE_REQUEST_HEADER, locale);
   return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
+/** Legacy resolution for unprefixed routes: `?lang=` ← cookie ← header ← ar. */
+function resolveLegacyLocale(req: NextRequest): string {
+  return legacyLangLocale(req) ?? preferredLocale(req);
 }
 
 export async function middleware(req: NextRequest) {
@@ -88,8 +98,27 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/profile') ||
     pathname.startsWith('/settings');
 
+  // Public pages carry their locale in the URL prefix (`/[lang]/…`).
+  // A valid prefix wins over everything and is persisted to the cookie
+  // so the unprefixed surfaces follow the same language.
+  const prefixLocale = localeFromPathPrefix(pathname);
+  if (prefixLocale) {
+    return applyLocaleCookie(req, resolveLocaleForRequest(req, prefixLocale), prefixLocale);
+  }
+
+  // Unprefixed public URLs (including legacy `?lang=` links) permanently
+  // redirect to their prefixed form. An explicit `?lang=` decides the
+  // prefix; otherwise cookie ← Accept-Language ← Arabic.
+  if (isPublicPathname(pathname)) {
+    const locale = legacyLangLocale(req) ?? preferredLocale(req);
+    const url = new URL(req.url);
+    url.pathname = `/${locale}${pathname === '/' ? '' : pathname}`;
+    url.searchParams.delete('lang');
+    return NextResponse.redirect(url, 308);
+  }
+
   if (!isProtectedPage) {
-    return applyLangParam(req, resolveLocaleForRequest(req));
+    return applyLocaleCookie(req, resolveLocaleForRequest(req, resolveLegacyLocale(req)), resolveLegacyLocale(req));
   }
 
   const refreshToken = req.cookies.get('refresh_token')?.value;

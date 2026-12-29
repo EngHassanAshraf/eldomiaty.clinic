@@ -16,6 +16,7 @@ import { ApiError, PaymentRequestRecord } from '@/lib/api/types';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS, paymentStatusClass } from '@/lib/payment/labels';
 import { useLocale } from '@/lib/LocaleContext';
 import { UI } from '@/lib/i18n';
+import { localizedPublicPath } from '@/lib/locale';
 
 export default function ProfilePage() {
   const { isLoading, user } = useRequireAuth();
@@ -220,7 +221,7 @@ export default function ProfilePage() {
             <p className="mt-2 text-sm text-gray-500">{t.availableFiles}</p>
           </Link>
 
-          <Link href="/appointments" className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <Link href={localizedPublicPath('/appointments', locale)} className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#3A8DDE]/10 text-[#3A8DDE]">
               <CalendarDays size={20} />
             </div>

@@ -7,7 +7,8 @@ import Image from 'next/image';
 import { UI } from '@/lib/i18n';
 import { useLocale } from '@/lib/LocaleContext';
 import ArticleBody from '@/components/ArticleBody';
-import { localizedBody, localizedDateTag, localizedExcerpt, localizedTitle } from '@/lib/articles-localization';
+import { localizedBody, localizedCoverAlt, localizedDateTag, localizedExcerpt, localizedTitle } from '@/lib/articles-localization';
+import { localizedPublicPath } from '@/lib/locale';
 
 /**
  * The visible body of an article detail page.
@@ -41,6 +42,8 @@ export interface ArticleDetailArticle {
   bodyAr: string;
   bodyEn: string | null;
   coverImageUrl: string | null;
+  coverImageAltAr?: string | null;
+  coverImageAltEn?: string | null;
   publishedAt: string | null;
   updatedAt: string | null;
 }
@@ -68,11 +71,11 @@ export default function ArticleDetailContent({ article }: { article: ArticleDeta
     <main className="bg-section-a section-padding">
       <article className="max-w-3xl mx-auto">
         <nav aria-label={t.breadcrumb} className="mb-6 text-sm text-[#8a6a6a]">
-          <Link href="/" className="hover:text-[#e8294a]">
+          <Link href={localizedPublicPath('/', locale)} className="hover:text-[#e8294a]">
             {t.home}
           </Link>
           <span className="mx-2">/</span>
-          <Link href="/articles" className="hover:text-[#e8294a]">
+          <Link href={localizedPublicPath('/articles', locale)} className="hover:text-[#e8294a]">
             {t.articles}
           </Link>
           <span className="mx-2">/</span>
@@ -114,7 +117,7 @@ export default function ArticleDetailContent({ article }: { article: ArticleDeta
           <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden mb-8">
             <Image
               src={article.coverImageUrl}
-              alt={title}
+              alt={localizedCoverAlt(article, locale)}
               fill
               sizes="(max-width: 768px) 100vw, 768px"
               className="object-cover"
@@ -127,7 +130,7 @@ export default function ArticleDetailContent({ article }: { article: ArticleDeta
 
         <footer className="mt-12 pt-6 border-t border-[#fad4db]/60">
           <Link
-            href="/articles"
+            href={localizedPublicPath('/articles', locale)}
             className="text-[#e8294a] font-semibold hover:underline"
           >
             {t.backToArticles}
