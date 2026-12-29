@@ -21,6 +21,8 @@ export interface ArticleFieldErrors {
   bodyEn?: string;
   slug?: string;
   coverImageUrl?: string;
+  coverImageAltAr?: string;
+  coverImageAltEn?: string;
   isPublished?: string;
 }
 
@@ -33,6 +35,8 @@ export interface ArticleInput {
   bodyEn: string;
   slug?: string | null;
   coverImageUrl?: string | null;
+  coverImageAltAr?: string | null;
+  coverImageAltEn?: string | null;
   isPublished: boolean;
 }
 
@@ -46,6 +50,7 @@ const MAX_TITLE_LENGTH = 300;
 const MAX_EXCERPT_LENGTH = 600;
 const MAX_SLUG_LENGTH = 200;
 const MAX_COVER_URL_LENGTH = 1024;
+const MAX_COVER_ALT_LENGTH = 300;
 
 /** The clinic's own host. A cover image from anywhere else is rejected. */
 export const ALLOWED_COVER_HOST = SITE_HOST;
@@ -298,6 +303,17 @@ export function parseArticleInput(
     }
   }
 
+  // coverImageAltAr / coverImageAltEn — optional localized alt text.
+  for (const key of ["coverImageAltAr", "coverImageAltEn"] as const) {
+    if (has(key) && input[key] !== null && input[key] !== undefined) {
+      if (typeof input[key] !== "string") {
+        errors[key] = `${key} must be a string`;
+      } else if (input[key].trim().length > MAX_COVER_ALT_LENGTH) {
+        errors[key] = `${key} must be at most ${MAX_COVER_ALT_LENGTH} characters`;
+      }
+    }
+  }
+
   // isPublished
   if (has("isPublished") && typeof input.isPublished !== "boolean") {
     errors.isPublished = "isPublished must be a boolean";
@@ -319,6 +335,8 @@ export function parseArticleInput(
     bodyEn: String(input.bodyEn).trim(),
     slug: optionalString(input.slug),
     coverImageUrl: optionalString(input.coverImageUrl),
+    coverImageAltAr: optionalString(input.coverImageAltAr),
+    coverImageAltEn: optionalString(input.coverImageAltEn),
     isPublished: input.isPublished === true,
   };
 

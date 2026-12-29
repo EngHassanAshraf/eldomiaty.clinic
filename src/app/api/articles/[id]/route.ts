@@ -80,6 +80,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
       "bodyAr",
       "bodyEn",
       "coverImageUrl",
+      "coverImageAltAr",
+      "coverImageAltEn",
       "isPublished",
     ]) {
       if (key in sent) update[key] = data[key];

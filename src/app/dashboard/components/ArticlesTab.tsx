@@ -41,6 +41,8 @@ interface EditorState {
   bodyEn: string;
   slug: string;
   coverImageUrl: string;
+  coverImageAltAr: string;
+  coverImageAltEn: string;
   isPublished: boolean;
 }
 
@@ -54,6 +56,8 @@ const EMPTY_EDITOR: EditorState = {
   bodyEn: "",
   slug: "",
   coverImageUrl: "",
+  coverImageAltAr: "",
+  coverImageAltEn: "",
   isPublished: false,
 };
 
@@ -136,6 +140,8 @@ export default function ArticlesTab() {
       bodyEn: "",
       slug: article.slug,
       coverImageUrl: article.coverImageUrl ?? "",
+      coverImageAltAr: article.coverImageAltAr ?? "",
+      coverImageAltEn: article.coverImageAltEn ?? "",
       isPublished: article.isPublished,
     });
     setBodyLoading(true);
@@ -168,6 +174,8 @@ export default function ArticlesTab() {
           ? t.errArticleSlugTaken
           : t.errArticleSlugInvalid,
       coverImageUrl: t.errArticleCoverInvalid,
+      coverImageAltAr: t.errArticleCoverAlt,
+      coverImageAltEn: t.errArticleCoverAlt,
     };
     const out: Record<string, string> = {};
     for (const key of Object.keys(err.fields))
@@ -256,6 +264,8 @@ export default function ArticlesTab() {
       bodyEn: editor.bodyEn.trim(),
       slug: slugChanged ? slug || null : undefined,
       coverImageUrl: editor.coverImageUrl.trim() || null,
+      coverImageAltAr: editor.coverImageAltAr.trim() || null,
+      coverImageAltEn: editor.coverImageAltEn.trim() || null,
       isPublished: editor.isPublished,
     };
 
@@ -615,6 +625,34 @@ export default function ArticlesTab() {
                     </div>
                   </Field>
                 </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t.coverAltAr} error={fieldErrors.coverImageAltAr}>
+                    <input
+                      type="text"
+                      value={editor.coverImageAltAr}
+                      onChange={(e) =>
+                        setEditor({ ...editor, coverImageAltAr: e.target.value })
+                      }
+                      className="editor-input"
+                      dir="rtl"
+                      placeholder={editor.titleAr}
+                    />
+                  </Field>
+                  <Field label={t.coverAltEn} error={fieldErrors.coverImageAltEn}>
+                    <input
+                      type="text"
+                      value={editor.coverImageAltEn}
+                      onChange={(e) =>
+                        setEditor({ ...editor, coverImageAltEn: e.target.value })
+                      }
+                      className="editor-input"
+                      dir="ltr"
+                      placeholder={editor.titleEn}
+                    />
+                  </Field>
+                </div>
+                <p className="text-xs text-[#8a6a6a]">{t.coverAltHint}</p>
 
                 <label className="flex items-center gap-2 text-sm font-medium text-[#4a3232]">
                   <input

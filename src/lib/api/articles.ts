@@ -17,6 +17,8 @@ export interface ArticleSummary {
   excerptAr: string | null;
   excerptEn: string;
   coverImageUrl: string | null;
+  coverImageAltAr: string | null;
+  coverImageAltEn: string | null;
   isPublished: boolean;
   publishedAt: string | null;
   viewCount: number;
@@ -47,6 +49,8 @@ export interface ArticleInput {
   bodyEn: string;
   slug?: string | null;
   coverImageUrl?: string | null;
+  coverImageAltAr?: string | null;
+  coverImageAltEn?: string | null;
   isPublished?: boolean;
 }
 

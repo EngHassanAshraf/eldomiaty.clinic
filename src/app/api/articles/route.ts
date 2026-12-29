@@ -96,6 +96,8 @@ export async function POST(req: NextRequest) {
         bodyAr: data.bodyAr,
         bodyEn: data.bodyEn,
         coverImageUrl: data.coverImageUrl,
+        coverImageAltAr: data.coverImageAltAr,
+        coverImageAltEn: data.coverImageAltEn,
         isPublished: data.isPublished,
         publishedAt: data.isPublished ? new Date() : null,
         authorId: user.userId,

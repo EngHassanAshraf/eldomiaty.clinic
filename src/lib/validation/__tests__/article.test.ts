@@ -156,6 +156,22 @@ describe('parseArticleInput', () => {
     expect(result.ok).toBe(true);
   });
 
+  it('accepts optional cover alt texts', () => {
+    const result = parseArticleInput({
+      ...valid,
+      coverImageAltAr: 'وصف عربي',
+      coverImageAltEn: 'English alt',
+    });
+    expect(result.ok).toBe(true);
+    expect(result.data?.coverImageAltEn).toBe('English alt');
+  });
+
+  it('rejects an over-long cover alt', () => {
+    const result = parseArticleInput({ ...valid, coverImageAltEn: 'a'.repeat(301) });
+    expect(result.ok).toBe(false);
+    expect(result.errors.coverImageAltEn).toBeDefined();
+  });
+
   it('rejects a protocol-relative cover path', () => {
     const result = parseArticleInput({ ...valid, coverImageUrl: '//evil.example.com/x.jpg' });
 
