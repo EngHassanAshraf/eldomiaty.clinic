@@ -26,11 +26,11 @@ export interface ArticleFieldErrors {
 
 export interface ArticleInput {
   titleAr: string;
-  titleEn?: string | null;
+  titleEn: string;
   excerptAr?: string | null;
-  excerptEn?: string | null;
+  excerptEn: string;
   bodyAr: string;
-  bodyEn?: string | null;
+  bodyEn: string;
   slug?: string | null;
   coverImageUrl?: string | null;
   isPublished: boolean;
@@ -52,16 +52,24 @@ export const ALLOWED_COVER_HOST = SITE_HOST;
 
 const SLUG_PATTERN = /^[a-z0-9-]{3,200}$/;
 
+/** A cover object path issued by the upload route (`covers/<uuid>.<ext>`). */
+const COVER_STORAGE_PATH_PATTERN = /^covers\/[A-Za-z0-9._-]+$/;
+
 /**
  * Whether a cover image URL is allowed.
  *
- * Only the clinic's own host or a root-relative path. Anything else is
- * rejected because `next/image` would fail at render time, and because an
- * admin should not be able to point the site's content at a third-party
- * image host.
+ * Only the clinic's own host, a root-relative path, or a storage path
+ * issued by the cover upload route. Anything else is rejected because
+ * `next/image` would fail at render time, and because an admin should
+ * not be able to point the site's content at a third-party image host.
  */
 export function isAllowedCoverUrl(value: string): boolean {
   const trimmed = value.trim();
+
+  // A storage path from the upload route (`covers/<uuid>.webp`).
+  if (COVER_STORAGE_PATH_PATTERN.test(trimmed) && !trimmed.includes("..")) {
+    return true;
+  }
 
   if (trimmed.startsWith("/")) {
     // A root-relative path. It must not be a protocol-relative URL
@@ -77,9 +85,33 @@ export function isAllowedCoverUrl(value: string): boolean {
   }
 
   if (url.protocol !== "https:") return false;
-  if (url.hostname !== ALLOWED_COVER_HOST) return false;
+  if (url.hostname === ALLOWED_COVER_HOST) return true;
 
-  return true;
+  // The resolved public URL of one of our own uploaded covers. The API
+  // returns covers as URLs, so an unchanged cover round-trips back on
+  // save — it must be accepted here, restricted to our bucket's covers
+  // prefix on our own Supabase host.
+  const supabaseUrl = process.env.SUPABASE_URL;
+  if (supabaseUrl) {
+    try {
+      const supabaseHost = new URL(supabaseUrl).hostname;
+      const bucket =
+        process.env.SUPABASE_ARTICLE_COVER_IMAGE_BUCKET ||
+        "article_cover_image";
+      if (
+        url.hostname === supabaseHost &&
+        url.pathname.startsWith(
+          `/storage/v1/object/public/${bucket}/covers/`,
+        )
+      ) {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
 }
 
 /**
@@ -194,23 +226,33 @@ export function parseArticleInput(
     }
   }
 
-  // titleEn
-  if (has("titleEn") && input.titleEn !== null && input.titleEn !== undefined) {
-    if (typeof input.titleEn !== "string") {
-      errors.titleEn = "titleEn must be a string";
-    } else if (input.titleEn.length > MAX_TITLE_LENGTH) {
+  // titleEn — required, mirroring titleAr. Every article carries a full
+  // English variant (stored NOT NULL), so an absent/blank English title
+  // is a field error, not a silent null.
+  if (!partial || has("titleEn")) {
+    if (!isNonEmptyString(input.titleEn)) {
+      errors.titleEn = "titleEn is required";
+    } else if (input.titleEn.trim().length > MAX_TITLE_LENGTH) {
       errors.titleEn = `titleEn must be at most ${MAX_TITLE_LENGTH} characters`;
     }
   }
 
-  // excerptAr / excerptEn
-  for (const key of ["excerptAr", "excerptEn"] as const) {
-    if (has(key) && input[key] !== null && input[key] !== undefined) {
-      if (typeof input[key] !== "string") {
-        errors[key] = `${key} must be a string`;
-      } else if (input[key].length > MAX_EXCERPT_LENGTH) {
-        errors[key] = `${key} must be at most ${MAX_EXCERPT_LENGTH} characters`;
-      }
+  // excerptAr — optional (the description fallback derives one from the
+  // body when absent).
+  if (has("excerptAr") && input.excerptAr !== null && input.excerptAr !== undefined) {
+    if (typeof input.excerptAr !== "string") {
+      errors.excerptAr = "excerptAr must be a string";
+    } else if (input.excerptAr.length > MAX_EXCERPT_LENGTH) {
+      errors.excerptAr = `excerptAr must be at most ${MAX_EXCERPT_LENGTH} characters`;
+    }
+  }
+
+  // excerptEn — required and non-empty, mirroring the full-variant rule.
+  if (!partial || has("excerptEn")) {
+    if (!isNonEmptyString(input.excerptEn)) {
+      errors.excerptEn = "excerptEn is required";
+    } else if (input.excerptEn.trim().length > MAX_EXCERPT_LENGTH) {
+      errors.excerptEn = `excerptEn must be at most ${MAX_EXCERPT_LENGTH} characters`;
     }
   }
 
@@ -221,10 +263,10 @@ export function parseArticleInput(
     }
   }
 
-  // bodyEn
-  if (has("bodyEn") && input.bodyEn !== null && input.bodyEn !== undefined) {
-    if (typeof input.bodyEn !== "string") {
-      errors.bodyEn = "bodyEn must be a string";
+  // bodyEn — required, mirroring bodyAr.
+  if (!partial || has("bodyEn")) {
+    if (!isNonEmptyString(input.bodyEn)) {
+      errors.bodyEn = "bodyEn is required";
     }
   }
 
@@ -252,7 +294,7 @@ export function parseArticleInput(
       input.coverImageUrl.trim() &&
       !isAllowedCoverUrl(input.coverImageUrl)
     ) {
-      errors.coverImageUrl = `coverImageUrl must be an https URL on ${ALLOWED_COVER_HOST} or a root-relative path`;
+      errors.coverImageUrl = `coverImageUrl must be an https URL on ${ALLOWED_COVER_HOST}, a root-relative path, or an uploaded cover storage path`;
     }
   }
 
@@ -267,11 +309,14 @@ export function parseArticleInput(
 
   const data: ArticleInput = {
     titleAr: String(input.titleAr).trim(),
-    titleEn: optionalString(input.titleEn),
+    // In partial mode an absent field reads as "undefined" here, exactly
+    // like titleAr above; PATCH copies only keys the client sent, so the
+    // placeholder never reaches the database.
+    titleEn: String(input.titleEn).trim(),
     excerptAr: optionalString(input.excerptAr),
-    excerptEn: optionalString(input.excerptEn),
+    excerptEn: String(input.excerptEn).trim(),
     bodyAr: String(input.bodyAr).trim(),
-    bodyEn: optionalString(input.bodyEn),
+    bodyEn: String(input.bodyEn).trim(),
     slug: optionalString(input.slug),
     coverImageUrl: optionalString(input.coverImageUrl),
     isPublished: input.isPublished === true,

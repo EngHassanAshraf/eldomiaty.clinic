@@ -9,7 +9,10 @@ import {
 describe('parseArticleInput', () => {
   const valid = {
     titleAr: 'أحدث علاجات التلقيح الصناعي',
+    titleEn: 'Latest IVF treatments',
+    excerptEn: 'An English summary.',
     bodyAr: 'المحتوى الكامل للمقال.',
+    bodyEn: 'The full English body.',
     isPublished: false,
   };
 
@@ -54,6 +57,26 @@ describe('parseArticleInput', () => {
 
     expect(result.ok).toBe(false);
     expect(result.errors.excerptAr).toBeDefined();
+  });
+
+  it('rejects missing English fields', () => {
+    const result = parseArticleInput({
+      titleAr: valid.titleAr,
+      bodyAr: valid.bodyAr,
+      isPublished: false,
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.titleEn).toBeDefined();
+    expect(result.errors.excerptEn).toBeDefined();
+    expect(result.errors.bodyEn).toBeDefined();
+  });
+
+  it('rejects a blank English excerpt', () => {
+    const result = parseArticleInput({ ...valid, excerptEn: '   ' });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.excerptEn).toBeDefined();
   });
 
   it('rejects an empty Arabic body', () => {
@@ -114,6 +137,21 @@ describe('parseArticleInput', () => {
 
   it('accepts a root-relative cover path', () => {
     const result = parseArticleInput({ ...valid, coverImageUrl: '/images/cover.jpg' });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('accepts an uploaded cover storage path', () => {
+    const result = parseArticleInput({ ...valid, coverImageUrl: 'covers/abc-123.webp' });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('accepts the resolved public URL of our own uploaded cover', () => {
+    const base = process.env.SUPABASE_URL;
+    if (!base) return;
+    const url = `${base.replace(/\/$/, '')}/storage/v1/object/public/article_cover_image/covers/abc-123.webp`;
+    const result = parseArticleInput({ ...valid, coverImageUrl: url });
 
     expect(result.ok).toBe(true);
   });

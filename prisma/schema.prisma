@@ -368,11 +368,14 @@ model Article {
   /// than two articles competing for one URL.
   slug          String    @unique @db.VarChar(200)
   titleAr       String    @map("title_ar") @db.VarChar(300)
-  titleEn       String?   @map("title_en") @db.VarChar(300)
+  /// Required (non-null, and non-empty enforced by the validation layer):
+  /// every article carries a full English variant, so the `/en/` routes
+  /// never depend on a half-translated row.
+  titleEn       String    @map("title_en") @db.VarChar(300)
   excerptAr     String?   @map("excerpt_ar") @db.VarChar(600)
-  excerptEn     String?   @map("excerpt_en") @db.VarChar(600)
+  excerptEn     String    @map("excerpt_en") @db.VarChar(600)
   bodyAr        String    @map("body_ar")
-  bodyEn        String?   @map("body_en")
+  bodyEn        String    @map("body_en")
   /// A URL or a root-relative path supplied by the admin. There is **no
   /// upload pipeline**; the validation layer restricts it to the clinic's
   /// own host.
