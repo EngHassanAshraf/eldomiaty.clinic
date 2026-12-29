@@ -8,6 +8,7 @@ import { permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import ArticleDetailContent from './article-detail-content';
 import { SITE_URL } from '@/lib/site';
+import { resolveArticleCoverUrl } from '@/lib/storage/article-covers';
 
 /**
  * The public article detail page.
@@ -88,9 +89,12 @@ export async function generateMetadata({
 
   const base = SITE_URL;
   const cleanUrl = `${base}/articles/${article.slug}`;
-  // Cover image when authored, otherwise the shared default so every
-  // article shares with a large card instead of a text-only snippet.
-  const ogImage = article.coverImageUrl ?? `${base}/images/og-default.jpg`;
+  // Cover image when authored (stored paths resolve to public URLs),
+  // otherwise the shared default so every article shares with a large
+  // card instead of a text-only snippet.
+  const ogImage =
+    resolveArticleCoverUrl(article.coverImageUrl) ??
+    `${base}/images/og-default.jpg`;
 
   return {
     title,
@@ -161,7 +165,9 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
   // the navbar switcher instantly (see ArticleDetailContent). Dates cross
   // the server/client boundary as ISO strings.
   const cleanUrl = `${SITE_URL}/articles/${article.slug}`;
-  const ogImage = article.coverImageUrl ?? `${SITE_URL}/images/og-default.jpg`;
+  const ogImage =
+    resolveArticleCoverUrl(article.coverImageUrl) ??
+    `${SITE_URL}/images/og-default.jpg`;
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -211,7 +217,7 @@ export default async function ArticlePage({ params, searchParams }: RouteProps) 
         excerptEn: article.excerptEn,
         bodyAr: article.bodyAr,
         bodyEn: article.bodyEn,
-        coverImageUrl: article.coverImageUrl,
+        coverImageUrl: resolveArticleCoverUrl(article.coverImageUrl),
           publishedAt: article.publishedAt ? article.publishedAt.toISOString() : null,
           updatedAt: article.updatedAt.toISOString(),
         }}

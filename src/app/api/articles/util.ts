@@ -1,3 +1,5 @@
+import { resolveArticleCoverUrl } from "@/lib/storage/article-covers";
+
 export const ARTICLE_SUMMARY_SELECT = {
   id: true,
   slug: true,
@@ -25,9 +27,9 @@ type SummaryRow = {
   id: string;
   slug: string;
   titleAr: string;
-  titleEn: string | null;
+  titleEn: string;
   excerptAr: string | null;
-  excerptEn: string | null;
+  excerptEn: string;
   coverImageUrl: string | null;
   isPublished: boolean;
   publishedAt: Date | null;
@@ -42,6 +44,8 @@ export function toArticleSummary(row: SummaryRow) {
   const { author, ...rest } = row;
   return {
     ...rest,
+    // Stored values may be a storage path; clients always receive a URL.
+    coverImageUrl: resolveArticleCoverUrl(row.coverImageUrl),
     authorName: author?.name ?? null,
     publishedAt: row.publishedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
@@ -50,7 +54,7 @@ export function toArticleSummary(row: SummaryRow) {
 }
 
 export function toArticleDetail(
-  row: SummaryRow & { bodyAr: string; bodyEn: string | null },
+  row: SummaryRow & { bodyAr: string; bodyEn: string },
 ) {
   return {
     ...toArticleSummary(row),

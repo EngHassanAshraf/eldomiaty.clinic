@@ -5,6 +5,7 @@ import { resolveRequestLocale, LOCALE_REQUEST_HEADER } from '@/lib/locale-server
 import { parseLocale } from '@/lib/locale';
 import { UI } from '@/lib/i18n';
 import ArticlesListContent from './articles-list-content';
+import { resolveArticleCoverUrl } from '@/lib/storage/article-covers';
 import { SITE_URL } from '@/lib/site';
 
 /**
@@ -158,6 +159,7 @@ export default async function ArticlesPage({
     <ArticlesListContent
       articles={articles.map((a) => ({
         ...a,
+        coverImageUrl: resolveArticleCoverUrl(a.coverImageUrl),
         publishedAt: a.publishedAt ? a.publishedAt.toISOString() : null,
       }))}
       totalPages={totalPages}

@@ -83,10 +83,7 @@ export async function POST(req: NextRequest) {
       }
       slug = data.slug;
     } else {
-      slug = await uniqueSlug(
-        slugify(data.titleEn || data.titleAr),
-        slugExists,
-      );
+      slug = await uniqueSlug(slugify(data.titleEn), slugExists);
     }
 
     const created = await prisma.article.create({

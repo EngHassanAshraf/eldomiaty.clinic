@@ -83,7 +83,7 @@ const SUMMARY_ROW = {
   titleAr: 'أساسيات الحقن المجهري',
   titleEn: 'IVF Basics',
   excerptAr: null,
-  excerptEn: null,
+  excerptEn: 'An English summary',
   coverImageUrl: null,
   isPublished: false,
   publishedAt: null,
@@ -137,7 +137,9 @@ describe('POST /api/articles — creation', () => {
   const valid = {
     titleAr: 'أساسيات الحقن المجهري',
     titleEn: 'IVF Basics',
+    excerptEn: 'An English summary',
     bodyAr: 'محتوى المقال',
+    bodyEn: 'English article body',
     isPublished: false,
   };
 
@@ -220,6 +222,9 @@ describe('PATCH /api/articles/:id — slug and publish rules', () => {
     isPublished: false,
     publishedAt: null,
     titleEn: 'IVF Basics',
+    excerptEn: 'An English summary',
+    bodyEn: 'English article body',
+    coverImageUrl: null,
   };
 
   beforeEach(() => {
@@ -266,6 +271,33 @@ describe('PATCH /api/articles/:id — slug and publish rules', () => {
       params: Promise.resolve({ id: 'a1' }),
     });
     expect(mockUpdate.mock.calls[0][0].data.publishedAt).toBeUndefined();
+  });
+
+  it('refuses to publish while an English field is blank', async () => {
+    mockFindUnique.mockResolvedValue({ ...draftAuto, excerptEn: '', bodyEn: '' });
+
+    const res = await patchArticle(patchReq('a1', { isPublished: true }), {
+      params: Promise.resolve({ id: 'a1' }),
+    });
+    const body = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(body.fields.excerptEn).toBeTruthy();
+    expect(body.fields.bodyEn).toBeTruthy();
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it('publishes when the same request completes the English fields', async () => {
+    mockFindUnique.mockResolvedValue({ ...draftAuto, excerptEn: '', bodyEn: '' });
+    mockUpdate.mockResolvedValue({ ...SUMMARY_ROW, isPublished: true });
+
+    const res = await patchArticle(
+      patchReq('a1', { isPublished: true, excerptEn: 'Now complete', bodyEn: 'Full body' }),
+      { params: Promise.resolve({ id: 'a1' }) },
+    );
+
+    expect(res.status).toBe(200);
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
   });
 
   it('forbids non-admins from patching', async () => {

@@ -16,6 +16,7 @@ import {
   toArticleSummary,
   toArticleDetail,
 } from "../util";
+import { deleteStoredArticleCover } from "@/lib/storage/article-covers";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -60,6 +61,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
         isPublished: true,
         publishedAt: true,
         titleEn: true,
+        excerptEn: true,
+        bodyEn: true,
+        coverImageUrl: true,
       },
     });
     if (!existing) throw new HttpError(404, "Not found");
@@ -127,11 +131,49 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
       }
     }
 
+    // Publish gate: an article may only go live complete in both
+    // languages. A partial edit may leave gaps, but publishing merges
+    // the stored row with this update and refuses while any required
+    // English field is blank. (The columns are NOT NULL, but a legacy
+    // row can still hold an empty string.)
+    if (update.isPublished === true) {
+      const merged = { ...existing, ...update } as Record<string, unknown>;
+      const missing: Record<string, string> = {};
+      for (const key of ["titleEn", "excerptEn", "bodyEn"] as const) {
+        const v = merged[key];
+        if (typeof v !== "string" || !v.trim()) {
+          missing[key] = `${key} is required`;
+        }
+      }
+      if (Object.keys(missing).length > 0) {
+        return NextResponse.json(
+          { error: "Validation failed", fields: missing },
+          { status: 400 },
+        );
+      }
+    }
+
     const updated = await prisma.article.update({
       where: { id },
       data: update,
       select: ARTICLE_SUMMARY_SELECT,
     });
+
+    // Cover replaced/removed: delete the previous stored object now that
+    // the row no longer references it. Best-effort — the update already
+    // succeeded, and an orphaned object is cheaper than a failed save.
+    if (
+      "coverImageUrl" in update &&
+      existing.coverImageUrl &&
+      existing.coverImageUrl !== update.coverImageUrl
+    ) {
+      try {
+        await deleteStoredArticleCover(existing.coverImageUrl);
+      } catch (e) {
+        console.error("Failed to delete replaced article cover", e);
+      }
+    }
+
     return NextResponse.json(toArticleSummary(updated));
   } catch (e) {
     return handleRouteError(e, "Failed to update article");
@@ -146,11 +188,18 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
 
     const existing = await prisma.article.findUnique({
       where: { id },
-      select: { id: true },
+      select: { id: true, coverImageUrl: true },
     });
     if (!existing) throw new HttpError(404, "Not found");
 
     await prisma.article.delete({ where: { id } });
+
+    try {
+      await deleteStoredArticleCover(existing.coverImageUrl);
+    } catch (e) {
+      console.error("Failed to delete article cover on article delete", e);
+    }
+
     return new NextResponse(null, { status: 204 });
   } catch (e) {
     return handleRouteError(e, "Failed to delete article");
