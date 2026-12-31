@@ -1,7 +1,11 @@
 import { SITE_URL } from "@/lib/site";
 import { CLINIC } from "@/lib/data";
 
-export default function SchemaOrg() {
+export default function SchemaOrg({ locale }: { locale: "ar" | "en" }) {
+  // Entity @ids stay on the apex (`/#clinic`, `/#doctor`) so they are
+  // stable across locales; the public `url` follows the served locale
+  // prefix, matching that page's canonical.
+  const localizedUrl = `${SITE_URL}/${locale}`;
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -9,7 +13,7 @@ export default function SchemaOrg() {
         "@type": "MedicalClinic",
         "@id": `${SITE_URL}/#clinic`,
         name: "عيادة دكتور محمد الدمياطي للنساء والتوليد",
-        url: SITE_URL,
+        url: localizedUrl,
         telephone: CLINIC.whatsapp,
         email: CLINIC.email,
         // Branch coordinates already maintained for the map (data.ts
@@ -79,7 +83,7 @@ export default function SchemaOrg() {
         "@type": "Physician",
         "@id": `${SITE_URL}/#doctor`,
         name: "د. محمد الدمياطي",
-        url: SITE_URL,
+        url: localizedUrl,
         telephone: "+201066746007",
         medicalSpecialty: "Obstetrics and Gynecology",
         alumniOf: {

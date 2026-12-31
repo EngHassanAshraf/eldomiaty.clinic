@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma/client';
-import type { Locale } from '@/lib/i18n';
+import { UI, type Locale } from '@/lib/i18n';
 import { hasEnglishBody, localizedCoverAlt, localizedDescription, localizedTitle } from '@/lib/articles-localization';
 import { notFound } from 'next/navigation';
 import { permanentRedirect } from 'next/navigation';
@@ -151,29 +151,40 @@ export default async function ArticlePage({ params }: RouteProps) {
   const ogImage =
     resolveArticleCoverUrl(article.coverImageUrl) ??
     `${SITE_URL}/images/og-default.jpg`;
-  const articleJsonLd = {
-    "@context": "https://schema.org",
+  const articleNode = {
     "@type": "Article",
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": cleanUrl,
     },
     headline: localizedTitle(article, locale),
-    image: [{ "@type": "ImageObject", url: ogImage }],
+    // ogImage is always a resolved public URL (storage path converted,
+    // legacy values passed through, default share image otherwise) —
+    // never a raw storage path, never null. The caption mirrors the
+    // visible cover alt (authored alt, else the localized title).
+    image: [
+      {
+        "@type": "ImageObject",
+        url: ogImage,
+        ...(article.coverImageUrl
+          ? { caption: localizedCoverAlt(article, locale) }
+          : {}),
+      },
+    ],
     datePublished: article.publishedAt?.toISOString(),
     dateModified: article.updatedAt.toISOString(),
-    inLanguage: locale === "en" ? "en" : "ar-EG",
+    inLanguage: locale,
     author: {
       "@type": "Person",
       "@id": `${SITE_URL}/#doctor`,
       name: "د. محمد الدمياطي",
-      url: SITE_URL,
+      url: `${SITE_URL}/${locale}`,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#clinic`,
       name: "عيادة دكتور محمد الدمياطي",
-      url: SITE_URL,
+      url: `${SITE_URL}/${locale}`,
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/images/new-logo.png`,
@@ -182,6 +193,38 @@ export default async function ArticlePage({ params }: RouteProps) {
     ...(localizedDescription(article, locale)
       ? { description: localizedDescription(article, locale) }
       : {}),
+  };
+
+  // Mirrors the visible breadcrumb (home › articles › title) in the
+  // page's own locale — prefixed URLs only, no `?lang=`, no redirects.
+  const t = UI[locale];
+  const breadcrumbList = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: t.home,
+        item: `${SITE_URL}/${locale}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: t.articles,
+        item: `${SITE_URL}/${locale}/articles`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: localizedTitle(article, locale),
+        item: cleanUrl,
+      },
+    ],
+  };
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [articleNode, breadcrumbList],
   };
 
   return (
