@@ -4,7 +4,10 @@ import { Heart } from "lucide-react";
 import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
 import { useClinic } from "@/lib/ClinicContext";
-import { UI, BRANCHES_I18N } from "@/lib/i18n";
+import { UI, BRANCHES_I18N, PRIVACY_I18N, TERMS_I18N } from "@/lib/i18n";
+import Link from "next/link";
+import { localizedPublicPath } from "@/lib/locale";
+import { branchSlugForId } from "@/lib/content-pages";
 
 export default function Footer() {
   const clinic = useClinic();
@@ -57,9 +60,12 @@ export default function Footer() {
             <ul className="space-y-2">
               {BRANCHES_I18N.map((b) => (
                 <li key={b.id}>
-                  <a href="#branches" className="text-[#c4a0a0] hover:text-[#F06292] text-sm transition-colors duration-200">
+                  <Link
+                    href={localizedPublicPath(`/branches/${branchSlugForId(b.id)}`, locale)}
+                    className="text-[#c4a0a0] hover:text-[#F06292] text-sm transition-colors duration-200"
+                  >
                     {b[locale].name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -81,6 +87,14 @@ export default function Footer() {
 
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a6a6a]">
           <p>© {new Date().getFullYear()} {clinic.name}. {t.copyright}</p>
+          <p className="flex items-center gap-4">
+            <Link href={localizedPublicPath('/privacy', locale)} className="hover:text-[#F06292] transition-colors duration-200">
+              {PRIVACY_I18N[locale].title}
+            </Link>
+            <Link href={localizedPublicPath('/terms', locale)} className="hover:text-[#F06292] transition-colors duration-200">
+              {TERMS_I18N[locale].title}
+            </Link>
+          </p>
           <p className="flex items-center gap-1">
             {t.madeWith} <Heart size={12} className="text-[#E91E63] fill-[#E91E63]" /> {t.madeFor}
           </p>

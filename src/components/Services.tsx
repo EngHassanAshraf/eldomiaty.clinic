@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "@/lib/LocaleContext";
 import { UI, SERVICES_I18N, resources } from "@/lib/i18n";
+import Link from "next/link";
+import { localizedPublicPath } from "@/lib/locale";
 
 export default function Services() {
   const { locale } = useLocale();
@@ -83,6 +85,15 @@ export default function Services() {
               </span>
             </div>
           ))}
+        </div>
+
+        <div className="mt-8 text-center">
+          <Link
+            href={localizedPublicPath('/services', locale)}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#E91E63] hover:text-[#C2185B] transition-colors"
+          >
+            {t.allServices}
+          </Link>
         </div>
 
       </div>

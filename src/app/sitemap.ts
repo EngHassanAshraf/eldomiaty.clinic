@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma/client";
 import { SITE_URL } from "@/lib/site";
+import { BRANCH_SLUG_LIST, SERVICE_SLUG_LIST } from "@/lib/content-pages";
 
 /**
  * `sitemap.xml`.
@@ -54,7 +55,19 @@ const PUBLIC_ROUTES: {
 }[] = [
   { path: "", changeFrequency: "weekly", priority: 1 },
   { path: "/articles", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/branches", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
 ];
+
+/** Per-service and per-branch landing pages, in both locales. */
+const CONTENT_ROUTES: MetadataRoute.Sitemap = [
+  ...SERVICE_SLUG_LIST.map(slug => `/services/${slug}`),
+  ...BRANCH_SLUG_LIST.map(slug => `/branches/${slug}`),
+].flatMap(path =>
+  localizedEntries(path, { changeFrequency: "monthly", priority: 0.7 }),
+);
 
 /** Both locale variants of a public path, cross-linked via alternates. */
 function localizedEntries(
@@ -105,9 +118,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return article.bodyEn ? both : both.slice(0, 1);
     });
 
-    return [...staticEntries, ...articleEntries];
+    return [...staticEntries, ...CONTENT_ROUTES, ...articleEntries];
   } catch (error) {
     console.error("sitemap: failed to load published articles", error);
-    return staticEntries;
+    return [...staticEntries, ...CONTENT_ROUTES];
   }
 }

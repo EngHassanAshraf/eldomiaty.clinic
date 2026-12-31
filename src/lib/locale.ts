@@ -18,16 +18,18 @@ export const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 /**
  * Whether a pathname belongs to the public, locale-prefixed surface
- * (`/`, `/articles…`, `/appointments…`).Everything else (auth, patient
- * areas, API) stays unprefixed and follows the locale cookie.
+ * (`/`, `/articles…`, `/appointments…`, `/services…`, `/branches…`,
+ * `/privacy`, `/terms`). Everything else (auth, patient areas, API)
+ * stays unprefixed and follows the locale cookie.
  */
+const PUBLIC_PREFIXES = ['/articles', '/appointments', '/services', '/branches'];
+
 export function isPublicPathname(pathname: string): boolean {
-  return (
-    pathname === '/' ||
-    pathname === '/articles' ||
-    pathname.startsWith('/articles/') ||
-    pathname === '/appointments' ||
-    pathname.startsWith('/appointments/')
+  if (pathname === '/' || pathname === '/privacy' || pathname === '/terms') {
+    return true;
+  }
+  return PUBLIC_PREFIXES.some(
+    prefix => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
 

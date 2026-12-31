@@ -267,6 +267,166 @@ export const SERVICES_I18N = [
   },
 ];
 
+// ── Legal pages (privacy / terms), written from the app's actual behavior ──
+
+export interface LegalSection {
+  heading: string;
+  body: string;
+}
+
+export interface LegalPage {
+  title: string;
+  description: string;
+  intro: string;
+  sections: LegalSection[];
+}
+
+export const PRIVACY_I18N: Record<Locale, LegalPage> = {
+  ar: {
+    title: "سياسة الخصوصية",
+    description:
+      "كيف يجمع موقع عيادة د. محمد الدمياطي بياناتك ويستخدمها ويحميها: بيانات الحساب والملفات الطبية والمدفوعات وملفات تعريف الارتباط.",
+    intro:
+      "توضح هذه السياسة البيانات التي يعالجها الموقع عند إنشاء حساب أو إرسال طلب دفع أو الوصول إلى ملفاتك الطبية، وكيف تُستخدم وتُحمى.",
+    sections: [
+      {
+        heading: "ما البيانات التي نجمعها؟",
+        body: "بيانات إنشاء الحساب (الاسم والبريد الإلكتروني ورقم الهاتف)، وبيانات طلبات الدفع وإيصالاتها، والملفات الطبية المرتبطة بحساب المريض، إضافة إلى بيانات تقنية ضرورية لتشغيل الموقع مثل ملفات تعريف ارتباط الجلسة وتفضيل اللغة وسجلات الوصول الأمنية.",
+      },
+      {
+        heading: "كيف نستخدم بياناتك؟",
+        body: "لإنشاء حسابك وتسجيل دخولك، وإتاحة ملفاتك الطبية لك وحدك، ومعالجة طلبات الدفع والرد عليها، وتأمين الحسابات ومنع إساءة الاستخدام، والتواصل معك بشأن طلباتك ومواعيدك.",
+      },
+      {
+        heading: "من يطّلع على بياناتك؟",
+        body: "أنت صاحب البيانات أولًا. وقد يطّلع عليها الفريق المخول بإدارة العيادة بالقدر اللازم لتشغيل الخدمة ومتابعة طلبك الطبي أو المالي. كما تُخزَّن البيانات لدى مزوّدي الاستضافة والتخزين والبريد الإلكتروني الذين يشغّلون الموقع، بالقدر اللازم فقط لهذا الغرض.",
+      },
+      {
+        heading: "الاحتفاظ بالبيانات وحذفها",
+        body: "نحتفظ ببيانات الحساب والملفات والطلبات ما دامت الحسابات والطلبات قائمة ولأغراض تشغيلية وقانونية مشروعة. وعند حذف الحساب أو انتهاء الحاجة إليها تُحذف البيانات أو يُزال ما يربطها بهوية صاحبها.",
+      },
+      {
+        heading: "حقوقك",
+        body: "يمكنك في أي وقت طلب الاطلاع على بيانات حسابك أو تصحيحها أو حذفها بالتواصل معنا عبر البريد الإلكتروني الرسمي للعيادة أو عبر واتساب.",
+      },
+      {
+        heading: "ملفات تعريف الارتباط والتقنيات المشابهة",
+        body: "نستخدم ملفات تعريف ارتباط ضرورية لتسجيل الدخول وتفضيل اللغة، وقد تُستخدم أدوات قياس مثل Meta Pixel لفهم زيارات الصفحات وتحسين الموقع. يمكنك التحكم في ملفات تعريف الارتباط من إعدادات متصفحك، وقد يؤثر تعطيلها الضرورية في تسجيل الدخول.",
+      },
+      {
+        heading: "التواصل معنا",
+        body: "لأي سؤال عن هذه السياسة أو بياناتك، راسلنا على البريد الإلكتروني للعيادة أو عبر الهاتف/واتساب المعلنين في الموقع.",
+      },
+    ],
+  },
+  en: {
+    title: "Privacy Policy",
+    description:
+      "How Dr. Mohamed Eldomiaty's clinic website collects, uses and protects your data: account details, medical files, payments and cookies.",
+    intro:
+      "This policy explains what data the site processes when you create an account, submit a payment request or access your medical files, and how it is used and protected.",
+    sections: [
+      {
+        heading: "What data do we collect?",
+        body: "Account sign-up data (name, email address and phone number), payment-request data and receipts, the medical files linked to a patient account, and technical data needed to run the site such as session and language cookies and security access logs.",
+      },
+      {
+        heading: "How do we use your data?",
+        body: "To create your account and sign you in, to make your medical files available to you alone, to process and respond to payment requests, to secure accounts and prevent abuse, and to contact you about your requests and appointments.",
+      },
+      {
+        heading: "Who can access your data?",
+        body: "You, as the data owner, first. Authorized clinic administration staff may access it only as needed to run the service and follow up your medical or payment request. Hosting, storage and email providers that operate the site process it only as necessary for that purpose.",
+      },
+      {
+        heading: "Retention and deletion",
+        body: "Account, file and request data is retained while accounts and requests remain active and for legitimate operational and legal purposes. When an account is deleted or the data is no longer needed, it is deleted or de-identified.",
+      },
+      {
+        heading: "Your rights",
+        body: "You may request access to, correction of, or deletion of your account data at any time by contacting us via the clinic's official email or WhatsApp.",
+      },
+      {
+        heading: "Cookies and similar technologies",
+        body: "We use cookies required for sign-in and language preference, and measurement tools such as the Meta Pixel may be used to understand page visits and improve the site. You can control cookies in your browser settings; disabling essential ones may affect sign-in.",
+      },
+      {
+        heading: "Contact us",
+        body: "For any question about this policy or your data, email the clinic or reach us by phone/WhatsApp listed on the site.",
+      },
+    ],
+  },
+};
+
+export const TERMS_I18N: Record<Locale, LegalPage> = {
+  ar: {
+    title: "الشروط والأحكام",
+    description:
+      "شروط استخدام موقع وحساب عيادة د. محمد الدمياطي: مسؤولية الحساب، والملفات الطبية، وروابط الدخول، وطلبات الدفع.",
+    intro:
+      "باستخدامك هذا الموقع أو إنشائك حسابًا فيه فأنت توافق على الشروط التالية التي تنظّم علاقتك بالعيادة عبر المنصة.",
+    sections: [
+      {
+        heading: "الحساب ومسؤوليتك عنه",
+        body: "أنت مسؤول عن صحة البيانات التي تسجّلها وعن سرية كلمة المرور، وعن كل نشاط يتم عبر حسابك. أبلغنا فورًا عند الاشتباه في أي دخول غير مصرح به.",
+      },
+      {
+        heading: "الملفات الطبية والخدمات",
+        body: "الملفات الطبية خاصة بصاحب الحساب ولا تُتاح إلا له بعد التحقق من تسجيل الدخول واكتمال متطلبات الدفع حيثما تنطبق. المحتوى والمقالات على الموقع لغرض معلوماتي عام ولا يغني عن الاستشارة الطبية المباشرة.",
+      },
+      {
+        heading: "روابط الدخول واستعادة كلمة المرور",
+        body: "روابط تأكيد البريد واستعادة كلمة المرور أحادية الاستخدام ومحدودة المدة، ولا يجوز مشاركتها مع أي شخص آخر.",
+      },
+      {
+        heading: "طلبات الدفع",
+        body: "تُرسَل طلبات الدفع عبر الموقع وتُراجَع يدويًا؛ وقد تُرفض أو يُطلب إثبات إضافي. لا تُفعَّل أي خدمة مدفوعة قبل قبول الطلب وتأكيده.",
+      },
+      {
+        heading: "توفر الخدمات وتعديل الشروط",
+        body: "قد تتغير مواصفات الخدمات أو تتوقف أجزاء من الموقع أو تُعدَّل هذه الشروط من وقت لآخر. استمرار استخدامك للموقع بعد أي تعديل يعني قبولك النسخة المحدّثة.",
+      },
+      {
+        heading: "التواصل معنا",
+        body: "لأي استفسار عن هذه الشروط أو عن طلباتك وحسابك، تواصل عبر البريد الإلكتروني الرسمي للعيادة أو الهاتف/واتساب المعلنين في الموقع.",
+      },
+    ],
+  },
+  en: {
+    title: "Terms of Service",
+    description:
+      "Terms for using Dr. Mohamed Eldomiaty's clinic website and account: account responsibility, medical files, sign-in links and payment requests.",
+    intro:
+      "By using this site or creating an account on it, you agree to the following terms governing your relationship with the clinic through the platform.",
+    sections: [
+      {
+        heading: "Accounts and your responsibility",
+        body: "You are responsible for the accuracy of the data you register, for the secrecy of your password, and for all activity under your account. Notify us immediately if you suspect unauthorized access.",
+      },
+      {
+        heading: "Medical files and services",
+        body: "Medical files belong to the account holder and are made available only to them after sign-in verification and completion of any applicable payment requirements. Site content and articles are general information and do not replace direct medical consultation.",
+      },
+      {
+        heading: "Sign-in and password-reset links",
+        body: "Email-verification and password-reset links are single-use and time-limited. Do not share them with anyone else.",
+      },
+      {
+        heading: "Payment requests",
+        body: "Payment requests are submitted through the site and reviewed manually; they may be declined or additional proof may be requested. No paid service is activated before the request is accepted and confirmed.",
+      },
+      {
+        heading: "Availability and changes",
+        body: "Services may change, parts of the site may be unavailable, and these terms may be updated from time to time. Continued use after any change means you accept the updated version.",
+      },
+      {
+        heading: "Contact us",
+        body: "For questions about these terms, your requests or your account, contact the clinic's official email or the phone/WhatsApp listed on the site.",
+      },
+    ],
+  },
+};
+
 export const TESTIMONIALS_I18N = [
   {
     id: 1,
@@ -539,6 +699,8 @@ export const UI = {
     coverAltEn: "النص البديل للصورة (إنجليزي)",
     coverAltHint: "اختياري. إن تُرك فارغًا يُستخدم عنوان المقال كنص بديل للصورة.",
     errArticleCoverAlt: "النص البديل للصورة لا يزيد عن 300 حرف.",
+    allServices: "جميع خدماتنا",
+    branchDetails: "تفاصيل الفرع",
     coverUploadButton: "رفع صورة الغلاف",
     coverReplaceButton: "استبدال الصورة",
     coverRemoveButton: "إزالة الصورة",
@@ -1022,6 +1184,8 @@ export const UI = {
     coverAltEn: "Image alt text (English)",
     coverAltHint: "Optional. Leave empty to use the article title as the image alt text.",
     errArticleCoverAlt: "Image alt text must be at most 300 characters.",
+    allServices: "All our services",
+    branchDetails: "Branch details",
     coverUploadButton: "Upload cover image",
     coverReplaceButton: "Replace image",
     coverRemoveButton: "Remove image",

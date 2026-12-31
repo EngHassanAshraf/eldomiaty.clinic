@@ -12,6 +12,12 @@ describe('isPublicPathname', () => {
     expect(isPublicPathname('/articles')).toBe(true);
     expect(isPublicPathname('/articles/some-slug')).toBe(true);
     expect(isPublicPathname('/appointments')).toBe(true);
+    expect(isPublicPathname('/services')).toBe(true);
+    expect(isPublicPathname('/services/icsi')).toBe(true);
+    expect(isPublicPathname('/branches/mohandessin')).toBe(true);
+    expect(isPublicPathname('/privacy')).toBe(true);
+    expect(isPublicPathname('/terms')).toBe(true);
+    expect(isPublicPathname('/servicesx')).toBe(false);
     expect(isPublicPathname('/login')).toBe(false);
     expect(isPublicPathname('/dashboard')).toBe(false);
     expect(isPublicPathname('/articlesx')).toBe(false);

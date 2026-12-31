@@ -8,6 +8,9 @@ import { CLINIC } from "@/lib/data";
 import { useLocale } from "@/lib/LocaleContext";
 import { useClinic } from "@/lib/ClinicContext";
 import { UI, BRANCHES_I18N } from "@/lib/i18n";
+import Link from "next/link";
+import { localizedPublicPath } from "@/lib/locale";
+import { branchSlugForId } from "@/lib/content-pages";
 
 const ACCENTS = [
   { text: "-grad-primary",top: "bg-primary", icon: "grad-primary" },
@@ -91,6 +94,13 @@ export default function Branches() {
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#E91E63] hover:text-[#C2185B] transition-colors">
                     <MapPin size={13} />{t.bookBranch}
                   </a>
+                  <Link
+                    href={localizedPublicPath(`/branches/${branchSlugForId(branch.id)}`, locale)}
+                    onClick={(event) => event.stopPropagation()}
+                    className="flex items-center gap-1.5 text-sm font-semibold text-[#E91E63] hover:text-[#C2185B] transition-colors"
+                  >
+                    {t.branchDetails}
+                  </Link>
                 </div>
               </div>
             );

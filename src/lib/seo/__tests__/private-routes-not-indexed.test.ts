@@ -126,6 +126,27 @@ describe('sitemap.xml', () => {
     }
   });
 
+  it('lists service, branch and legal pages in both locales', () => {
+    const paths = entries.map((entry) => new URL(entry.url).pathname);
+    for (const p of [
+      '/ar/services/icsi',
+      '/en/services/icsi',
+      '/ar/branches/mohandessin',
+      '/en/branches/mohandessin',
+      '/ar/privacy',
+      '/en/privacy',
+      '/ar/terms',
+      '/en/terms',
+    ]) {
+      expect(paths).toContain(p);
+    }
+  });
+
+  it('has no duplicate URLs', () => {
+    const urls = entries.map((entry) => entry.url);
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+
   it('never lists the appointments shell or legacy ?lang= URLs', () => {
     for (const entry of entries) {
       expect(entry.url).not.toContain('appointments');
