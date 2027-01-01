@@ -370,7 +370,7 @@ export default function ArticlesTab() {
                       href={`/articles/${article.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-[#2d1a1a] hover:text-[#e8294a]"
+                      className="font-semibold text-[#2d1a1a] hover:text-[#C2185B]"
                     >
                       {article.titleAr}
                     </a>
@@ -409,7 +409,7 @@ export default function ArticlesTab() {
                         type="button"
                         onClick={() => openEdit(article)}
                         aria-label={t.editArticle}
-                        className="rounded-lg p-1.5 text-[#6b4c4c] hover:bg-[#FDE8EF] hover:text-[#E91E63]"
+                        className="rounded-lg p-1.5 text-[#6b4c4c] hover:bg-[#FDE8EF] hover:text-[#C2185B]"
                       >
                         <Pencil size={15} />
                       </button>
@@ -422,7 +422,7 @@ export default function ArticlesTab() {
                             ? t.unpublishArticle
                             : t.publishArticle
                         }
-                        className="rounded-lg p-1.5 text-[#6b4c4c] hover:bg-[#FDE8EF] hover:text-[#E91E63] disabled:opacity-60"
+                        className="rounded-lg p-1.5 text-[#6b4c4c] hover:bg-[#FDE8EF] hover:text-[#C2185B] disabled:opacity-60"
                       >
                         {busyId === article.id ? (
                           <Loader2 size={15} className="animate-spin" />

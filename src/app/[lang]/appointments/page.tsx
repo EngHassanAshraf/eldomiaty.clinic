@@ -28,11 +28,11 @@ function AppointementActionsMenu({ appointement, locale }: { appointement: (type
 
             {open ? (
                 <div className="absolute right-0 z-20 mt-2 w-40 rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-                    <button type="button" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63]">
+                    <button type="button" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#C2185B]">
                         <Pencil size={14} />
                         {t.edit}
                     </button>
-                    <button type="button" className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63]">
+                    <button type="button" className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#C2185B]">
                         {appointement.status==="pending" ? <LucideCheck size={14} /> : <X size={14} />}
                         {appointement.status==="panding" ? t.accept : t.reject}
                     </button>
@@ -62,7 +62,7 @@ export default function ArticlesPage() {
         return (
             <main className="min-h-screen bg-[#FFF8FB] px-4 py-35 text-[#2d1a1a] sm:px-6 lg:px-8" dir={isRTL ? 'rtl' : 'ltr'}>
                 <div className="mx-auto flex max-w-4xl flex-col items-center justify-center rounded-[32px] border border-gray-200 bg-white px-8 py-20 text-center shadow-sm">
-                    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#E91E63]/10 text-3xl font-bold text-[#E91E63]">
+                    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#E91E63]/10 text-3xl font-bold text-[#C2185B]">
                         🗓️
                     </div>
                     <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#3A8DDE]">{t.appointments}</p>

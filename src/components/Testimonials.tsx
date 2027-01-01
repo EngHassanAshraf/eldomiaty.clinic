@@ -53,7 +53,7 @@ export default function Testimonials() {
                   <div>
                     <p className="text-sm font-bold text-[#2d1a1a]">{review.author}</p>
                     <div className="flex gap-0.5 mt-0.5">
-                      {[1,2,3,4,5].map((s) => <span key={s} className="text-[#E91E63] text-xs">★</span>)}
+                      {[1,2,3,4,5].map((s) => <span key={s} className="text-[#C2185B] text-xs">★</span>)}
                     </div>
                   </div>
                   <span className="mr-auto text-[10px] text-[#9ca3af] font-medium">{t.patient}</span>

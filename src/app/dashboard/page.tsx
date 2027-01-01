@@ -63,7 +63,7 @@ export default function DashboardPage() {
               onClick={() => setActiveTab(id)}
               className={`flex shrink-0 items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${activeTab === id
                   ? 'grad-rose text-white shadow-rose bg-secondary border border-[#fad4db]/60 cursor-pointer'
-                  : 'bg-white/80 text-(--secondary) border border-[#fad4db]/60 hover:border-[#e8294a]/40 hover:text-[#e8294a] cursor-pointer'
+                  : 'bg-white/80 text-(--secondary) border border-[#fad4db]/60 hover:border-[#e8294a]/40 hover:text-[#C2185B] cursor-pointer'
                 }`}
             >
               <Icon size={16} />

@@ -230,7 +230,7 @@ export default function FilesTab({ onShowAccessLogs }: { onShowAccessLogs?: (fil
                       type="button"
                       onClick={() => handleReplace(file.id, file)}
                       disabled={replacing}
-                      className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors disabled:opacity-60"
+                      className="text-[#8a6a6a] hover:text-[#C2185B] transition-colors disabled:opacity-60"
                       aria-label={t.fileUpdatedSuccess}
                       title={t.fileUpdatedSuccess}
                     >
@@ -251,14 +251,14 @@ export default function FilesTab({ onShowAccessLogs }: { onShowAccessLogs?: (fil
                     {file.description && <p className="text-xs text-[#8a6a6a] truncate">{file.description}</p>}
                   </div>
                   {file.isPaidContent && (
-                    <span className="text-xs text-[#e8294a] font-medium shrink-0">{t.paidContent}</span>
+                    <span className="text-xs text-[#C2185B] font-medium shrink-0">{t.paidContent}</span>
                   )}
                   <button
                     onClick={() => handleOpen(file.id)}
                     disabled={openingId === file.id}
                     aria-label={t.viewFile}
                     title={t.viewFile}
-                    className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors disabled:opacity-60"
+                    className="text-[#8a6a6a] hover:text-[#C2185B] transition-colors disabled:opacity-60"
                   >
                     {openingId === file.id ? <Loader2 size={15} className="animate-spin" /> : <Eye size={15} />}
                   </button>
@@ -267,12 +267,12 @@ export default function FilesTab({ onShowAccessLogs }: { onShowAccessLogs?: (fil
                       onClick={() => onShowAccessLogs(file.id)}
                       aria-label={t.accessLogs}
                       title={t.accessLogs}
-                      className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors"
+                      className="text-[#8a6a6a] hover:text-[#C2185B] transition-colors"
                     >
                       <History size={15} />
                     </button>
                   )}
-                  <button onClick={() => startEdit(file)} className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors">
+                  <button onClick={() => startEdit(file)} className="text-[#8a6a6a] hover:text-[#C2185B] transition-colors">
                     <Pencil size={15} />
                   </button>
                   <button onClick={() => handleDelete(file.id)} className="text-[#8a6a6a] hover:text-red-500 transition-colors">

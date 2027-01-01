@@ -26,7 +26,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
       if (this.props.fallback) return this.props.fallback;
       return (
         <div className="card-base glass p-6 text-center space-y-3">
-          <p className="text-[#e8294a] font-semibold">حدث خطأ غير متوقع</p>
+          <p className="text-[#C2185B] font-semibold">حدث خطأ غير متوقع</p>
           <p className="text-sm text-[#8a6a6a]">{this.state.error?.message}</p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}

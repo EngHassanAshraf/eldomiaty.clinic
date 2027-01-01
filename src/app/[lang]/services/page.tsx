@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { UI, resources, type Locale } from '@/lib/i18n';
+import { UI, type Locale } from '@/lib/i18n';
 import { localizedPublicPath } from '@/lib/locale';
 import { SERVICE_SLUG_LIST, serviceCopy } from '@/lib/content-pages';
 import { absolute, breadcrumbJsonLd, contentMetadata, jsonLdScript } from '@/lib/content-seo';
@@ -17,7 +17,10 @@ export async function generateMetadata({
   return contentMetadata({
     locale,
     title: `${t.servicesTitle} ${t.servicesHighlight} | ${locale === 'ar' ? 'عيادة د. محمد الدمياطي' : 'Dr. Mohamed Eldomiaty'}`,
-    description: resources[locale].about.intro,
+    description:
+      locale === 'ar'
+        ? 'خدمات عيادة د. محمد الدمياطي: الحقن المجهري، المناظير النسائية، أورام النساء، ورعاية الحمل الحرج والولادة بدون ألم في القاهرة.'
+        : "At Dr. Mohamed Eldomiaty's Cairo clinics: IVF/ICSI, gynecological endoscopy, oncology surgery and high-risk pregnancy care.",
     path: '/services',
   });
 }
@@ -75,7 +78,7 @@ export default async function ServicesIndexPage({
         </div>
 
         <p className="mt-10 text-sm text-[#8a6a6a]">
-          <a href={absolute('', locale)} className="hover:text-[#e8294a]">
+          <a href={absolute('', locale)} className="hover:text-[#C2185B]">
             {t.home}
           </a>
         </p>

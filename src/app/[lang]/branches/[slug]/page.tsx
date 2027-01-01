@@ -23,7 +23,11 @@ export async function generateMetadata({
   return contentMetadata({
     locale,
     title: `${BRAND[locale]} — ${b.name}`,
-    description: `${b.name}: ${b.address}`,
+    description: `${b.name}: ${b.address}. ${
+      locale === 'ar'
+        ? `للحجز والاستفسار اتصل بنا على ${CLINIC.phone}`
+        : `Book or enquire on ${CLINIC.phone}`
+    }`,
     path: `/branches/${slug}`,
   });
 }
@@ -100,7 +104,7 @@ export default async function BranchPage({
           <div>
             <dt className="font-bold">{t.whatsapp}</dt>
             <dd>
-              <a href={`tel:${CLINIC.phone}`} className="hover:text-[#e8294a]">
+              <a href={`tel:${CLINIC.phone}`} className="hover:text-[#C2185B]">
                 {CLINIC.phone}
               </a>
             </dd>
@@ -108,7 +112,7 @@ export default async function BranchPage({
           <div>
             <dt className="font-bold">{t.footerSub}</dt>
             <dd>
-              <a href={`mailto:${CLINIC.email}`} className="hover:text-[#e8294a]" dir="ltr">
+              <a href={`mailto:${CLINIC.email}`} className="hover:text-[#C2185B]" dir="ltr">
                 {CLINIC.email}
               </a>
             </dd>
@@ -141,7 +145,7 @@ export default async function BranchPage({
               <li key={o.slug}>
                 <Link
                   href={localizedPublicPath(`/branches/${o.slug}`, locale)}
-                  className="text-[#e8294a] font-semibold hover:underline"
+                  className="text-[#C2185B] font-semibold hover:underline"
                 >
                   {o.branch[locale].name}
                 </Link>

@@ -81,7 +81,7 @@ export default function AccessLogsTab({
           <button
             type="button"
             onClick={onClearFilter}
-            className="mt-3 block mx-auto text-sm font-semibold text-[#e8294a] hover:underline"
+            className="mt-3 block mx-auto text-sm font-semibold text-[#C2185B] hover:underline"
           >
             {t.showAllAccessLogs}
           </button>
@@ -96,7 +96,7 @@ export default function AccessLogsTab({
         <button
           type="button"
           onClick={onClearFilter}
-          className="mb-3 block text-sm font-semibold text-[#e8294a] hover:underline"
+          className="mb-3 block text-sm font-semibold text-[#C2185B] hover:underline"
         >
           {t.showAllAccessLogs}
         </button>

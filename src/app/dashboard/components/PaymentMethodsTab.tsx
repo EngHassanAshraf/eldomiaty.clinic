@@ -155,7 +155,7 @@ export default function PaymentMethodsTab() {
                     type="button"
                     onClick={() => openEdit(m)}
                     disabled={saving}
-                    className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors disabled:opacity-50"
+                    className="text-[#8a6a6a] hover:text-[#C2185B] transition-colors disabled:opacity-50"
                     title={t.edit}
                   >
                     <Pencil size={16} />

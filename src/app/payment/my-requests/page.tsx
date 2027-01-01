@@ -77,7 +77,7 @@ export default function MyPaymentRequestsPage() {
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
         <Link
           href="/profile"
-          className="inline-flex items-center gap-2 text-sm text-[#8a6a6a] hover:text-[#e8294a] transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-sm text-[#8a6a6a] hover:text-[#C2185B] transition-colors mb-6"
         >
           <ArrowRight size={16} />
           {t.backToProfile}

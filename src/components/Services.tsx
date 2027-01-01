@@ -80,7 +80,7 @@ export default function Services() {
             >
               <div className="text-xl">{s.icon}</div>
               <p className="text-xs font-medium text-[#6b4c4c] leading-tight">{s[locale].title}</p>
-              <span className="text-[8px] font-medium text-[#E91E63] bg-[#FCE4EC]/60 px-2 py-0.5 rounded-full border border-[#E91E63]/20">
+              <span className="text-[8px] font-medium text-[#C2185B] bg-[#FCE4EC]/60 px-2 py-0.5 rounded-full border border-[#E91E63]/20">
                 {s[locale].category}
               </span>
             </div>
@@ -90,7 +90,7 @@ export default function Services() {
         <div className="mt-8 text-center">
           <Link
             href={localizedPublicPath('/services', locale)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#E91E63] hover:text-[#C2185B] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#C2185B] hover:text-[#C2185B] transition-colors"
           >
             {t.allServices}
           </Link>

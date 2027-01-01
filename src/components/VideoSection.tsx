@@ -32,7 +32,7 @@ export default function VideoSection() {
               <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2 flex items-center gap-2 shadow-subtle">
                 <a href={FB_WATCH} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs font-medium text-[#E91E63] hover:text-[#C2185B] transition-colors">
+                  className="flex items-center gap-1.5 text-xs font-medium text-[#C2185B] hover:text-[#C2185B] transition-colors">
                   <ExternalLink size={14} />{t.openFb}
                 </a>
               </div>
@@ -44,7 +44,10 @@ export default function VideoSection() {
             </div>
           ) : (
             <div className="aspect-video">
-              <video src="/videos/doctor_word.mp4" width="100%" height="100%" controls autoPlay title={`${t.videoTitle} ${t.videoHighlight}`}></video>
+              {/* Compressed 720p encode (~6MB, was 25MB): the poster +
+                  click-to-play gate above stays, so nothing downloads
+                  until the visitor asks for the video. */}
+              <video src="/videos/doctor_word_720p.mp4" width="100%" height="100%" controls autoPlay preload="none" title={`${t.videoTitle} ${t.videoHighlight}`}></video>
             </div>
           )}
         </div>

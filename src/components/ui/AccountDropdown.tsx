@@ -34,7 +34,7 @@ export function AccountDropdown({
         onClick={() => setIsOpen((v) => !v)}
         className="inline-flex h-11 items-center gap-2 rounded-full border border-gray-200 bg-white/90 px-3 text-sm font-semibold text-gray-700 shadow-sm transition-all duration-300 hover:border-[#3A8DDE]/30 hover:shadow-md"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E91E63]/15 text-sm font-bold text-[#E91E63]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E91E63]/15 text-sm font-bold text-[#C2185B]">
           {displayName.charAt(0).toUpperCase()}
         </span>
         <span className="max-w-[140px] truncate">{displayName}</span>
@@ -63,7 +63,7 @@ export function AccountDropdown({
                   key={item.key}
                   href={item.href!}
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#E91E63]"
+                  className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#C2185B]"
                 >
                   <span>{item.label[locale]}</span>
                 </Link>
@@ -81,7 +81,7 @@ export function AccountDropdown({
                   setIsOpen(false);
                   onAction?.(logoutItem);
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#E91E63]"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#C2185B]"
               >
                 <span>{logoutItem.label[locale]}</span>
               </button>

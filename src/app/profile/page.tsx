@@ -89,7 +89,7 @@ export default function ProfilePage() {
         <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E91E63]/15 text-xl font-bold text-[#E91E63]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E91E63]/15 text-xl font-bold text-[#C2185B]">
                 {displayName.charAt(0).toUpperCase()}
               </div>
               <div className="space-y-1.5">
@@ -97,7 +97,7 @@ export default function ProfilePage() {
                 <h1 className="text-2xl font-bold">{displayName}</h1>
                 <div className="flex flex-wrap items-center gap-2">
                   <PaymentBadge isPaid={user.isPaid} />
-                  <span className="rounded-full border border-[#E91E63]/20 bg-[#FFF2F7] px-3 py-1 text-xs font-semibold text-[#E91E63]">
+                  <span className="rounded-full border border-[#E91E63]/20 bg-[#FFF2F7] px-3 py-1 text-xs font-semibold text-[#C2185B]">
                     {user.role === 'ADMIN' ? t.admin : t.user}
                   </span>
                 </div>
@@ -214,7 +214,7 @@ export default function ProfilePage() {
 
         <section className="grid gap-4 md:grid-cols-2">
           <Link href="/files" className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E91E63]/10 text-[#E91E63]">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E91E63]/10 text-[#C2185B]">
               <FileText size={20} />
             </div>
             <h2 className="text-lg font-semibold">{t.myFiles}</h2>

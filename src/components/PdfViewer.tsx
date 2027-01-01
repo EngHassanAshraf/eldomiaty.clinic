@@ -93,7 +93,7 @@ export default function PdfViewer({ fileId, isPaidContent, userIsPaid }: PdfView
       {needsPaywall && (
         <div className="absolute bottom-0 inset-x-0 h-48 bg-linear-to-t from-white via-white/90 to-transparent rounded-b-2xl flex flex-col items-center justify-end pb-8 gap-3">
           <div className="flex items-center gap-2 text-[#2d1a1a] font-bold">
-            <Lock size={18} className="text-[#e8294a]" />
+            <Lock size={18} className="text-[#C2185B]" />
             {t.paidContentOnly}
           </div>
           <button

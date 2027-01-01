@@ -88,7 +88,7 @@ export default function ArticlesListContent({ articles, totalPages, currentPage 
 
                   <div className="p-5 flex flex-col flex-1">
                     <h2 className="text-lg font-bold text-[#2d1a1a] leading-snug">
-                      <Link href={localizedPublicPath(`/articles/${article.slug}`, locale)} className="hover:text-[#e8294a]">
+                      <Link href={localizedPublicPath(`/articles/${article.slug}`, locale)} className="hover:text-[#C2185B]">
                         {title}
                       </Link>
                     </h2>
@@ -122,7 +122,7 @@ export default function ArticlesListContent({ articles, totalPages, currentPage 
                 className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold transition-all ${
                   number === currentPage
                     ? 'grad-rose text-white shadow-rose'
-                    : 'bg-white/80 text-[#6b4c4c] border border-[#fad4db]/60 hover:border-[#e8294a]/40 hover:text-[#e8294a]'
+                    : 'bg-white/80 text-[#6b4c4c] border border-[#fad4db]/60 hover:border-[#e8294a]/40 hover:text-[#C2185B]'
                 }`}
               >
                 {number}

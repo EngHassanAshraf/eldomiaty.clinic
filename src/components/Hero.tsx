@@ -58,7 +58,7 @@ export default function Hero() {
             <div className="flex flex-wrap gap-2">
               {trustBadges.map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-full text-xs font-semibold text-[#6b4c4c] shadow-subtle">
-                  <Icon size={13} className="text-[#E91E63]" />
+                  <Icon size={13} className="text-[#C2185B]" />
                   {label}
                 </div>
               ))}
@@ -102,7 +102,7 @@ export default function Hero() {
                   <p className="font-black text-[#2d1a1a] text-base">{t.doctorName}</p>
                   <p className="text-xs text-[#6b7280] mt-0.5">{t.doctorSub}</p>
                   <div className="flex gap-0.5 mt-1.5">
-                    {[1,2,3,4,5].map((i) => <span key={i} className="text-[#E91E63] text-sm">★</span>)}
+                    {[1,2,3,4,5].map((i) => <span key={i} className="text-[#C2185B] text-sm">★</span>)}
                   </div>
                 </div>
               </div>

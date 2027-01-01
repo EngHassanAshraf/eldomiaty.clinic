@@ -149,7 +149,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
       <head>
-        <link rel="icon" href="/favicon/favicon-transparence-bg.jpg" type="image/jpg" />
+        <link rel="icon" href="/favicon/favicon.png" type="image/png" sizes="64x64" />
         <SchemaOrg locale={locale} />
         {/* Facebook Pixel */}
         <script

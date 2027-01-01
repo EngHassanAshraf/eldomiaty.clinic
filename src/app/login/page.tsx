@@ -97,14 +97,14 @@ function LoginForm() {
           </form>
 
           <p className="text-center text-sm text-[#8a6a6a]">
-            <Link href="/forgot-password" className="text-[#e8294a] font-semibold hover:underline">
+            <Link href="/forgot-password" className="text-[#C2185B] font-semibold hover:underline">
               {t.forgotPasswordLink}
             </Link>
           </p>
 
           <p className="text-center text-sm text-[#8a6a6a]">
             {t.dontHaveAcc}{'  '}
-            <Link href="/register" className="text-[#e8294a] font-semibold hover:underline">
+            <Link href="/register" className="text-[#C2185B] font-semibold hover:underline">
               {t.registerButton}
             </Link>
           </p>

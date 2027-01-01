@@ -104,7 +104,7 @@ export default async function ServicePage({
                 <li key={s}>
                   <Link
                     href={localizedPublicPath(`/services/${s}`, locale)}
-                    className="text-[#e8294a] font-semibold hover:underline"
+                    className="text-[#C2185B] font-semibold hover:underline"
                   >
                     {other.title}
                   </Link>

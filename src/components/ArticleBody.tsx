@@ -35,7 +35,7 @@ const ALLOWED_TAGS: Record<string, React.ComponentProps<'div'>['className']> = {
   li: 'ms-5',
   blockquote:
     'border-s-4 border-[#e8294a]/40 bg-[#fdf5f7] text-[#4a3232] italic rounded-e-xl ps-4 pe-3 py-3 my-5',
-  a: 'text-[#e8294a] underline underline-offset-4 hover:text-[#c01f3c] font-medium',
+  a: 'text-[#C2185B] underline underline-offset-4 hover:text-[#c01f3c] font-medium',
   strong: 'font-bold text-[#2d1a1a]',
   em: 'italic',
   code: 'rounded bg-[#f5f0ee] px-1.5 py-0.5 text-sm font-mono text-[#2d1a1a]',

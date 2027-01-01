@@ -102,7 +102,7 @@ export default function AdminUserProfilePage() {
       <div className="max-w-3xl mx-auto px-4 py-25 sm:px-6 space-y-6">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 text-sm text-[#8a6a6a] hover:text-[#e8294a] transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-[#8a6a6a] hover:text-[#C2185B] transition-colors"
         >
           <ArrowRight size={16} className={isRTL ? '' : 'rotate-180'} />
           {t.backToUsers}

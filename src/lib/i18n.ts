@@ -1604,24 +1604,24 @@ export const resources = {
     },
     services: {
       endoscopy: {
-        title: "Accurate Diagnosis and Advanced Gynecological Endoscopy",
+        title: "Advanced Gynecological Endoscopy",
         description:
-          "We rely on the latest German laparoscopes and hysteroscopes to diagnose and treat conditions with utmost precision and minimal surgical intervention, ensuring the fastest recovery times and the highest safety levels.",
+          "Diagnosis and treatment with modern laparoscopy and hysteroscopy, with minimal surgical intervention for faster, safer recovery.",
       },
       icsi: {
         title: "ICSI and Infertility Treatment",
         description:
-          "We walk with you step-by-step to realize your dream of motherhood, applying the latest assisted reproduction protocols and utilizing world-class laboratory environments, which register the highest success rates globally even for complex cases.",
+          "Step-by-step assisted reproduction (ICSI/IVF) in our Cairo clinics, from diagnosis and stimulation to embryo transfer.",
       },
       oncology: {
         title: "Gynecological Oncology and Surgery",
         description:
-          "A precise specialty in early detection, as well as the safe surgical and conservative management of uterine fibroids and cancerous tumors, while fully preserving the patient's well-being and reproductive health.",
+          "Early detection and safe surgical and conservative care for fibroids and gynecological tumors, preserving reproductive health.",
       },
       highRiskPregnancy: {
-        title: "High-Risk Pregnancy Care and Painless Delivery",
+        title: "Painless Delivery & High-Risk Care",
         description:
-          "Superior protection for mothers and fetuses in complex medical cases and preeclampsia, crowning this challenging journey with a completely safe and comfortable painless delivery experience using the latest medical techniques and advanced analgesia.",
+          "Specialist care for complex and high-risk pregnancies, including painless delivery with modern analgesia techniques.",
       },
     },
     vision: {

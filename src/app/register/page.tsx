@@ -251,7 +251,7 @@ export default function RegisterPage() {
 
           <p className="text-center text-sm text-[#8a6a6a]">
             {t.haveAcc}{'  '}
-            <Link href="/login" className="text-[#e8294a] font-semibold hover:underline">
+            <Link href="/login" className="text-[#C2185B] font-semibold hover:underline">
               {t.loginButton}
             </Link>
           </p>

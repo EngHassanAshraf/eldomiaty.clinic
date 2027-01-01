@@ -72,7 +72,7 @@ export default function FilesPage() {
                       <FileText size={18} className="text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-[#2d1a1a] text-sm leading-tight group-hover:text-[#e8294a] transition-colors">
+                      <h3 className="font-bold text-[#2d1a1a] text-sm leading-tight group-hover:text-[#C2185B] transition-colors">
                         {file.title}
                       </h3>
                       {file.description && (
@@ -81,7 +81,7 @@ export default function FilesPage() {
                     </div>
                   </div>
                   {file.isPaidContent && (
-                    <div className="flex items-center gap-1.5 text-xs text-[#e8294a] font-medium">
+                    <div className="flex items-center gap-1.5 text-xs text-[#C2185B] font-medium">
                       <Lock size={12} />
                       {t.paidContent}
                     </div>

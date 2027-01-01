@@ -40,7 +40,7 @@ function UserActionsMenu({
         type="button"
         onClick={() => setOpen((v) => !v)}
         disabled={disabled}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fad4db]/60 text-[#6b4c4c] transition-colors hover:border-[#e8294a]/40 hover:text-[#e8294a] disabled:opacity-50"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#fad4db]/60 text-[#6b4c4c] transition-colors hover:border-[#e8294a]/40 hover:text-[#C2185B] disabled:opacity-50"
         aria-label={t.actions}
       >
         <MoreHorizontal size={16} />
@@ -59,7 +59,7 @@ function UserActionsMenu({
               setOpen(false);
               onAction({ user, type: 'isActive', value: !user.isActive });
             }}
-            className="flex w-full items-center rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63] disabled:opacity-40 disabled:hover:bg-transparent"
+            className="flex w-full items-center rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#C2185B] disabled:opacity-40 disabled:hover:bg-transparent"
             title={isSelf && user.isActive ? t.cannotDeactivateSelf : undefined}
           >
             {user.isActive ? t.deactivateProfile : t.activateProfile}
@@ -70,7 +70,7 @@ function UserActionsMenu({
               setOpen(false);
               onAction({ user, type: 'isPaid', value: !user.isPaid });
             }}
-            className="mt-1 flex w-full items-center rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#E91E63]"
+            className="mt-1 flex w-full items-center rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-[#FDE8EF] hover:text-[#C2185B]"
           >
             {user.isPaid ? t.cancelSubscription : t.activateSubscription}
           </button>
@@ -185,7 +185,7 @@ export default function UsersTab() {
                   <td className={`py-3 px-4 ${isRTL ? 'text-right' : 'text-left'}`}>
                     <Link
                       href={`/dashboard/users/${user.id}`}
-                      className="font-semibold text-[#2d1a1a] hover:text-[#e8294a] hover:underline"
+                      className="font-semibold text-[#2d1a1a] hover:text-[#C2185B] hover:underline"
                       dir="ltr"
                     >
                       {user.name}

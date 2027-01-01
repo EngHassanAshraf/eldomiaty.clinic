@@ -26,7 +26,6 @@
     /* ── Text roles ── */
     --text-main:  #2d1a1a;
     --text-muted: #6b7280;
-    --text-light: #9ca3af;
 
     /* ── Shadows ── */
     --shadow-subtle: 0 2px 12px rgba(0,0,0,0.07);
@@ -38,7 +37,9 @@
 
   body {
     font-family: var(--font-tajawal), "Segoe UI", sans-serif;
-    direction: rtl;
+    /* No fixed direction here: direction comes from <html dir> (server
+       locale) and the LocaleWrapper's dir, so English stays LTR and
+       the Toaster (outside the wrapper) follows the same locale. */
     background: var(--ivory);
     color: var(--text-main);
     font-size: 16px;

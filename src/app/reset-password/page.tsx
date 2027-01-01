@@ -73,7 +73,7 @@ function ResetPasswordForm() {
     return (
       <div className="space-y-4 text-center" role="alert">
         <p className="text-sm text-red-600">{t.resetPasswordInvalidToken}</p>
-        <Link href="/forgot-password" className="text-[#e8294a] font-semibold hover:underline">
+        <Link href="/forgot-password" className="text-[#C2185B] font-semibold hover:underline">
           {t.forgotPasswordLink}
         </Link>
       </div>
@@ -84,7 +84,7 @@ function ResetPasswordForm() {
     return (
       <div className="space-y-4 text-center" role="status">
         <p className="text-sm text-[#2d1a1a]">{t.resetPasswordSuccess}</p>
-        <Link href="/login" className="inline-block text-[#e8294a] font-semibold hover:underline">
+        <Link href="/login" className="inline-block text-[#C2185B] font-semibold hover:underline">
           {t.loginButton}
         </Link>
       </div>

@@ -71,11 +71,11 @@ export default function ArticleDetailContent({ article }: { article: ArticleDeta
     <main className="bg-section-a section-padding">
       <article className="max-w-3xl mx-auto">
         <nav aria-label={t.breadcrumb} className="mb-6 text-sm text-[#8a6a6a]">
-          <Link href={localizedPublicPath('/', locale)} className="hover:text-[#e8294a]">
+          <Link href={localizedPublicPath('/', locale)} className="hover:text-[#C2185B]">
             {t.home}
           </Link>
           <span className="mx-2">/</span>
-          <Link href={localizedPublicPath('/articles', locale)} className="hover:text-[#e8294a]">
+          <Link href={localizedPublicPath('/articles', locale)} className="hover:text-[#C2185B]">
             {t.articles}
           </Link>
           <span className="mx-2">/</span>
@@ -131,7 +131,7 @@ export default function ArticleDetailContent({ article }: { article: ArticleDeta
         <footer className="mt-12 pt-6 border-t border-[#fad4db]/60">
           <Link
             href={localizedPublicPath('/articles', locale)}
-            className="text-[#e8294a] font-semibold hover:underline"
+            className="text-[#C2185B] font-semibold hover:underline"
           >
             {t.backToArticles}
           </Link>

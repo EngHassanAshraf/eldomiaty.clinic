@@ -96,7 +96,7 @@ export default function Footer() {
             </Link>
           </p>
           <p className="flex items-center gap-1">
-            {t.madeWith} <Heart size={12} className="text-[#E91E63] fill-[#E91E63]" /> {t.madeFor}
+            {t.madeWith} <Heart size={12} className="text-[#C2185B] fill-[#E91E63]" /> {t.madeFor}
           </p>
         </div>
       </div>

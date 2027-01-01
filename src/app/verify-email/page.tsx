@@ -55,7 +55,7 @@ function VerifyEmailForm() {
                                 {status === 'loading' ? t.verifyEmailLoading : t.verifyEmailButton}
                             </button>
                             {status === 'error' && (
-                                <p className="text-sm text-[#e8294a]">{t.verifyEmailError}</p>
+                                <p className="text-sm text-[#C2185B]">{t.verifyEmailError}</p>
                             )}
                         </>
                     )}

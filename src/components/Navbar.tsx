@@ -65,7 +65,7 @@ export default function Navbar() {
       {/* Skip link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:inset-s-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-[#E91E63] focus:rounded-xl focus:shadow-md focus:font-semibold focus:text-sm"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:inset-s-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-[#C2185B] focus:rounded-xl focus:shadow-md focus:font-semibold focus:text-sm"
       >
         {t.skip}
       </a>
@@ -88,7 +88,7 @@ export default function Navbar() {
               <Image src="/images/new-logo.png" alt={`شعار ${clinic.name}`} fill className="object-contain" priority />
             </div>
             <div className="sm:block leading-tight">
-              <p className="text-sm font-bold text-gray-800 group-hover:text-[#E91E63] transition-colors duration-200">
+              <p className="text-sm font-bold text-gray-800 group-hover:text-[#C2185B] transition-colors duration-200">
                 {isRTL ? "د. محمد الدمياطي" : "Dr. Eldomiaty"}
               </p>
               <p className="text-[10px] font-medium" style={{ color: "#3A8DDE" }}>
@@ -103,7 +103,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={localizedPublicPath(link.href, locale)}
-                className="px-3.5 py-2 text-sm font-medium text-gray-600 rounded-full hover:text-[#E91E63] hover:bg-[#E91E63]/8 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#E91E63] focus-visible:outline-offset-2"
+                className="px-3.5 py-2 text-sm font-medium text-gray-600 rounded-full hover:text-[#C2185B] hover:bg-[#E91E63]/8 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#E91E63] focus-visible:outline-offset-2"
               >
                 {link.label[locale]}
               </Link>
@@ -127,13 +127,13 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center rounded-[10px] border border-[#E91E63]/20 bg-white px-2 py-2 text-sm font-semibold text-[#E91E63] transition-all duration-200 hover:border-[#E91E63]/35 hover:bg-[#FDE8EF]"
+                  className="inline-flex items-center justify-center rounded-[10px] border border-[#E91E63]/20 bg-white px-2 py-2 text-sm font-semibold text-[#C2185B] transition-all duration-200 hover:border-[#E91E63]/35 hover:bg-[#FDE8EF]"
                 >
                   {isRTL ? "تسجيل الدخول" : "Login"}
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center justify-center rounded-[10px] bg-[#FCE7F0] px-2 py-2 text-sm font-semibold text-[#E91E63] transition-all duration-200 hover:bg-[#F8C4D9]"
+                  className="inline-flex items-center justify-center rounded-[10px] bg-[#FCE7F0] px-2 py-2 text-sm font-semibold text-[#C2185B] transition-all duration-200 hover:bg-[#F8C4D9]"
                 >
                   {isRTL ? "إنشاء حساب" : "Register"}
                 </Link>
@@ -176,7 +176,7 @@ export default function Navbar() {
             aria-label={open ? t.menuClose : t.menuOpen}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="lg:hidden p-2 rounded-full text-gray-600 hover:text-[#E91E63] hover:bg-[#E91E63]/8 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#E91E63]"
+            className="lg:hidden p-2 rounded-full text-gray-600 hover:text-[#C2185B] hover:bg-[#E91E63]/8 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#E91E63]"
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -195,7 +195,7 @@ export default function Navbar() {
         <div className="px-4 py-3 space-y-1">
           {isAuthenticated && user && !isLoading && (
             <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-[#FFF7FA] px-3 py-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E91E63]/15 text-sm font-bold text-[#E91E63]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E91E63]/15 text-sm font-bold text-[#C2185B]">
                 {displayName.charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0">
@@ -220,7 +220,7 @@ export default function Navbar() {
                           closeMenu();
                           void handleLogout();
                         }}
-                        className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#E91E63]"
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#C2185B]"
                       >
                         <span>{item.label[locale]}</span>
                       </button>
@@ -233,7 +233,7 @@ export default function Navbar() {
                     key={item.key}
                     href={item.href!}
                     onClick={closeMenu}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#E91E63]"
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-[#FDE8EF] hover:text-[#C2185B]"
                   >
                     <span>{item.label[locale]}</span>
                   </Link>
@@ -246,7 +246,7 @@ export default function Navbar() {
               key={link.href}
               href={localizedPublicPath(link.href, locale)}
               onClick={closeMenu}
-              className="flex items-center px-4 py-3 text-sm font-medium text-gray-700 rounded-xl hover:text-[#E91E63] hover:bg-[#E91E63]/8 transition-all duration-200"
+              className="flex items-center px-4 py-3 text-sm font-medium text-gray-700 rounded-xl hover:text-[#C2185B] hover:bg-[#E91E63]/8 transition-all duration-200"
             >
               {link.label[locale]}
             </Link>
@@ -268,14 +268,14 @@ export default function Navbar() {
                 <Link
                   href="/login"
                   onClick={closeMenu}
-                  className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#E91E63]/20 bg-white px-4 text-sm font-semibold text-[#E91E63] transition-all duration-300 hover:border-[#E91E63]/35 hover:bg-[#FDE8EF]"
+                  className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#E91E63]/20 bg-white px-4 text-sm font-semibold text-[#C2185B] transition-all duration-300 hover:border-[#E91E63]/35 hover:bg-[#FDE8EF]"
                 >
                   {isRTL ? "تسجيل الدخول" : "Login"}
                 </Link>
                 <Link
                   href="/register"
                   onClick={closeMenu}
-                  className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#FCE7F0] px-4 text-sm font-semibold text-[#E91E63] transition-all duration-300 hover:bg-[#F8C4D9]"
+                  className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#FCE7F0] px-4 text-sm font-semibold text-[#C2185B] transition-all duration-300 hover:bg-[#F8C4D9]"
                 >
                   {isRTL ? "إنشاء حساب" : "Register"}
                 </Link>

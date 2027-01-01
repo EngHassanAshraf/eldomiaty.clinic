@@ -91,13 +91,13 @@ export default function Branches() {
                   <p className="mb-2 text-sm text-[#6b7280] leading-relaxed">{b.address}</p>
                   <a href={clinic.whatsappLink} target="_blank" rel="noopener noreferrer"
                     onClick={(event) => event.stopPropagation()}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-[#E91E63] hover:text-[#C2185B] transition-colors">
+                    className="flex items-center gap-1.5 text-sm font-semibold text-[#C2185B] hover:text-[#C2185B] transition-colors">
                     <MapPin size={13} />{t.bookBranch}
                   </a>
                   <Link
                     href={localizedPublicPath(`/branches/${branchSlugForId(branch.id)}`, locale)}
                     onClick={(event) => event.stopPropagation()}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-[#E91E63] hover:text-[#C2185B] transition-colors"
+                    className="flex items-center gap-1.5 text-sm font-semibold text-[#C2185B] hover:text-[#C2185B] transition-colors"
                   >
                     {t.branchDetails}
                   </Link>

@@ -161,7 +161,7 @@ export default function PaymentsTab() {
                       type="button"
                       onClick={() => handleViewScreenshot(r.id)}
                       disabled={actingId === r.id}
-                      className="text-[#8a6a6a] hover:text-[#e8294a] transition-colors disabled:opacity-50"
+                      className="text-[#8a6a6a] hover:text-[#C2185B] transition-colors disabled:opacity-50"
                        title={t.viewScreenshot}
                     >
                       <Eye size={16} />

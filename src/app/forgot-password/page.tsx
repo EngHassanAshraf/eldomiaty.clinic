@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
               <p className="text-sm text-[#2d1a1a]">{t.forgotPasswordSent}</p>
               <Link
                 href="/login"
-                className="inline-block text-[#e8294a] font-semibold hover:underline"
+                className="inline-block text-[#C2185B] font-semibold hover:underline"
               >
                 {t.loginButton}
               </Link>
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
           )}
 
           <p className="text-center text-sm text-[#8a6a6a]">
-            <Link href="/login" className="text-[#e8294a] font-semibold hover:underline">
+            <Link href="/login" className="text-[#C2185B] font-semibold hover:underline">
               {t.backToLogin}
             </Link>
           </p>

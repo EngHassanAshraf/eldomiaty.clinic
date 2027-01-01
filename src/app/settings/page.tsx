@@ -43,7 +43,7 @@ function SwitchField({ label, description, checked, onChange, disabled }: { labe
         aria-pressed={checked}
         aria-label={label}
       >
-        {checked ? <ToggleRight className="ml-auto h-8 w-8 text-[#E91E63]" /> : <ToggleLeft className="h-8 w-8 text-gray-400" />}
+        {checked ? <ToggleRight className="ml-auto h-8 w-8 text-[#C2185B]" /> : <ToggleLeft className="h-8 w-8 text-gray-400" />}
       </button>
     </div>
   );
@@ -136,7 +136,7 @@ export default function SettingsPage() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
         <section className="flex flex-col gap-4 rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E91E63]/10 text-[#E91E63]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E91E63]/10 text-[#C2185B]">
               <Settings2 size={22} />
             </div>
             <div>
@@ -219,10 +219,10 @@ export default function SettingsPage() {
                   </div>
                 </div>
                 <ul className="mt-4 space-y-2 text-sm text-gray-600">
-                  <li className="flex items-center gap-2"><Users size={15} className="text-[#E91E63]" />{t.registrationEffect}</li>
-                  <li className="flex items-center gap-2"><Wrench size={15} className="text-[#E91E63]" />{t.maintenanceEffect}</li>
-                  <li className="flex items-center gap-2"><Building2 size={15} className="text-[#E91E63]" />{t.clinicDetails}</li>
-                  <li className="flex items-center gap-2"><MessageCircleMore size={15} className="text-[#E91E63]" />{t.whatsappContact}</li>
+                  <li className="flex items-center gap-2"><Users size={15} className="text-[#C2185B]" />{t.registrationEffect}</li>
+                  <li className="flex items-center gap-2"><Wrench size={15} className="text-[#C2185B]" />{t.maintenanceEffect}</li>
+                  <li className="flex items-center gap-2"><Building2 size={15} className="text-[#C2185B]" />{t.clinicDetails}</li>
+                  <li className="flex items-center gap-2"><MessageCircleMore size={15} className="text-[#C2185B]" />{t.whatsappContact}</li>
                 </ul>
               </section>
             </aside>

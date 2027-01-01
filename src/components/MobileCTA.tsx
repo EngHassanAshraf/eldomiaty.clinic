@@ -13,7 +13,7 @@ export default function MobileCTA() {
   return (
     <div className="mobile-cta-bar md:hidden flex items-center px-2 py-2 gap-1">
       <a href={`tel:${CLINIC.phone}`} aria-label={t.callUs}
-        className="flex-1 flex flex-col items-center gap-0.5 py-2 text-[#6b4c4c] hover:text-[#E91E63] transition-colors active:scale-95 min-h-[44px] justify-center">
+        className="flex-1 flex flex-col items-center gap-0.5 py-2 text-[#6b4c4c] hover:text-[#C2185B] transition-colors active:scale-95 min-h-[44px] justify-center">
         <Phone size={20} />
         <span className="text-[10px] font-semibold">{t.call}</span>
       </a>

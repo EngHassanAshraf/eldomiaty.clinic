@@ -25,8 +25,6 @@ import { resolveArticleCoverUrl } from '@/lib/storage/article-covers';
  * the only correct answer for a patient who follows a draft link.
  */
 
-const _PAGE_SIZE = 12;
-
 interface RouteProps {
   params: Promise<{ lang: string; id: string }>;
 }
